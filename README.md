@@ -45,6 +45,18 @@ Ensuite : redémarre Claude Code → tape `/mcp` pour brancher tes comptes → t
 
 ---
 
+## 🎬 3 démos en 1 prompt
+
+Copie un prompt, colle-le dans ton agent, regarde-le faire chaque étape.
+
+| Démo | Format | Ce que ça montre | Coût typique |
+|---|---|---|---|
+| [SaaS IA en motion design](examples/01-saas-motion.md) | 20 s · 16:9 | 100 % motion design, voix, musique, QA | 0 à 0,50 € |
+| [Film institutionnel](examples/02-institutionnel.md) | 60 s · 16:9 | plans vidéo IA (OpenRouter) + titrages + infographies | 2 à 8 € |
+| [Short avec ton clone HeyGen](examples/03-short-avatar-actu-ia.md) | 35 s · 9:16 | veille IA sourcée, avatar, sous-titres dynamiques | crédits HeyGen |
+
+Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGen, Higgsfield, OpenRouter…), te montre les modèles avec leurs prix, et c'est toi qui choisis. Ça marche avec Claude Code, et aussi avec Codex, Gemini CLI ou Cursor ([INSTALL.md](INSTALL.md#autre-agent-codex-gemini-cli-cursor)).
+
 ## 🎨 Un style guide par client
 
 <p align="center"><img src="assets/style.svg" alt="Un style guide : couleurs, polices, logo, mouvement, montage, sous-titres, son, génération IA, textes" width="100%"></p>

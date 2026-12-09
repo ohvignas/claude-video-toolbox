@@ -23,6 +23,26 @@ bash "$P/scripts/setup.sh"
 ```
 Il crée le Python isolé `~/.video-toolbox/venv` (le Python de l'utilisateur n'est pas touché), installe le plugin officiel HyperFrames et le navigateur de rendu. Lis sa sortie : chaque ligne `--` est un manque à corriger, puis relance le script.
 
+## Autre agent (Codex, Gemini CLI, Cursor…)
+Pas de système de plugins Claude : on clone le dépôt et on le lit.
+```bash
+git clone https://github.com/ohvignas/claude-video-toolbox ~/video-toolbox
+bash ~/video-toolbox/scripts/setup.sh
+```
+Connecteurs (connexion par compte, aucune clé) : ajoute les serveurs MCP distants à ton agent.
+| Nom | URL |
+|---|---|
+| openrouter | https://mcp.openrouter.ai/mcp |
+| elevenlabs | https://api.elevenlabs.io/v1/mcp |
+| heygen | https://mcp.heygen.com/mcp/v1/ |
+| higgsfield | https://mcp.higgsfield.ai/mcp |
+| treg | https://treg.to/mcp/ |
+- Codex : `codex mcp add <nom> --url <url>`
+- Gemini CLI : `gemini mcp add --transport http <nom> <url>`
+- Autre : section MCP de sa configuration.
+Si l'agent ne gère pas un connecteur : `~/video-toolbox/scripts/run keys_ui.py` ouvre la page locale des clés (trousseau du système).
+Ensuite, lance l'agent dans `~/video-toolbox` : il lit `AGENTS.md` (Codex, Cursor) ou `GEMINI.md` (Gemini), qui renvoient à `CLAUDE.md`.
+
 ## 4. Fin
 Dis à l'utilisateur, en 4 lignes :
 1. Redémarre Claude Code.

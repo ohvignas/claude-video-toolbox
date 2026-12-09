@@ -26,6 +26,7 @@ if command -v claude >/dev/null; then
   fi
 else ko "CLI claude introuvable : dans Claude Code tape /plugin marketplace add heygen-com/hyperframes puis /plugin install hyperframes@hyperframes"; fi
 npx -y hyperframes@latest --version >/dev/null 2>&1 && ok "HyperFrames CLI" || ko "HyperFrames CLI (npx hyperframes@latest --version)"
+echo "   téléchargement du navigateur de rendu (~150 Mo, 1 à 3 min la première fois)..."
 npx -y hyperframes@latest browser ensure >/dev/null 2>&1 && ok "navigateur de rendu" || ko "navigateur de rendu : npx hyperframes browser ensure"
 date +%F > "$VT/last_update"
 echo

@@ -1,5 +1,7 @@
 # Agents video-toolbox
 
+> Agent autre que Claude Code (Codex, Gemini CLI, Cursor…) : lis d'abord `CLAUDE.md` (toute la logique). `${CLAUDE_PLUGIN_ROOT}` = la racine de ce dépôt. Skills = `skills/*/SKILL.md` (lis celui du métier avant d'agir), commandes = `commands/*.md` (des prompts à suivre). Les deux rôles ci-dessous = deux sous-agents, ou deux passes séparées si ton agent n'en a pas : le relecteur ne réutilise rien du raisonnement du constructeur. Si ton agent sait générer lui-même image, vidéo ou voix, propose-le comme une option de plus, avec son coût, au moment du choix de modèle.
+
 Deux agents. Celui qui construit ne valide jamais son propre travail.
 
 ## video-director (réalisateur)

@@ -1,0 +1,10 @@
+keyring
+imageio[ffmpeg]
+numpy
+pillow
+matplotlib
+librosa
+faster-whisper
+rembg[cpu]
+auto-editor
+higgsfield-client

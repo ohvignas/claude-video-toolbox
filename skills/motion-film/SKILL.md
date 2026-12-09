@@ -1,0 +1,46 @@
+---
+name: motion-film
+description: Règles de direction pour tout film ou boucle motion fait avec HyperFrames - brief chiffré, timing d'abord, ressorts, caméra, taille du héros, boucle sans couture, définition de fini. Utiliser en complément du skill hyperframes pour toute animation, mascotte, explainer, clip synchro musique.
+---
+
+# Direction motion (appliquée à HyperFrames)
+
+Le moteur est HyperFrames (lire le skill `hyperframes`). Ce skill fixe **comment diriger** : HyperFrames rend une timeline en pause image par image, donc chaque image est déterministe — garder cette propriété (pas de `Math.random` non seedé, pas d'état accumulé, pas d'horloge).
+
+## Brief en 10 cailloux (écrire avant de coder)
+```
+SUJET    une idée par plan
+TEMPS    durée, fps, 1920x1080 (ou 1080x1920), BPM
+PALETTE  hex exacts, 1 accent
+TYPO     police, graisse, taille px, tracking
+PLANS    quoi bouge, de quelle frame à quelle frame
+EASING   cubic-bezier(...) ou ease GSAP nommé, jamais « smooth »
+TENUES   0.3 s par mot + 0.5 s
+INTERDITS glow, dégradés violets, fade-in partout, zooms, whip pans, texte non listé
+QA       instants à vérifier en snapshot
+BOUCLE   dernière frame coule dans la première
+```
+
+## Temps
+- Horloge maître : voix off (mots horodatés), beats (`librosa`) ou liste d'événements. Tout est calé dessus, rien à la main.
+- Frames par temps = fps × 60 / BPM. Chaque son tombe 1 frame après son événement image.
+
+## Mouvement
+- Amortissement : 1.0 UI/texte, 0.8 produit/logo (1 rebond), 0.5 personnage/comédie (2 rebonds).
+- Entrée `cubic-bezier(0.16,1,0.3,1)`, sortie `cubic-bezier(0.7,0,0.84,0)` 40–50 % plus courte, pop `cubic-bezier(0.34,1.56,0.64,1)`.
+- Stagger : lettres 1 frame, mots 60–120 ms, éléments 40–80 ms. Chevauchement 30–50 %.
+- Image 0 = miniature sur les réseaux : le titre ou l'image clé est déjà à l'écran à 0 s, rien n'entre depuis le vide.
+- Animer seulement des transformations (`x`, `y`, `scale`, `rotation`, `opacity`), jamais `top`/`left`/`width` : ces propriétés s'arrondissent au pixel et saccadent au rendu image par image (`hyperframes check` le signale).
+- Squash : accroupi 1.2×0.75, décollage 0.85×1.28, atterrissage 1.25×0.75, volume conservé.
+
+## Caméra et cadre
+35 mm décor, 50 mm action, 85 mm visage. Héros ≥ 170 px de large à 1080p, mesuré par plan. Énergie = coupes sur le temps, pas de zoom. Texte entièrement dans le cadre ou dehors. Collisions supprimées par design (couloirs séparés), pas corrigées.
+
+## Boucle de travail
+1. Brief + horloge → 2. `npx hyperframes snapshot` aux instants QA, **un** tour de correction (cadrage, taille, focus) → 3. `npx hyperframes check --json` → 4. rendu `draft` → `/video-qa` → 5. rendu `delivery` → `/video-export`.
+
+## Fini (à mettre dans le brief)
+> Fini = la vidéo complète est rendue, chaque contrôle passe avec son chiffre, les notes de version sont écrites. Rendu raté, police manquante, timeout = obstacle ordinaire : corrige et continue. Stop seulement pour un asset que seul l'utilisateur peut fournir.
+
+## Style guide
+Aucune couleur, police ou easing en dur : `style/style.css` (`var(--couleur-*)`, `var(--police-*)`) et `style/style.js` (`STYLE.mouvement`). Pas de style lié au projet → skill `style-guide` avant de construire.

@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Style guides video-toolbox : un par client / marque, réutilisable sur tous ses projets.
+
+  style.py list                         styles existants (statut, version, complétude)
+  style.py new "Café Lumière" [--from autre-style]
+  style.py add <style> fichier... [--as logo|police|son|reference|modele]   range un fichier au bon endroit
+  style.py palette <image> [-n 5]       couleurs dominantes d'un logo / d'une image
+  style.py check <style>                ce qui manque + contrastes mesurés
+  style.py apply <style> [projet]       lie le style au projet et copie ses fichiers dans 3-montage/style/
+  style.py current [chemin]             style du projet courant
+  style.py check-video <film.mp4> [--style nom]   part de l'image hors palette du style
+  style.py path <style> | show <style>
+"""
+import datetime, json, os, pathlib, re, shutil, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import projet
+
+TPL = pathlib.Path(__file__).resolve().parent.parent / "templates" / "style"
+SUBS = {"logo": "logos", "police": "polices", "son": "sons", "reference": "references", "modele": "modeles"}
+EXT = {"logo": (), "police": (".ttf", ".otf", ".woff", ".woff2"), "son": (".mp3", ".wav", ".aiff", ".aif", ".m4a", ".aac", ".flac", ".ogg"),
+       "reference": (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".mov", ".pdf"), "modele": (".html",)}
+
+
+def styles_root():
+    d = projet.root() / "Styles"
+    return d
+
+
+def sdir(name):
+    d = styles_root() / projet.slug(name)
+    if not d.exists():
+        cands = [p for p in styles_root().glob("*") if p.is_dir() and projet.slug(name) in p.name] if styles_root().exists() else []
+        if len(cands) == 1:
+            return cands[0]
+        sys.exit(f"style introuvable : {name}. Styles : {', '.join(p.name for p in all_styles()) or 'aucun'}")
+    return d
+
+
+def all_styles():
+    r = styles_root()
+    return sorted(p for p in r.glob("*") if (p / "style.json").exists()) if r.exists() else []
+
+
+def load(d):
+    return json.loads((d / "style.json").read_text(encoding="utf-8"))
+
+
+def save(d, s):
+    s["maj"] = datetime.date.today().isoformat()
+    (d / "style.json").write_text(json.dumps(s, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def new(name, base=None):
+    d = styles_root() / projet.slug(name)
+    if d.exists():
+        sys.exit(f"existe déjà : {d}")
+    if base:
+        shutil.copytree(sdir(base), d)
+        s = load(d); s["nom"] = name; s["version"] = 1; save(d, s)
+        md = (d / "STYLE.md").read_text(encoding="utf-8")
+        (d / "STYLE.md").write_text(re.sub(r"^# Style guide : .*$", f"# Style guide : {name}", md, count=1, flags=re.M), encoding="utf-8")
+        return d
+    d.mkdir(parents=True)
+    for sub in SUBS.values():
+        (d / sub).mkdir()
+    today = datetime.date.today().isoformat()
+    for t in TPL.iterdir():
+        (d / t.name).write_text(t.read_text(encoding="utf-8").replace("{{NOM}}", name).replace("{{DATE}}", today), encoding="utf-8")
+    (d / "glossaire.txt").write_text(f"# Noms propres de {name} pour les sous-titres (un par ligne)\n{name}\n", encoding="utf-8")
+    return d
+
+
+def guess(f):
+    n, ext = f.name.lower(), f.suffix.lower()
+    if "logo" in n or ext == ".svg":
+        return "logo"
+    for k in ("police", "son", "modele"):
+        if ext in EXT[k]:
+            return k
+    return "reference"
+
+
+def palette(img, n=5):
+    """Couleurs dominantes, nuances proches fusionnées (écart < 40 sur 255)."""
+    import numpy as np
+    from PIL import Image
+    im = Image.open(img).convert("RGBA"); im.thumbnail((256, 256))
+    a = np.asarray(im).reshape(-1, 4); px = a[a[:, 3] > 200][:, :3]
+    if not len(px):
+        return []
+    q = Image.fromarray(px.reshape(1, -1, 3).astype("uint8")).quantize(colors=12, method=Image.Quantize.MEDIANCUT)
+    pal, groups = q.getpalette(), []
+    for c, i in sorted(q.getcolors(), reverse=True):
+        rgb = np.array(pal[i * 3:i * 3 + 3], float)
+        for g in groups:
+            if np.linalg.norm(g[0] - rgb) < 40:
+                g[1] += c; break
+        else:
+            groups.append([rgb, c])
+    groups.sort(key=lambda g: -g[1])
+    return [("#%02X%02X%02X" % tuple(int(x) for x in g[0]), round(g[1] / len(px), 3)) for g in groups[:n]]
+
+
+def add(name, files, kind=None):
+    d = sdir(name); s = load(d); notes = []
+    for f in map(pathlib.Path, files):
+        if not f.exists():
+            notes.append(f"introuvable : {f}"); continue
+        k = kind or guess(f)
+        dest = d / SUBS[k] / f.name
+        shutil.copy2(f, dest)
+        notes.append(f"{f.name} → {dest.relative_to(d)}")
+        if k == "logo":
+            key = "fichier" if not s["logo"]["fichier"] else ("fichier_fond_sombre" if not s["logo"]["fichier_fond_sombre"] and ("dark" in f.name.lower() or "sombre" in f.name.lower() or "blanc" in f.name.lower()) else None)
+            if key:
+                s["logo"][key] = f"logos/{f.name}"
+            if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+                try:
+                    p = palette(dest)
+                    notes.append("couleurs du logo : " + ", ".join(f"{h} ({int(r*100)} %)" for h, r in p))
+                    if not s["couleurs"]["primaire"] and p:
+                        notes.append("couleurs vides : propose cette palette à l'utilisateur avant de l'écrire dans style.json")
+                except Exception as e:
+                    notes.append(f"palette non lue ({e})")
+        if k == "police":
+            fam = re.sub(r"[-_ ]?(Regular|Bold|Medium|Light|Black|Italic|SemiBold|ExtraBold|Variable).*$", "", f.stem, flags=re.I)
+            for role in ("titre", "texte"):
+                if not s["polices"][role]["fichier"]:
+                    s["polices"][role].update({"famille": fam, "fichier": f"polices/{f.name}"}); notes.append(f"police {role} = {fam}"); break
+        if k == "son" and not s["son"]["musique"]:
+            s["son"]["musique"] = f"sons/{f.name}"
+    save(d, s)
+    return notes
+
+
+def lum(h):
+    h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def contrast(a, b):
+    la, lb = sorted([lum(a), lum(b)], reverse=True)
+    return round((la + 0.05) / (lb + 0.05), 2)
+
+
+HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+
+def check(name):
+    d = sdir(name); s = load(d); miss, ok = [], []
+    for k, v in s["couleurs"].items():
+        (ok if HEX.match(v or "") else miss).append(f"couleur {k}")
+    for role, p in s["polices"].items():
+        (ok if p["famille"] else miss).append(f"police {role}")
+    (ok if s["logo"]["fichier"] and (d / s["logo"]["fichier"]).exists() else miss).append("logo")
+    (ok if s["son"]["voix_elevenlabs"] else miss).append("voix ElevenLabs (si voix off)")
+    (ok if s["generation"]["suffixe_prompt"] else miss).append("suffixe de prompt IA (si génération)")
+    md = (d / "STYLE.md").read_text(encoding="utf-8")
+    empty = [m.group(1) for m in re.finditer(r"^- ([^:\n]+) :\s*$", md, re.M)]
+    print(f"style {d.name} v{s['version']} — {'validé' if 'statut: validé' in md else 'brouillon'}")
+    print(f"complétude : {round(100 * len(ok) / max(1, len(ok) + len(miss)))} % ({len(ok)}/{len(ok) + len(miss)})")
+    c = s["couleurs"]
+    if HEX.match(c.get("texte", "")) and HEX.match(c.get("fond", "")):
+        r = contrast(c["texte"], c["fond"]); print(f"contraste texte/fond = {r}:1 {'PASS' if r >= 4.5 else 'FAIL (< 4.5)'}")
+    if HEX.match(c.get("accent", "")) and HEX.match(c.get("fond", "")):
+        r = contrast(c["accent"], c["fond"]); print(f"contraste accent/fond = {r}:1 {'PASS' if r >= 3 else 'FAIL (< 3)'}")
+    if miss:
+        print("manque : " + ", ".join(miss))
+    if empty:
+        print(f"STYLE.md : {len(empty)} lignes vides (ex. {', '.join(empty[:4])})")
+    return not miss
+
+
+def css(s, fonts):
+    v = [f"  --couleur-{k}: {x};" for k, x in s["couleurs"].items() if x]
+    v += [f"  --police-{r}: '{p['famille']}', system-ui, sans-serif;" for r, p in s["polices"].items() if p["famille"]]
+    v += [f"  --titre-min: {s['texte']['titre_min_px']}px;", f"  --texte-min: {s['texte']['texte_min_px']}px;",
+          f"  --logo-largeur: {s['logo']['largeur_px']}px;", f"  --logo-marge: {s['logo']['marge_px']}px;"]
+    ff = "".join(f"@font-face {{ font-family: '{fam}'; src: url('{rel}'); font-weight: {w}; }}\n" for fam, rel, w in fonts)
+    return f"/* Généré par style.py depuis {s['nom']} v{s['version']} : ne pas éditer, modifier le style guide. */\n{ff}:root {{\n" + "\n".join(v) + "\n}\n"
+
+
+def apply(name, proj=None):
+    d = sdir(name); s = load(d)
+    p = projet.find(proj, fallback=False) if proj else projet.find(None, fallback=False)
+    if not p:
+        sys.exit("aucun projet ici : projet.py new \"nom\" --style " + d.name)
+    dst = p / "3-montage" / "style"
+    if dst.exists():
+        shutil.rmtree(dst)
+    dst.mkdir(parents=True)
+    for sub in ("logos", "polices", "sons", "modeles"):
+        if (d / sub).exists() and any((d / sub).iterdir()):
+            shutil.copytree(d / sub, dst / sub)
+    fonts = [(pp["famille"], pp["fichier"], pp.get("graisse", 400)) for pp in s["polices"].values() if pp["fichier"]]
+    (dst / "style.css").write_text(css(s, fonts), encoding="utf-8")
+    (dst / "style.js").write_text("window.STYLE = " + json.dumps(s, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
+    (dst / "style.json").write_text(json.dumps(s, ensure_ascii=False, indent=2), encoding="utf-8")
+    shutil.copy2(d / "STYLE.md", dst / "STYLE.md")
+    pm = p / "PROJET.md"; txt = pm.read_text(encoding="utf-8"); line = f"style: {d.name} (v{s['version']}) → {d}"
+    txt = re.sub(r"^style:.*$", line, txt, flags=re.M) if re.search(r"^style:", txt, re.M) else txt.replace("\n## Brief", f"{line}\n\n## Brief", 1)
+    pm.write_text(txt, encoding="utf-8")
+    g = d / "glossaire.txt"
+    if g.exists():
+        shutil.copy2(g, p / "3-montage" / "glossaire.txt")
+    return p, dst
+
+
+def current(path=None):
+    p = projet.find(path, fallback=False) or projet.find(path)
+    if not p:
+        return None, None
+    m = re.search(r"^style:\s*(\S+)", (p / "PROJET.md").read_text(encoding="utf-8"), re.M)
+    return p, (m.group(1) if m and m.group(1) not in ("aucun", "-") else None)
+
+
+def check_video(video, name=None, every=1.0, limit=0.03):
+    """Part de l'image hors palette du style (fond compris), et les couleurs fautives. PASS si < 3 %."""
+    import numpy as np, imageio.v3 as iio
+    if not name:
+        _, name = current(video)
+        if not name:
+            sys.exit("pas de style lié : --style nom")
+    s = load(sdir(name))
+    pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in s["couleurs"].values() if HEX.match(h or "")], float)
+    fps = float(iio.immeta(video).get("fps", 30) or 30); step = max(1, int(fps * every))
+    offs, bad = [], []
+    for i, f in enumerate(iio.imiter(video)):
+        if i % step:
+            continue
+        px = f[::4, ::4, :3].reshape(-1, 3).astype(float)
+        d = np.sqrt(((px[:, None, :] - pal[None, :, :]) ** 2).sum(-1)).min(1) / 441.7
+        o = px[d >= 0.12]; offs.append(len(o) / len(px))
+        if len(o):
+            bad.append(o[:: max(1, len(o) // 2000)])
+    m, worst = sum(offs) / max(1, len(offs)), max(offs) if offs else 0
+    print(f"style {name} : {round(m*100, 1)} % de l'image hors palette en moyenne, pire image {round(worst*100, 1)} % ({len(offs)} images)")
+    if bad and worst >= limit:
+        from collections import Counter
+        allb = (np.concatenate(bad) // 24 * 24 + 12).astype(int)
+        top = Counter(map(tuple, allb)).most_common(3)
+        print("couleurs hors palette les plus présentes : " + ", ".join("#%02X%02X%02X" % c for c, _ in top))
+    print("PASS" if worst < limit else f"FAIL : plus de {int(limit*100)} % hors palette (footage réel : normal, à juger ; motion design : écart au style)")
+    return worst < limit
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:] or ["list"]; c = a[0]
+    if c == "list":
+        ss = all_styles()
+        if not ss:
+            print(f"aucun style dans {styles_root()} : style.py new \"nom\"")
+        for d in ss:
+            s = load(d); st = "validé" if "statut: validé" in (d / "STYLE.md").read_text(encoding="utf-8") else "brouillon"
+            print(f"{d.name}\tv{s['version']}\t{st}\t{s['couleurs'].get('primaire') or '—'}\t{s['polices']['titre']['famille']}")
+    elif c == "new":
+        base = a[a.index("--from") + 1] if "--from" in a else None
+        print(new(a[1], base))
+    elif c == "add":
+        kind = a[a.index("--as") + 1] if "--as" in a else None
+        files = [x for i, x in enumerate(a[2:], 2) if x != "--as" and a[i - 1] != "--as"]
+        print("\n".join(add(a[1], files, kind)))
+    elif c == "palette":
+        n = int(a[a.index("-n") + 1]) if "-n" in a else 5
+        for h, r in palette(a[1], n):
+            print(h, f"{int(r*100)} %")
+    elif c == "check":
+        sys.exit(0 if check(a[1]) else 1)
+    elif c == "apply":
+        p, dst = apply(a[1], a[2] if len(a) > 2 else None); print(f"{p.name} ← style {a[1]} ({dst})")
+    elif c == "current":
+        p, n = current(a[1] if len(a) > 1 else None)
+        print(f"{p} : style {n}" if n else f"{p or 'aucun projet'} : AUCUN STYLE"); sys.exit(0 if n else 1)
+    elif c == "check-video":
+        sys.exit(0 if check_video(a[1], a[a.index("--style") + 1] if "--style" in a else None) else 1)
+    elif c == "path":
+        print(sdir(a[1]))
+    elif c == "show":
+        d = sdir(a[1]); print((d / "STYLE.md").read_text(encoding="utf-8")); print((d / "style.json").read_text(encoding="utf-8"))
+    else:
+        print(__doc__); sys.exit(1)

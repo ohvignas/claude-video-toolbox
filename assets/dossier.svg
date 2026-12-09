@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img">
+<rect width="1200" height="500" rx="20" fill="#111114"/>
+<text x="48" y="62" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="28" font-weight="700" fill="#F4F4F6" text-anchor="start">Un dossier par vidéo, toujours rangé pareil</text>
+<text x="48" y="92" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="400" fill="#A1A1AA" text-anchor="start">Créé tout seul dans Films/Projets video/. Claude écrit chaque fichier au bon endroit.</text>
+<rect x="48" y="122" width="1104" height="62" rx="12" fill="#1C1C21" stroke="#2E2E36"/>
+<text x="72" y="160" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="18" font-weight="700" fill="#F4F4F6" text-anchor="start">2026-12-08-pub-cafe/</text>
+<text x="360" y="160" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="16" font-weight="700" fill="#FFB800" text-anchor="start">PROJET.md</text>
+<text x="470" y="160" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#A1A1AA" text-anchor="start">la fiche : brief, horloge, décisions, coûts, versions, liens</text>
+<rect x="48" y="206" width="348" height="114" rx="12" fill="#1C1C21" stroke="#F472B6" stroke-width="1.5"/>
+<path d="M68 232 h22 l6 7 h26 v26 h-54 z" fill="#F472B6"/>
+<text x="138" y="256" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="18" font-weight="700" fill="#F4F4F6" text-anchor="start">1-sources/</text>
+<text x="70" y="290" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#F4F4F6" text-anchor="start">tes rushes, sons, logos</text>
+<text x="70" y="310" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">jamais modifiés</text>
+<rect x="420" y="206" width="348" height="114" rx="12" fill="#1C1C21" stroke="#40C4FF" stroke-width="1.5"/>
+<path d="M440 232 h22 l6 7 h26 v26 h-54 z" fill="#40C4FF"/>
+<text x="510" y="256" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="18" font-weight="700" fill="#F4F4F6" text-anchor="start">2-generes/</text>
+<text x="442" y="290" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#F4F4F6" text-anchor="start">voix, musique, plans IA</text>
+<text x="442" y="310" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">+ coût de chaque génération</text>
+<rect x="792" y="206" width="348" height="114" rx="12" fill="#1C1C21" stroke="#FF5E3A" stroke-width="1.5"/>
+<path d="M812 232 h22 l6 7 h26 v26 h-54 z" fill="#FF5E3A"/>
+<text x="882" y="256" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="18" font-weight="700" fill="#F4F4F6" text-anchor="start">3-montage/</text>
+<text x="814" y="290" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#F4F4F6" text-anchor="start">projet HyperFrames</text>
+<text x="814" y="310" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">horloge, sous-titres</text>
+<rect x="48" y="340" width="348" height="114" rx="12" fill="#1C1C21" stroke="#A78BFA" stroke-width="1.5"/>
+<path d="M68 366 h22 l6 7 h26 v26 h-54 z" fill="#A78BFA"/>
+<text x="138" y="390" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="18" font-weight="700" fill="#F4F4F6" text-anchor="start">4-controle/</text>
+<text x="70" y="424" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#F4F4F6" text-anchor="start">rapports qualité</text>
+<text x="70" y="444" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">chaque check chiffré</text>
+<rect x="420" y="340" width="348" height="114" rx="12" fill="#1C1C21" stroke="#78DC78" stroke-width="1.5"/>
+<path d="M440 366 h22 l6 7 h26 v26 h-54 z" fill="#78DC78"/>
+<text x="510" y="390" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="18" font-weight="700" fill="#F4F4F6" text-anchor="start">5-exports/</text>
+<text x="442" y="424" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#F4F4F6" text-anchor="start">fichiers finaux</text>
+<text x="442" y="444" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">YouTube, vertical, X, GIF</text>
+<rect x="792" y="340" width="348" height="114" rx="12" fill="#1C1C21" stroke="#FFB800" stroke-width="1.5"/>
+<path d="M812 366 h22 l6 7 h26 v26 h-54 z" fill="#FFB800"/>
+<text x="882" y="390" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="18" font-weight="700" fill="#F4F4F6" text-anchor="start">6-publication/</text>
+<text x="814" y="424" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#F4F4F6" text-anchor="start">titres, descriptions</text>
+<text x="814" y="444" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">liens publiés</text>
+</svg>

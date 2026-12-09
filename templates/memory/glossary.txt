@@ -1,0 +1,2 @@
+# Noms propres pour les sous-titres (un par ligne). Lu par captions.py.
+Claude Code

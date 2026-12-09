@@ -1,0 +1,128 @@
+{
+  "stack_version": "2026.12.08",
+  "principe": "Un outil par métier. Tout se fait dans Claude Code.",
+  "metiers": [
+    {
+      "metier": "Création, motion design, montage final, titres, sous-titres",
+      "outil": "HyperFrames",
+      "skills": [
+        "hyperframes:hyperframes",
+        "hyperframes:hyperframes-cli",
+        "hyperframes:hyperframes-registry",
+        "hyperframes:media-use",
+        "gsap-*",
+        "motion-film"
+      ],
+      "maj": "plugin officiel HeyGen (claude plugin update hyperframes@hyperframes, lancé par /video-update)"
+    },
+    {
+      "metier": "Dérush de rushes parlés",
+      "outil": "video-use + auto-editor + faster-whisper",
+      "skills": [
+        "rush-edit",
+        "video-use",
+        "auto-editor",
+        "faster-whisper"
+      ],
+      "maj": "pip install -U auto-editor faster-whisper"
+    },
+    {
+      "metier": "Génération vidéo et image IA",
+      "outil": "OpenRouter (tous les modèles, un compte)",
+      "option": "Higgsfield si compte",
+      "skills": [
+        "rush-gen",
+        "model-selection",
+        "openrouter",
+        "higgsfield"
+      ],
+      "maj": "prix live à chaque choix, classement rafraîchi tous les 7 jours"
+    },
+    {
+      "metier": "Avatar / présentateur",
+      "outil": "HeyGen",
+      "skills": [
+        "heygen",
+        "hyperframes:media-use"
+      ],
+      "maj": "connecteur distant, toujours à jour"
+    },
+    {
+      "metier": "Voix, musique, bruitages",
+      "outil": "ElevenLabs",
+      "skills": [
+        "elevenlabs",
+        "elevenlabs-*"
+      ],
+      "maj": "sync_vendor.sh ; connecteur distant, toujours à jour"
+    },
+    {
+      "metier": "3D",
+      "outil": "Blender",
+      "skills": [
+        "blender-3d",
+        "blender-*"
+      ],
+      "maj": "sync_vendor.sh"
+    },
+    {
+      "metier": "Image : détourage, upscale",
+      "outil": "rembg + Real-ESRGAN",
+      "skills": [
+        "rembg",
+        "real-esrgan"
+      ],
+      "maj": "pip install -U rembg"
+    },
+    {
+      "metier": "Musique → rythme",
+      "outil": "librosa",
+      "skills": [
+        "librosa"
+      ],
+      "maj": "pip install -U librosa"
+    },
+    {
+      "metier": "Contrôle qualité",
+      "outil": "motion-qa + hyperframes check + claude-eyes",
+      "skills": [
+        "motion-qa",
+        "eyes"
+      ],
+      "maj": "sync_vendor.sh"
+    },
+    {
+      "metier": "Encodage et export",
+      "outil": "FFmpeg",
+      "skills": [
+        "ffmpeg",
+        "render-export"
+      ],
+      "maj": "brew upgrade ffmpeg"
+    },
+    {
+      "metier": "Publier sur les plateformes",
+      "outil": "treg (YouTube, TikTok, Instagram, Facebook, LinkedIn)",
+      "skills": [
+        "publish"
+      ],
+      "maj": "connecteur distant, toujours à jour"
+    },
+    {
+      "metier": "Mémoire, clés, choix de modèle",
+      "outil": "video-toolbox",
+      "skills": [
+        "user-memory",
+        "model-selection"
+      ],
+      "maj": "claude plugin update video-toolbox@video-toolbox"
+    }
+  ],
+  "plugins_requis": [
+    {
+      "plugin": "hyperframes@hyperframes",
+      "marketplace": "heygen-com/hyperframes",
+      "pourquoi": "création, motion, montage final ; skills et CLI maintenus par HeyGen"
+    }
+  ]
+}

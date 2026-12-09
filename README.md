@@ -1,0 +1,168 @@
+<p align="center">
+  <img src="assets/hero.svg" alt="video-toolbox : toute la salle de montage vidéo dans Claude Code" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Claude_Code-plugin-D97757" alt="Plugin Claude Code">
+  <img src="https://img.shields.io/badge/licence-MIT-2ea44f" alt="Licence MIT">
+  <img src="https://img.shields.io/badge/gratuit-open_source-blue" alt="Gratuit et open source">
+  <img src="https://img.shields.io/badge/moteur-HyperFrames-FF5E3A" alt="Moteur HyperFrames">
+</p>
+
+<p align="center"><b>Tu décris ta vidéo en français. Claude la crée, la monte, la contrôle et la publie.</b><br>
+Pas de Premiere, pas d'After Effects, pas de clé à taper dans un terminal.</p>
+
+---
+
+## 🚀 Installer en 1 prompt
+
+Ouvre Claude Code et colle :
+
+```
+Installe video-toolbox pour moi : lis https://raw.githubusercontent.com/ohvignas/claude-video-toolbox/main/INSTALL.md et suis chaque étape.
+```
+
+Claude installe tout seul ce qui manque (ffmpeg, Node, uv), le plugin, le plugin officiel HyperFrames et un Python isolé. **Ton Python et tes logiciels ne sont pas touchés.**
+
+Ensuite : redémarre Claude Code → tape `/mcp` pour brancher tes comptes → tape `/video-setup`. C'est prêt.
+
+---
+
+## 🧭 Comment ça se passe
+
+<p align="center"><img src="assets/parcours.svg" alt="Le parcours : 3 étapes une seule fois, puis 5 étapes à chaque vidéo" width="100%"></p>
+
+### Exemple : une pub de 20 s en vertical
+
+| Tu tapes | Claude fait | Tu obtiens |
+|---|---|---|
+| `/video-generate pub 20 s pour mon café, vertical` | applique le style « Café Lumière », écrit le script et la liste des plans, te montre 5 modèles IA avec **prix et classement** | tu choisis le modèle |
+| *« ok, le 2e »* | génère les plans, la voix, la musique, monte tout avec titres animés | un premier rendu |
+| *« le logo plus gros, coupe à 18 s »* | corrige | la version 2 |
+| `/video-qa` | un relecteur indépendant mesure tout : images figées, mouvement, son | un tableau ✅ / ❌ chiffré |
+| `/video-export vertical` | encode au bon format, volume à −14 LUFS | `pub-cafe_9x16.mp4` |
+| `/video-publish tiktok instagram` | prépare titres et descriptions, attend ton **oui** pour chaque réseau | les liens publiés |
+
+---
+
+## 🎨 Un style guide par client
+
+<p align="center"><img src="assets/style.svg" alt="Un style guide : couleurs, polices, logo, mouvement, montage, sous-titres, son, génération IA, textes" width="100%"></p>
+
+- **Chaque vidéo utilise un style.** Pas de style ? Claude te propose ceux qui existent, ou en crée un avec toi (`/video-style`) : à partir de ton logo, de ton site, de Figma, d'une vidéo de référence, ou de 3 questions.
+- **Tu donnes un logo, une police, un jingle ?** Claude le range seul dans le style et te propose la palette tirée du logo.
+- **Tout suit le style** : couleurs et polices de HyperFrames, logo, mouvement, sous-titres, voix, musique, prompts de génération, ton des textes.
+- **Vérifié par des mesures** : contraste du texte et part de l'image hors palette (PASS sous 3 %), avec les couleurs fautives nommées.
+
+---
+
+## 🗂️ Tout est rangé
+
+<p align="center"><img src="assets/dossier.svg" alt="Un dossier par vidéo avec PROJET.md et 6 sous-dossiers" width="100%"></p>
+
+Le dossier se crée dans `Films/Projets video/`, à côté du dossier `Styles/`. Tu peux changer cet emplacement dans ta mémoire, à la ligne `dossier_projets:`. `PROJET.md` garde l'historique : ce qui a été décidé, ce que ça a coûté, ce qui a été livré.
+
+---
+
+## 🧰 Un outil par métier
+
+```mermaid
+flowchart LR
+    T([🙂 Toi]) -->|tu décris| C[Claude Code<br/>+ video-toolbox]
+    C --> CR[🎬 Créer, animer, monter<br/>HyperFrames]
+    C --> GE[✨ Générer des plans<br/>OpenRouter · Higgsfield · HeyGen]
+    C --> SO[🎙️ Voix, musique<br/>ElevenLabs]
+    C --> DE[✂️ Dérush, sous-titres<br/>auto-editor · Whisper]
+    C --> QA[📏 Contrôler<br/>relecteur indépendant]
+    C --> EX[📦 Exporter, publier<br/>FFmpeg · treg]
+```
+
+| Métier | Outil | Connexion |
+|---|---|---|
+| 🎬 Créer, animer, monter, titrer | **HyperFrames** + GSAP | inclus |
+| ✂️ Dérush, sous-titres | auto-editor + faster-whisper | inclus |
+| ✨ Générer des plans vidéo et images | **OpenRouter** (Veo, Seedance, Wan, Kling…) | ton compte |
+| 🌀 Plans cinéma IA *(option)* | Higgsfield | ton compte (offre payante) |
+| 🧑 Avatar présentateur, traduction | **HeyGen** | ton compte |
+| 🎙️ Voix off, musique, bruitages | **ElevenLabs** | ton compte |
+| 🧊 3D | Blender | local, aucun compte |
+| 🖼️ Détourage, agrandissement | rembg, Real-ESRGAN | inclus |
+| 📏 Contrôle qualité | motion-qa + `hyperframes check` | inclus |
+| 📤 Publier | **treg** (YouTube, TikTok, Instagram, Facebook, LinkedIn) | ton compte |
+
+« Ton compte » = tu cliques **Authenticate** dans `/mcp`, comme « Se connecter avec Google ». Aucune clé à copier.
+
+---
+
+## ⌨️ Les 11 commandes
+
+| Commande | À quoi ça sert |
+|---|---|
+| `/video-setup` | remplir ta mémoire en 5 min (style, charte, formats, budget) |
+| `/video-style` | créer, compléter ou choisir le style guide d'un client |
+| `/video-new` | créer une vidéo ou un motion design |
+| `/video-edit` | monter tes rushes |
+| `/video-generate` | créer une vidéo sans tournage, avec l'IA |
+| `/video-models` | voir les meilleurs modèles IA du moment, avec prix et classement |
+| `/video-qa` | contrôler la vidéo avec des mesures |
+| `/video-export` | exporter pour YouTube, vertical, X, GIF ou master |
+| `/video-publish` | publier sur les réseaux |
+| `/video-keys` | ranger une clé dans le trousseau (rarement utile) |
+| `/video-update` | tout mettre à jour (proposé seul après 14 jours) |
+
+---
+
+## 🛡️ Ce qui ne se fait jamais sans toi
+
+- 💸 **Aucune génération payante sans ton choix** : tu vois le modèle, le prix et le classement avant.
+- 📣 **Aucune publication sans ton oui**, un oui par réseau, en privé par défaut.
+- 🔑 **Aucune clé dans le chat ni dans un fichier** : connexion par compte, sinon le trousseau de ton ordinateur.
+- 📁 **Tes fichiers d'origine ne sont jamais modifiés** (`1-sources/`).
+
+---
+
+<details>
+<summary><b>🧠 La mémoire</b></summary>
+
+Au premier lancement, `~/.video-toolbox/` est créé. On y trouve ton profil, ta charte, tes formats, ton style de montage, tes comptes (identifiants seulement), ton budget, les noms propres à bien écrire dans les sous-titres, l'historique des modèles IA utilisés (avec coût et note), et la liste de tes projets. Claude la relit à chaque session.
+</details>
+
+<details>
+<summary><b>🔑 Le coffre de clés</b></summary>
+
+Les connecteurs n'ont pas besoin de clé. Pour les rares scripts qui en demandent une, `/video-keys` ouvre une page locale. La clé part directement dans le trousseau du système (Trousseau macOS, Gestionnaire d'identification Windows, trousseau Linux). Elle n'est jamais écrite dans un fichier ni réaffichée. La page n'écoute que sur ton ordinateur (127.0.0.1), elle est protégée par un jeton unique et se ferme seule après 15 min.
+</details>
+
+<details>
+<summary><b>🔄 Les mises à jour</b></summary>
+
+- **Toi** : `/video-update` met à jour le plugin, HyperFrames, les dépendances et le classement des modèles. Claude te le propose seul après 14 jours.
+- **Le dépôt** : chaque lundi, une GitHub Action récupère les dernières versions des skills officiels et ouvre une pull request.
+</details>
+
+<details>
+<summary><b>🛠️ Installation manuelle</b></summary>
+
+```bash
+claude plugin marketplace add ohvignas/claude-video-toolbox
+claude plugin install video-toolbox@video-toolbox
+```
+Au premier lancement, les dépendances s'installent seules en arrière-plan (journal : `~/.video-toolbox/setup.log`). Prérequis : `ffmpeg`, `node` 22.19+, `uv`.
+</details>
+
+<details>
+<summary><b>👩‍💻 Pour contribuer</b></summary>
+
+- La logique du plugin en une page : [`CLAUDE.md`](CLAUDE.md)
+- Les agents (réalisateur, relecteur) : [`AGENTS.md`](AGENTS.md)
+- La stack et ses sources de mise à jour : [`stack.json`](stack.json)
+- Les étapes d'installation suivies par Claude : [`INSTALL.md`](INSTALL.md)
+</details>
+
+<details>
+<summary><b>📜 Licences et confidentialité</b></summary>
+
+Le plugin est sous licence MIT. Les skills tiers sont copiés avec leur licence d'origine : voir [`THIRD_PARTY.md`](THIRD_PARTY.md). mcp-for-blender (GPL-3.0) n'est pas copié : il est lancé depuis sa source, chez l'utilisateur.
+
+**Confidentialité.** Le plugin n'envoie rien de lui-même : pas de télémétrie (HyperFrames est lancé avec `HYPERFRAMES_NO_TELEMETRY=1`). Ta mémoire et tes projets restent sur ton ordinateur, et les clés dans le trousseau du système. Les connecteurs (ElevenLabs, HeyGen, OpenRouter, Higgsfield, treg) reçoivent seulement ce que tu leur demandes de traiter, selon leur propre politique de confidentialité.
+</details>

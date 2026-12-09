@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="524" viewBox="0 0 1200 524" role="img">
+<rect width="1200" height="524" rx="20" fill="#111114"/>
+<text x="48" y="62" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="28" font-weight="700" fill="#F4F4F6" text-anchor="start">Un style guide par client ou par marque</text>
+<text x="48" y="92" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="400" fill="#A1A1AA" text-anchor="start">Créé une fois avec toi, réutilisé sur toutes ses vidéos. Chaque projet en garde une copie figée.</text>
+<rect x="48" y="122" width="520" height="330" rx="14" fill="#1C1C21" stroke="#2E2E36"/>
+<text x="72" y="160" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="18" font-weight="700" fill="#F4F4F6" text-anchor="start">Styles/cafe-lumiere/</text>
+<rect x="72" y="184" width="100" height="64" rx="8" fill="#783E20" stroke="#2E2E36"/>
+<text x="72" y="270" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#F4F4F6" text-anchor="start">#783E20</text>
+<text x="72" y="288" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="400" fill="#A1A1AA" text-anchor="start">primaire</text>
+<rect x="190" y="184" width="100" height="64" rx="8" fill="#F3C94C" stroke="#2E2E36"/>
+<text x="190" y="270" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#F4F4F6" text-anchor="start">#F3C94C</text>
+<text x="190" y="288" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="400" fill="#A1A1AA" text-anchor="start">accent</text>
+<rect x="308" y="184" width="100" height="64" rx="8" fill="#F3E9DC" stroke="#2E2E36"/>
+<text x="308" y="270" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#F4F4F6" text-anchor="start">#F3E9DC</text>
+<text x="308" y="288" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="400" fill="#A1A1AA" text-anchor="start">texte</text>
+<rect x="426" y="184" width="100" height="64" rx="8" fill="#1B120D" stroke="#2E2E36"/>
+<text x="426" y="270" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#F4F4F6" text-anchor="start">#1B120D</text>
+<text x="426" y="288" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="400" fill="#A1A1AA" text-anchor="start">fond</text>
+<text x="72" y="330" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="20" font-weight="700" fill="#F4F4F6" text-anchor="start">Aa  Titres : Inter Bold 128 px</text>
+<text x="72" y="360" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#A1A1AA" text-anchor="start">Aa  Texte : Inter Regular ≥ 36 px</text>
+<circle cx="92" cy="410" r="18" fill="#783E20"/><rect x="116" y="402" width="40" height="16" rx="3" fill="#F3C94C"/>
+<text x="172" y="416" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#A1A1AA" text-anchor="start">logo bas-droite, 160 px, marge 48 px</text>
+<rect x="592" y="122" width="560" height="45" rx="10" fill="#1C1C21" stroke="#2E2E36"/>
+<text x="612" y="150" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFB800" text-anchor="start">Mouvement</text>
+<text x="760" y="150" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#F4F4F6" text-anchor="start">power3.out, amortissement 0.8, 0.5 s</text>
+<rect x="592" y="177" width="560" height="45" rx="10" fill="#1C1C21" stroke="#2E2E36"/>
+<text x="612" y="205" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFB800" text-anchor="start">Montage</text>
+<text x="760" y="205" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#F4F4F6" text-anchor="start">plan moyen 2.5 s, coupe franche</text>
+<rect x="592" y="232" width="560" height="45" rx="10" fill="#1C1C21" stroke="#2E2E36"/>
+<text x="612" y="260" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFB800" text-anchor="start">Sous-titres</text>
+<text x="760" y="260" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#F4F4F6" text-anchor="start">2 mots, police titre, surligné accent</text>
+<rect x="592" y="287" width="560" height="45" rx="10" fill="#1C1C21" stroke="#2E2E36"/>
+<text x="612" y="315" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFB800" text-anchor="start">Son</text>
+<text x="760" y="315" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#F4F4F6" text-anchor="start">voix ElevenLabs, musique −18 dB, −14 LUFS</text>
+<rect x="592" y="342" width="560" height="45" rx="10" fill="#1C1C21" stroke="#2E2E36"/>
+<text x="612" y="370" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFB800" text-anchor="start">Génération IA</text>
+<text x="760" y="370" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#F4F4F6" text-anchor="start">suffixe de prompt, interdits, modèles</text>
+<rect x="592" y="397" width="560" height="45" rx="10" fill="#1C1C21" stroke="#2E2E36"/>
+<text x="612" y="425" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFB800" text-anchor="start">Textes</text>
+<text x="760" y="425" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#F4F4F6" text-anchor="start">tutoiement, mots de la marque, CTA</text>
+<text x="48" y="494" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="400" fill="#A1A1AA" text-anchor="start">Pas de style pour cette vidéo ? Claude propose les styles existants ou en crée un avec toi : logo → palette proposée, 3 questions, une image de style à valider.</text>
+</svg>

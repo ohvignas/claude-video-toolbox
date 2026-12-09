@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Lance un script ou un outil du plugin avec l'environnement Python isolé de video-toolbox
+# (~/.video-toolbox/venv), sans toucher au Python de l'utilisateur.
+#   run beats.py musique.mp3      → script du plugin
+#   run auto-editor rush.mp4      → outil installé dans l'environnement
+VT="${VIDEO_TOOLBOX_HOME:-$HOME/.video-toolbox}"; D="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p "$VT/cache" 2>/dev/null; export MPLCONFIGDIR="${MPLCONFIGDIR:-$VT/cache/matplotlib}"
+if [ -x "$VT/venv/bin/python" ]; then PY="$VT/venv/bin/python"; export PATH="$VT/venv/bin:$PATH"; else PY="$(command -v python3)"; fi
+[ $# -eq 0 ] && { echo "usage: run <script.py|outil> [args]"; exit 2; }
+if [ -f "$D/$1" ] && [[ "$1" == *.py ]]; then s="$1"; shift; exec "$PY" "$D/$s" "$@"; fi
+exec "$@"

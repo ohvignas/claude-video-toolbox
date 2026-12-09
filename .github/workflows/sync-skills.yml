@@ -1,0 +1,22 @@
+name: Sync skills officiels
+on:
+  schedule: [{ cron: "0 6 * * 1" }]   # chaque lundi 6h UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Récupérer les skills officiels de la stack
+        run: GIT_LFS_SKIP_SMUDGE=1 bash scripts/sync_vendor.sh
+      - name: Mettre à jour la date de stack
+        run: python3 -c "import json,datetime;p='stack.json';d=json.load(open(p));d['stack_version']=datetime.date.today().strftime('%Y.%m.%d');json.dump(d,open(p,'w'),ensure_ascii=False,indent=2)"
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/sync-skills
+          title: "Mise à jour hebdo des skills officiels"
+          body: "Synchronisation automatique des skills de la stack (HyperFrames, ElevenLabs, GSAP, Blender, video-use, claude-eyes). Relire le diff avant de fusionner."
+          commit-message: "chore: sync skills officiels"

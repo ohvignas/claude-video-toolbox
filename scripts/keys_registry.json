@@ -1,0 +1,58 @@
+{
+  "service_name": "video-toolbox",
+  "keys": [
+    {
+      "env": "OPENROUTER_API_KEY",
+      "label": "OpenRouter (scripts)",
+      "usage": "Option : seulement pour les scripts de lot. Le connecteur, lui, se branche par compte.",
+      "get": "https://openrouter.ai/settings/keys",
+      "hint": "sk-or-..."
+    },
+    {
+      "env": "HF_KEY",
+      "label": "Higgsfield (scripts)",
+      "usage": "Option : seulement pour le script higgsfield_gen.py. Le connecteur se branche par compte (offre payante).",
+      "get": "https://docs.higgsfield.ai/",
+      "hint": "id:secret"
+    },
+    {
+      "env": "ELEVENLABS_API_KEY",
+      "label": "ElevenLabs (scripts)",
+      "usage": "Option : seulement pour du code qui appelle l'API directement. Le connecteur se branche par compte.",
+      "get": "https://elevenlabs.io/app/settings/api-keys",
+      "hint": "sk_..."
+    }
+  ],
+  "oauth": [
+    {
+      "label": "ElevenLabs",
+      "usage": "Voix off, musique, bruitages, doublage, transcription",
+      "how": "Dans Claude Code : /mcp → elevenlabs → Authenticate"
+    },
+    {
+      "label": "HeyGen",
+      "usage": "Avatars, présentateurs, traduction vidéo",
+      "how": "Dans Claude Code : /mcp → heygen → Authenticate"
+    },
+    {
+      "label": "OpenRouter",
+      "usage": "Vidéo et images IA (Veo, Seedance, Wan, Hailuo...)",
+      "how": "Dans Claude Code : /mcp → openrouter → Authenticate"
+    },
+    {
+      "label": "Higgsfield",
+      "usage": "Plans cinéma IA (offre payante Higgsfield)",
+      "how": "Dans Claude Code : /mcp → higgsfield → Authenticate"
+    },
+    {
+      "label": "treg",
+      "usage": "Publier sur YouTube, TikTok, Instagram, Facebook, LinkedIn",
+      "how": "Dans Claude Code : /mcp → treg → Authenticate, puis relier tes comptes de plateformes dans treg"
+    },
+    {
+      "label": "Blender",
+      "usage": "Piloter une scène 3D",
+      "how": "Aucun compte : ouvrir Blender avec l'addon MCP activé"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+---
+name: video-toolbox
+description: Point d'entrée montage / motion design vidéo dans Claude Code. Utiliser dès qu'on parle de vidéo, film, boucle, animation, montage, rushes, motion design, sous-titres, avatar, voix off, export YouTube/X/TikTok. Applique la stack (un outil par métier, HyperFrames au centre), la mémoire utilisateur et les règles de qualité.
+---
+
+# Video Toolbox — routeur
+
+**Principe : un outil par métier, tout dans Claude Code.** Ne pas proposer d'alternative à l'outil de la stack sauf demande explicite. Stack complète : `${CLAUDE_PLUGIN_ROOT}/stack.json`.
+
+| Métier | Outil | Skills |
+|---|---|---|
+| Style guide (charte client/marque) | video-toolbox | `style-guide` |
+| Création, motion, montage final, titres, sous-titres | **HyperFrames** | `hyperframes:hyperframes` (lire en premier), `hyperframes:hyperframes-cli`, `hyperframes:hyperframes-registry`, `gsap-*`, règles `motion-film` |
+| Dérush de rushes parlés | video-use + auto-editor + faster-whisper | `rush-edit` |
+| Générer des rushes (sans tournage) | OpenRouter (+ Higgsfield si compte) | `rush-gen`, `model-selection` |
+| Avatar / présentateur | HeyGen | `heygen`, `hyperframes:media-use` |
+| Voix, musique, bruitages | ElevenLabs | `elevenlabs`, `elevenlabs-*` |
+| 3D | Blender | `blender-3d`, `blender-*` |
+| Détourage, upscale | rembg, Real-ESRGAN | `rembg`, `real-esrgan` |
+| Musique → rythme | librosa | `librosa` |
+| Contrôle qualité | motion-qa, hyperframes check, claude-eyes | `motion-qa`, `eyes` |
+| Encodage, export | FFmpeg | `ffmpeg`, `render-export` |
+| Publier | treg (YouTube, TikTok, Instagram, Facebook, LinkedIn) | `publish` |
+
+## Avant toute tâche
+1. Lire la mémoire `~/.video-toolbox/MEMORY.md` (injectée au démarrage). Non remplie → proposer `/video-setup`.
+2. Projet et style : `projet.py current` et `style.py current`. Pas de style → le choisir ou le créer avec l'utilisateur (`style-guide`) avant toute création.
+3. Clé manquante → `/video-keys` (page locale sécurisée). Ne jamais demander une clé dans le chat ni l'écrire dans un fichier.
+4. Génération payante → `model-selection` d'abord, choix de l'utilisateur, coût affiché.
+
+## Commandes
+`/video-setup` mémoire · `/video-style` style guide · `/video-keys` clés · `/video-new` créer · `/video-edit` monter des rushes · `/video-generate` générer sans tournage · `/video-models` modèles IA · `/video-qa` contrôle · `/video-export` livrer · `/video-publish` mettre en ligne · `/video-update` mettre à jour la stack
+
+## Règles d'or
+1. L'horloge d'abord (timing / voix off / beats), tout en dérive.
+2. Des chiffres, pas d'adjectifs (hex, mm, K, bpm, amortissement, cubic-bezier).
+3. Mesurer le mouvement, pas des images fixes (`/video-qa`).
+4. Fini = vidéo complète rendue + chaque contrôle chiffré + notes de version.
+5. Le relecteur n'est jamais le constructeur (agent `video-reviewer`).
+6. Itérer en effort Medium, construire en High.

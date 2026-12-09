@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clés video-toolbox</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1417);--panel:light-dark(#f3f5f6,#182026);--ink:light-dark(#121416,#eef1f3);--mute:light-dark(#5b646b,#9aa6ae);--line:light-dark(#dde2e5,#2a343b);--cor:#D97757;--ok:light-dark(#1f7a4d,#5fd39a);--tea:light-dark(#1D5961,#4fa3ad)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) 18px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:36px 0 12px}
+p{margin:0 0 10px}.mute{color:var(--mute);font-size:14px}
+.safe{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border-radius:10px;padding:14px 16px;margin:18px 0 8px;font-size:14px}
+.safe svg{flex:none;margin-top:2px}
+.row{border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 12px}
+.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.name{font-weight:700;font-size:17px}.use{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--panel);color:var(--mute)}
+.pill.on{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+form{display:flex;flex-wrap:wrap;gap:8px}
+input{flex:1 1 260px;font:16px ui-monospace,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--tea);outline-offset:2px}
+button{font:600 15px inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:0;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+a{color:var(--tea)}.links{font-size:14px;margin-top:8px}
+.oauth{display:grid;grid-template-columns:1fr;gap:10px}
+.oauth div{background:var(--panel);border-radius:10px;padding:12px 16px}
+code{font:14px ui-monospace,Menlo,monospace;background:var(--panel);padding:1px 6px;border-radius:4px}
+#msg{min-height:24px;font-size:14px;margin-top:6px}
+footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+</style></head><body><main>
+<h1>Tes clés, au coffre</h1>
+<p class="mute">Colle une clé, clique Enregistrer. Le plugin la retrouve tout seul quand un outil en a besoin.</p>
+<div class="safe"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+<div>Les clés vont directement dans le <b>trousseau sécurisé de ton ordinateur</b> (Trousseau macOS, Gestionnaire d'identification Windows, trousseau Linux). Elles ne sont écrites dans aucun fichier, jamais réaffichées, et cette page n'est accessible que depuis ton ordinateur.</div></div>
+<div id="nokr" hidden class="safe" style="border:1px solid var(--cor)">Le module <code>keyring</code> manque. Lance <code>pip install keyring</code> puis rouvre la page.</div>
+
+<h2>Connexion par compte</h2>
+<p class="mute">Rien à coller : tu te connectes une fois depuis Claude Code.</p>
+<div class="oauth" id="oauth"></div>
+
+<h2>Clés API</h2>
+<div id="keys"></div>
+<div id="msg" role="status" aria-live="polite"></div>
+
+<footer><span class="mute">La page se ferme seule après 15 minutes sans activité.</span><button class="ghost" id="stop">Terminer</button></footer>
+</main>
+<script>{
+const T="__TOKEN__";
+const api=(p,b)=>fetch(p,{method:b?"POST":"GET",headers:{"X-Token":T,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined}).then(r=>r.json().then(j=>({ok:r.ok,j})));
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const msg=document.getElementById("msg");
+function pill(p,on){p.className="pill"+(on?" on":"");p.textContent=on?"Enregistrée":"Absente"}
+async function load(){
+ const {j}=await api("/api/status");
+ document.getElementById("nokr").hidden=j.keyring;
+ const oa=document.getElementById("oauth");oa.replaceChildren();
+ for(const o of j.registry.oauth){const d=el("div");d.append(el("div","name",o.label),el("div","use",o.usage),el("div","mute",o.how));oa.append(d)}
+ const box=document.getElementById("keys");box.replaceChildren();
+ for(const k of j.registry.keys){
+  const row=el("div","row"),top=el("div","top"),p=el("span");pill(p,j.status[k.env]);
+  const nm=el("div");nm.append(el("div","name",k.label));top.append(nm,p);
+  const f=el("form"),inp=el("input");inp.type="password";inp.autocomplete="off";inp.spellcheck=false;inp.placeholder=k.hint;inp.id="k-"+k.env;inp.setAttribute("aria-label","Clé "+k.label);
+  const sv=el("button",null,"Enregistrer");sv.type="submit";
+  const del=el("button","ghost","Supprimer");del.type="button";
+  f.append(inp,sv,del);
+  const links=el("div","links");const a=el("a",null,"Obtenir ma clé ↗");a.href=k.get;a.target="_blank";a.rel="noopener noreferrer";links.append(a,document.createTextNode("  ·  variable "),el("code",null,k.env));
+  row.append(top,el("div","use",k.usage),f,links);box.append(row);
+  f.addEventListener("submit",async e=>{e.preventDefault();const v=inp.value.trim();if(!v){msg.textContent="Colle d'abord la clé.";return}
+   sv.disabled=true;const r=await api("/api/save",{name:k.env,value:v});sv.disabled=false;inp.value="";
+   if(r.ok){pill(p,r.j.status[k.env]);msg.textContent=k.label+" : clé enregistrée dans le trousseau. Redémarre Claude Code pour que le connecteur la prenne."}else msg.textContent="Erreur : "+(r.j.error||"inconnue")});
+  del.addEventListener("click",async()=>{const r=await api("/api/delete",{name:k.env});if(r.ok){pill(p,r.j.status[k.env]);msg.textContent=k.label+" : clé supprimée du trousseau."}});
+ }
+}
+document.getElementById("stop").addEventListener("click",async()=>{await api("/api/stop",{});document.querySelector("main").replaceChildren(el("h1",null,"Page fermée"),el("p","mute","Tu peux fermer cet onglet. Rouvre-la avec /video-keys."))});
+load().catch(()=>{msg.textContent="Impossible de joindre le gestionnaire. Relance /video-keys."});
+}</script></body></html>

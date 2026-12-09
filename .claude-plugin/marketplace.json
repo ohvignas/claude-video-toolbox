@@ -1,0 +1,14 @@
+{
+  "name": "video-toolbox",
+  "owner": {
+    "name": "ohvignas"
+  },
+  "plugins": [
+    {
+      "name": "video-toolbox",
+      "source": "./",
+      "description": "Salle de montage vidéo complète dans Claude Code"
+    }
+  ],
+  "description": "Salle de montage vidéo complète pour Claude Code"
+}

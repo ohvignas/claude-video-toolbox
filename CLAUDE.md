@@ -1,0 +1,51 @@
+# video-toolbox : la logique en 1 page
+
+Tout le montage vidéo se fait dans Claude Code. Un outil par métier, HyperFrames au centre.
+
+## 0. Toujours un style guide
+Un style guide = la charte d'un client ou d'une marque (couleurs, polices, logo, mouvement, montage, sous-titres, voix, musique, prompts IA, ton, formats, interdits). Dossier : `<Projets video>/Styles/<nom>/` (`STYLE.md` + `style.json` + logos, polices, sons, références).
+- Au début de chaque session vidéo : `style.py current`. Pas de style → `style.py list` : faire choisir, ou créer avec l'utilisateur (`/video-style`, skill `style-guide`). Jamais de montage sans style.
+- Logo, police, couleur, jingle, voix donnés par l'utilisateur → `style.py add <style> <fichier>` (pas `1-sources/`).
+- `style.py apply <style>` copie le style dans `3-montage/style/` : tout s'en sert, rien en dur.
+
+## 1. Chaque vidéo = un dossier projet
+`scripts/run projet.py new "<nom>" --format 16:9|9:16|1:1 --style <style>` crée :
+```
+<Films>/Projets video/
+  Styles/<client>/   les style guides (un par client ou marque)
+  AAAA-MM-JJ-nom/    un projet :
+    PROJET.md        fiche : style, brief, horloge, décisions, coûts, versions, liens
+    CLAUDE.md        règles du projet
+    1-sources/       fichiers fournis, jamais modifiés
+    2-generes/       voix, musique, plans IA + log.jsonl (prompt, modèle, coût)
+    3-montage/       HyperFrames, style/ (copie figée du style), timing.json, sous-titres
+    4-controle/      rapports QA chiffrés
+    5-exports/       fichiers finaux par plateforme
+    6-publication/   titres, descriptions, liens
+```
+Projet courant : `projet.py current`. Les scripts écrivent seuls au bon endroit.
+
+## 2. Qui fait quoi
+| Métier | Outil |
+|---|---|
+| Créer, animer, monter, titrer | HyperFrames (plugin officiel, skills `hyperframes:*`) + GSAP + règles `motion-film` |
+| Dérush, sous-titres | auto-editor + faster-whisper (`captions.py --glossary`) |
+| Générer des plans | OpenRouter (Higgsfield en option), avatar HeyGen |
+| Son | ElevenLabs ; rythme : `beats.py` |
+| 3D, image | Blender, rembg, Real-ESRGAN |
+| Contrôler | `motion-qa`, `hyperframes check`, agent `video-reviewer` |
+| Exporter, publier | `export.sh` (FFmpeg), treg |
+
+## 3. Le déroulé
+style guide → brief chiffré → horloge (`timing.json`) → construire → captures + 1 tour de correction → `hyperframes check` → rendu brouillon → `/video-qa` → rendu final → `/video-export` → `/video-publish`.
+
+## 4. Règles d'or
+- Des chiffres, pas des adjectifs : durées en s, tailles en px, amortissement 1.0 / 0.8 / 0.5.
+- Fini = export + QA chiffrée PASS (conformité au style comprise) + `PROJET.md` à jour. Le relecteur n'est jamais celui qui a construit.
+- Génération payante : montrer modèles, prix, classement ; l'utilisateur choisit.
+- Publication : récapitulatif, un « oui » par plateforme, privé par défaut.
+- Jamais de clé dans le chat ou un fichier : connecteurs par compte (`/mcp`), sinon `/video-keys` (trousseau).
+- Mémoire : `~/.video-toolbox/MEMORY.md` (profil, formats, budget, liste des styles). La relire, la tenir à jour.
+
+## 5. Commandes
+`/video-setup` `/video-style` `/video-new` `/video-edit` `/video-generate` `/video-models` `/video-qa` `/video-export` `/video-publish` `/video-keys` `/video-update`

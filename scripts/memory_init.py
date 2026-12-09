@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Hook SessionStart : crée la mémoire utilisateur au premier lancement et l'injecte dans le contexte."""
+import json, os, pathlib, datetime
+HOME = pathlib.Path(os.environ.get("VIDEO_TOOLBOX_HOME", pathlib.Path.home() / ".video-toolbox"))
+TPL = pathlib.Path(__file__).resolve().parent.parent / "templates" / "memory"
+new = not (HOME / "MEMORY.md").exists()
+try:
+    HOME.mkdir(parents=True, exist_ok=True); (HOME / "projects").mkdir(exist_ok=True)
+    for t in [*TPL.glob("*.md"), *TPL.glob("*.txt")]:
+        if not (HOME / t.name).exists(): (HOME / t.name).write_text(t.read_text().replace("{{DATE}}", datetime.date.today().isoformat()))
+except OSError as e:
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": f"video-toolbox : mémoire indisponible ({e})."}})); raise SystemExit(0)
+mem = (HOME / "MEMORY.md").read_text()
+if new or "statut: à remplir" in mem:
+    ctx = (f"video-toolbox : mémoire utilisateur {'créée' if new else 'présente'} dans {HOME}, pas encore remplie. "
+           "Dès que l'utilisateur parle de vidéo, propose-lui `/video-setup` (questionnaire de 5 min) avant de commencer.")
+else:
+    models = (HOME / "models.md").read_text() if (HOME / "models.md").exists() else ""
+    ctx = (f"video-toolbox — mémoire de l'utilisateur ({HOME}/MEMORY.md). Applique-la à toute tâche vidéo ; "
+           f"mets-la à jour quand l'utilisateur exprime une préférence durable.\n\n{mem[:6000]}\n\n--- models.md (extrait) ---\n{models[:2000]}")
+# Logique du plugin (CLAUDE.md du plugin : pas chargé tout seul par Claude Code)
+logic = (TPL.parent.parent / "CLAUDE.md")
+if logic.exists():
+    ctx = logic.read_text(encoding="utf-8")[:4000] + "\n\n" + ctx
+# Plug and play : première installation lancée seule, en arrière-plan
+setup = TPL.parent.parent / "scripts" / "setup.sh"
+log, lock = HOME / "setup.log", HOME / "setup.running"
+if not (HOME / "venv").exists() and setup.exists():
+    import subprocess, time
+    if not lock.exists() or time.time() - lock.stat().st_mtime > 1800:
+        try:
+            lock.write_text(str(time.time()))
+            subprocess.Popen(["bash", "-c", f'bash "{setup}" > "{log}" 2>&1; rm -f "{lock}"'],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError:
+            pass
+    ctx += (f"\n\nvideo-toolbox : première installation en cours en arrière-plan (journal : {log}, 3 à 10 min). "
+            "Si l'utilisateur lance une tâche vidéo avant la fin, dis-le-lui ; à la fin, lis le journal et signale les lignes « -- ».")
+# Styles disponibles (charte par client / marque)
+try:
+    import sys as _s; _s.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import projet as _pj
+    sr = _pj.root() / "Styles"
+    names = sorted(p.name for p in sr.glob("*") if (p / "style.json").exists()) if sr.exists() else []
+    ctx += ("\n\nvideo-toolbox — styles disponibles : " + ", ".join(names) + f" ({sr}). Chaque vidéo doit utiliser un style : `style.py current` puis `apply`." if names
+            else "\n\nvideo-toolbox — aucun style guide pour l'instant. Avant la première vidéo, en créer un avec l'utilisateur (skill `style-guide`, `/video-style`).")
+except Exception:
+    pass
+lu = HOME / "last_update"
+try:
+    age = (datetime.date.today() - datetime.date.fromisoformat(lu.read_text().strip())).days if lu.exists() else None
+except ValueError:
+    age = None
+if (age is None or age > 14) and not lock.exists():
+    ctx += f"\n\nvideo-toolbox : stack pas mise à jour depuis {'jamais' if age is None else str(age) + ' jours'}. Propose `/video-update` une fois, à un moment calme."
+print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": ctx}}))

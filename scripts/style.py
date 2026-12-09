@@ -165,6 +165,10 @@ def check(name):
         r = contrast(c["texte"], c["fond"]); print(f"contraste texte/fond = {r}:1 {'PASS' if r >= 4.5 else 'FAIL (< 4.5)'}")
     if HEX.match(c.get("accent", "")) and HEX.match(c.get("fond", "")):
         r = contrast(c["accent"], c["fond"]); print(f"contraste accent/fond = {r}:1 {'PASS' if r >= 3 else 'FAIL (< 3)'}")
+    for role, p in s["polices"].items():
+        if p["famille"] and not p["fichier"] and p["famille"].lower() != "inter":
+            print(f"ATTENTION police {role} '{p['famille']}' sans fichier : le rendu peut la remplacer en silence (par Inter). "
+                  f"Ajouter le .ttf/.otf/.woff2 : style.py add {d.name} <fichier> --as police")
     if miss:
         print("manque : " + ", ".join(miss))
     if empty:

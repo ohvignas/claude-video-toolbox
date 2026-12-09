@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Lance la CLI HyperFrames comme le plugin officiel l'exige (plugin-cli.mjs de la version installée la plus récente).
+# Repli : npx hyperframes@latest. Usage : scripts/hf <commande> [args] (depuis 3-montage/ du projet)
+export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
+CLI=$(ls -d "$HOME"/.claude/plugins/cache/hyperframes/hyperframes/*/skills/hyperframes/scripts/plugin-cli.mjs 2>/dev/null | sort -V | tail -1)
+if [ -n "$CLI" ]; then exec node "$CLI" "$@"; else exec npx -y hyperframes@latest "$@"; fi

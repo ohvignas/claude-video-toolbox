@@ -37,7 +37,7 @@ BOUCLE   dernière frame coule dans la première
 35 mm décor, 50 mm action, 85 mm visage. Héros ≥ 170 px de large à 1080p, mesuré par plan. Énergie = coupes sur le temps, pas de zoom. Texte entièrement dans le cadre ou dehors. Collisions supprimées par design (couloirs séparés), pas corrigées.
 
 ## Boucle de travail
-1. Brief + horloge → 2. `npx hyperframes snapshot` aux instants QA, **un** tour de correction (cadrage, taille, focus) → 3. `npx hyperframes check --json` → 4. rendu `draft` → `/video-qa` → 5. rendu `delivery` → `/video-export`.
+1. Brief + horloge → 2. `${CLAUDE_PLUGIN_ROOT}/scripts/hf snapshot` aux instants QA, **un** tour de correction (cadrage, taille, focus) → 3. `${CLAUDE_PLUGIN_ROOT}/scripts/hf check --json` → 4. rendu `draft` → `/video-qa` → 5. rendu `delivery` → `/video-export`.
 
 ## Fini (à mettre dans le brief)
 > Fini = la vidéo complète est rendue, chaque contrôle passe avec son chiffre, les notes de version sont écrites. Rendu raté, police manquante, timeout = obstacle ordinaire : corrige et continue. Stop seulement pour un asset que seul l'utilisateur peut fournir.

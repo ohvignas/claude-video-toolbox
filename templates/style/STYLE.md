@@ -30,7 +30,7 @@ Valeurs exactes (couleurs, tailles, easings) : `style.json`. Ce fichier dit le p
 ## 6. Montage
 - Rythme (durée moyenne d'un plan), coupes, transitions autorisées :
 - Intro / outro (`modeles/`) :
-- Sous-titres (style, position, mots par carton) :
+- Sous-titres (mots par carton, casse phrase ou majuscules, position dans la zone sûre, taille) :
 
 ## 7. Son (`sons/`)
 - Voix (ElevenLabs voice_id, ton) :

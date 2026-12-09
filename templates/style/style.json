@@ -2,17 +2,76 @@
   "nom": "{{NOM}}",
   "version": 1,
   "maj": "{{DATE}}",
-  "couleurs": {"primaire": "", "secondaire": "", "accent": "", "fond": "#111114", "texte": "#F4F4F6"},
-  "polices": {
-    "titre": {"famille": "Inter", "fichier": "", "graisse": 700},
-    "texte": {"famille": "Inter", "fichier": "", "graisse": 400}
+  "couleurs": {
+    "primaire": "",
+    "secondaire": "",
+    "accent": "",
+    "fond": "#111114",
+    "texte": "#F4F4F6"
   },
-  "logo": {"fichier": "", "fichier_fond_sombre": "", "position": "bas-droite", "largeur_px": 160, "marge_px": 48, "apparition": "fin"},
-  "texte": {"titre_min_px": 72, "texte_min_px": 36, "casse": "phrase"},
-  "mouvement": {"energie": "posee", "ease_entree": "power3.out", "ease_sortie": "power2.in", "amortissement": 0.8, "duree_entree_s": 0.5, "stagger_s": 0.08},
-  "montage": {"plan_moyen_s": 2.5, "transitions": ["coupe franche"], "marge_coupe_s": 0.15},
-  "sous_titres": {"mots_par_carton": 2, "police": "titre", "couleur": "texte", "surlignage": "accent", "position": "bas", "taille_px": 64},
-  "son": {"voix_elevenlabs": "", "musique": "", "volume_musique_db": -18, "lufs": -14},
-  "generation": {"suffixe_prompt": "", "negatif": "", "modeles_preferes": [], "ratio": "16:9"},
-  "formats": ["16:9", "9:16"]
+  "polices": {
+    "titre": {
+      "famille": "Inter",
+      "fichier": "",
+      "graisse": 700
+    },
+    "texte": {
+      "famille": "Inter",
+      "fichier": "",
+      "graisse": 400
+    }
+  },
+  "logo": {
+    "fichier": "",
+    "fichier_fond_sombre": "",
+    "position": "bas-droite",
+    "largeur_px": 160,
+    "marge_px": 48,
+    "apparition": "fin"
+  },
+  "texte": {
+    "titre_min_px": 72,
+    "texte_min_px": 36,
+    "casse": "phrase"
+  },
+  "mouvement": {
+    "energie": "posee",
+    "ease_entree": "power3.out",
+    "ease_sortie": "power2.in",
+    "amortissement": 0.8,
+    "duree_entree_s": 0.5,
+    "stagger_s": 0.08
+  },
+  "montage": {
+    "plan_moyen_s": 2.5,
+    "transitions": [
+      "coupe franche"
+    ],
+    "marge_coupe_s": 0.15
+  },
+  "sous_titres": {
+    "mots_par_carton": 2,
+    "casse": "phrase",
+    "police": "titre",
+    "couleur": "texte",
+    "surlignage": "accent",
+    "position": "bas, au-dessus de la zone réservée de la plateforme (9:16 : bas du texte au-dessus de y=1248, rien sous y=840 à droite de x=780)",
+    "taille_px": 64
+  },
+  "son": {
+    "voix_elevenlabs": "",
+    "musique": "",
+    "volume_musique_db": -18,
+    "lufs": -14
+  },
+  "generation": {
+    "suffixe_prompt": "",
+    "negatif": "",
+    "modeles_preferes": [],
+    "ratio": "16:9"
+  },
+  "formats": [
+    "16:9",
+    "9:16"
+  ]
 }

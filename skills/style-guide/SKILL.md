@@ -32,7 +32,9 @@ Sources, de la plus rapide à la plus longue ; utilise ce que l'utilisateur a :
 - **Vidéo de référence** → captures (`ffmpeg -vf fps=1/3`), `palette` sur 3 images, décrire rythme et transitions observés.
 - **Rien** → questions : 3 mots d'ambiance · 2 couleurs · une marque qu'il aime → propose 2 pistes (palette + police + énergie), il choisit.
 Ensuite, remplir les 12 sections de `STYLE.md` et `style.json` avec des **chiffres** (hex, px, s, dB), lancer `style.py check`, corriger les FAIL de contraste.
-**Image de style** : faire une image fixe 1920×1080 (titre, sous-titre, logo, couleurs) dans un projet HyperFrames et la montrer. Seulement après son accord : `statut: validé`.
+**Police** : toujours le fichier (`.ttf`, `.otf`, `.woff2`) dans `polices/`, sauf Inter. Sans fichier, le rendu remplace la police en silence ; `style.py check` le signale.
+
+**Image de style** : une image fixe au format principal du style (1920×1080 ou 1080×1920 : titre, sous-titre, logo, couleurs), faite dans le premier projet qui utilise le style (après `apply`, une capture `hf snapshot`), ou en page HTML simple rendue par le navigateur de rendu. La montrer. Seulement après son accord : `statut: validé`.
 
 ## Fichiers donnés en cours de route
 Logo, police, couleur, jingle, voix, capture de référence = **style**, pas projet : `style.py add <style> <fichier>` (puis `apply` pour mettre à jour le projet). Rushes et images propres à une vidéo = `1-sources/`.

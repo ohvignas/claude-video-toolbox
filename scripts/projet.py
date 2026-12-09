@@ -106,7 +106,7 @@ def init_montage(d, fmt):
     m.rmdir()
     env = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1", DO_NOT_TRACK="1")
     try:
-        r = subprocess.run(["npx", "-y", "hyperframes@latest", "init", "3-montage", "--non-interactive",
+        r = subprocess.run([str(pathlib.Path(__file__).with_name("hf")), "init", "3-montage", "--non-interactive",
                             "--skip-skills", f"--resolution={res}"], cwd=d, env=env,
                            capture_output=True, text=True, timeout=300)
         ok = r.returncode == 0 and (m / "index.html").exists()
@@ -114,7 +114,7 @@ def init_montage(d, fmt):
         ok = False
     m.mkdir(exist_ok=True)
     if not ok:
-        print("note: HyperFrames pas initialisé ; lancer dans le projet : npx hyperframes init 3-montage --non-interactive", file=sys.stderr)
+        print("note: HyperFrames pas initialisé ; lancer dans le projet : scripts/hf init 3-montage --non-interactive", file=sys.stderr)
     return ok
 
 

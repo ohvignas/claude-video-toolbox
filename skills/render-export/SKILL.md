@@ -6,8 +6,8 @@ description: Rendre la vidéo (HyperFrames) puis l'exporter pour YouTube, X, Ree
 # Rendu et export
 
 ## Rendu (HyperFrames)
-- Itération : `npx hyperframes render --quality draft -o out.mp4`
-- Final : `npx hyperframes render --quality delivery -o out.mp4`
+- Itération : `${CLAUDE_PLUGIN_ROOT}/scripts/hf render --quality draft -o out.mp4` (lanceur du plugin HyperFrames officiel ; jamais `npx hyperframes` dans le projet)
+- Final : `${CLAUDE_PLUGIN_ROOT}/scripts/hf render --quality delivery -o out.mp4`
 - Vérifier : fichier non vide, `ffprobe` donne la durée et la taille attendues, regarder des images décodées.
 
 ## Export plateformes

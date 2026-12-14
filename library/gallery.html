@@ -202,7 +202,7 @@ function useStyle(id) {
     const s = Object.assign(document.createElement('script'), { id: 'style-js', src: '.styles/' + id + '.js' });
     s.onload = ok; s.onerror = () => ko(new Error('.styles/' + id + '.js introuvable')); document.head.appendChild(s);
   });
-  return Promise.all([css, js]).then(() => document.fonts.ready).then(() => { store.set('style', id); render(); })
+  return Promise.all([css, js]).then(() => document.fonts.ready).then(() => { store.set('style', id); MotionLib.logo = null; return MotionLib.precharger({ base: '.styles/' + id + '/', hdri: null }); }).then(() => render())
     .catch(e => { status.textContent = e.message + ' : relancer scripts/galerie'; render(); });
 }
 fetch('.styles/styles.json').then(r => r.ok ? r.json() : Promise.reject()).catch(() => [{ id: 'defaut', nom: 'Défaut', livre: true }]).then(list => {

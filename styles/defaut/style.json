@@ -54,7 +54,7 @@
     "card-edge": "linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 40%,color-mix(in srgb,var(--accent) 50%,transparent))",
     "card-border-width": "1px",
     "card-shadow": "inset 0 1px 0 rgba(255,255,255,.18),0 20px 50px -20px var(--glow)",
-    "btn-bg": "linear-gradient(180deg,var(--accent-light),var(--accent) 55%,var(--accent-dark))",
+    "btn-bg": "linear-gradient(180deg,var(--accent),var(--accent-dark))",
     "btn-text": "#fff",
     "btn-border": "0 solid transparent",
     "btn-shadow": "inset 0 1px 0 rgba(255,255,255,.45),0 10px 30px -10px var(--glow)",

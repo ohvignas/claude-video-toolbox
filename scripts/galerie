@@ -28,6 +28,8 @@ for d in style.all_styles():
         shutil.copytree(d / "polices", out / d.name / "polices")
     if (d / "logos").is_dir():   # logo du style : MotionLib.precharger({ base: '.styles/<nom>/' }) le lit dans <nom>/style/logos/
         shutil.copytree(d / "logos", out / d.name / "style" / "logos")
+    (out / d.name / "assets").mkdir(parents=True, exist_ok=True)   # repli : logo du plugin, comme dans un projet
+    shutil.copy(root / "library" / "assets" / "logo.png", out / d.name / "assets" / "logo.png")
     (out / f"{d.name}.css").write_text(css, encoding="utf-8")
     (out / f"{d.name}.js").write_text(js, encoding="utf-8")
     liste.append({"id": d.name, "nom": s.get("nom") or d.name, "livre": style.is_bundled(d)})

@@ -6,7 +6,7 @@
 MotionLib.register('transition-balayage', ({ span, fondClair }) => ({
   cat: 'Transitions', name: 'Transition balayage', duree: 1.2,
   use: 'Calque posé sur une coupe (sans texte) : il masque le changement de plan, trois ambiances',
-  desc: 'reflet : faisceau de 30 % de large en biais de 18° (flou 6 px) + filet blanc, balayage de gauche à droite (0,78 × durée, power2.inOut) et lueur plein cadre à la coupe ; trame : bande de points d\'accent (120 % × 70 % du cadre, pas de 7 px) qui descend en fondu sur ses bords, voile de fond à 55 % ; flash : disque de lumière qui grandit de ×0,2 à ×2,4 au centre puis s\'efface. Entrée et sortie : fondu M.easeIn / M.easeOut (≤ 0,15 × durée).',
+  desc: 'reflet : faisceau de 30 % de large en biais de 18° (flou 6 px) + filet blanc, balayage de gauche à droite (0,78 × durée, power2.inOut) et lueur plein cadre à la coupe ; trame : bande de points d\'accent (120 % × 70 % du cadre, pas de 7 px) qui descend en fondu sur ses bords, voile de fond à 80 % ; flash : disque de lumière qui grandit de ×0,2 à ×2,4 au centre puis s\'efface. Entrée et sortie : fondu M.easeIn / M.easeOut (≤ 0,15 × durée).',
   params: { mode: 'reflet' },
   signature: { ease: 'power2.inOut', raison: 'Un balayage de lumière accélère puis ralentit : il glisse sur le cadre au lieu de défiler à vitesse constante.' },
   html: (p, esc) => `<div class="tb tb-${/^(trame|flash)$/.test(p.mode) ? p.mode : 'reflet'}" data-layout-allow-occlusion><i class="tb-a" data-layout-allow-overflow></i><i class="tb-b"></i><i class="tb-c" data-layout-allow-overflow></i></div>`,
@@ -18,7 +18,7 @@ MotionLib.register('transition-balayage', ({ span, fondClair }) => ({
       .to(root, { opacity: 0, duration: dE, ease: M.easeOut }, D - dE);
     if (root.classList.contains('tb-trame')) {
       tl.fromTo(a, { yPercent: -140 }, { yPercent: 140, duration: sw, ease: 'power2.inOut' }, t0)
-        .fromTo(b, { opacity: 0 }, { opacity: .55, duration: sw / 2, ease: M.easeIn }, t0)
+        .fromTo(b, { opacity: 0 }, { opacity: .8, duration: sw / 2, ease: M.easeIn }, t0)
         .to(b, { opacity: 0, duration: sw / 2, ease: M.easeIn }, t0 + sw / 2);
     } else if (root.classList.contains('tb-flash')) {
       tl.fromTo(a, { scale: .2, opacity: 0 }, { scale: 2.4, opacity: 1, duration: sw * .45, ease: M.easeIn }, t0)

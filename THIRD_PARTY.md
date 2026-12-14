@@ -32,3 +32,6 @@ Non copiés : mcp-for-blender (GPL-3.0, lancé via uvx chez l'utilisateur). Conn
 
 ## Installé à côté (non copié)
 - Plugin HyperFrames ← heygen-com/hyperframes (Apache-2.0), installé par `scripts/setup.sh` via `claude plugin install hyperframes@hyperframes`.
+
+## Code repris dans la bibliothèque de presets
+- `library/core.js` : pictogrammes Lucide 0.460.0 ← lucide-icons/lucide (ISC, https://lucide.dev/license)

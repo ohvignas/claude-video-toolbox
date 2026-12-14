@@ -1,6 +1,6 @@
 // Tests de la bibliothèque de presets : build (règles, catalogue) et moteur core.js.
 // Lancer : node --test tests/library.test.mjs
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -13,18 +13,20 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCRIPT = path.join(ROOT, 'scripts/library.mjs');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
-// Lance le build. Avec `only`, sur une copie temporaire des presets choisis (sortie temporaire) ;
-// sans, sur le dossier réel (sortie par défaut : library/).
+// Lance le build, toujours vers une sortie temporaire (supprimée en fin de tests). Avec `only`, sur une copie
+// temporaire des presets choisis ; sans, sur le dossier `dir` tel quel.
+const TMPS = [];
+after(() => TMPS.forEach(d => fs.rmSync(d, { recursive: true, force: true })));
 function build(dir, only) {
-  const args = [SCRIPT];
-  let tmp;
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'library-'));
+  TMPS.push(tmp);
+  let presets = path.join(ROOT, dir);
   if (only) {
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'library-'));
-    fs.mkdirSync(path.join(tmp, 'presets'));
-    for (const id of only) fs.copyFileSync(path.join(ROOT, dir, id + '.js'), path.join(tmp, 'presets', id + '.js'));
-    args.push('--presets', path.join(tmp, 'presets'), '--out', path.join(tmp, 'out'));
-  } else args.push('--presets', path.join(ROOT, dir));
-  const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8' });
+    presets = path.join(tmp, 'presets');
+    fs.mkdirSync(presets);
+    for (const id of only) fs.copyFileSync(path.join(ROOT, dir, id + '.js'), path.join(presets, id + '.js'));
+  }
+  const r = spawnSync(process.execPath, [SCRIPT, '--presets', presets, '--out', path.join(tmp, 'out')], { cwd: ROOT, encoding: 'utf8' });
   return { code: r.status, out: r.stdout + r.stderr, tmp };
 }
 
@@ -64,11 +66,32 @@ test('bundle et catalogue écrits dans --out', () => {
   assert.match(md, /\| `ok-simple` \| Témoin simple \| .* \| 3 s \| `texte`="Bonjour" \|/);
   assert.match(md, /\| \*\*Texte & titres\*\* \| 1 \|/);
 });
+test('réglage réservé refusé', () => {
+  const r = build(FX, ['bad-reserved']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /^ERREUR bad-reserved : réglage réservé start$/m);
+  assert.match(r.out, /^ERREUR bad-reserved : réglage réservé duration$/m);
+  assert.equal(r.out.match(/^ERREUR /gm).length, 2);
+});
+test('commentaires ignorés par les règles', () => {
+  const r = build(FX, ['ok-comment']);
+  assert.equal(r.code, 0, r.out);
+});
+test('une URL dans une chaîne ne masque pas la suite de la ligne', () => {
+  const r = build(FX, ['bad-after-url']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /ERREUR bad-after-url : couleur en dur « #123456 »/);
+});
 test('catalogue généré', () => {
+  // Build des vrais presets dans une sortie temporaire : CATALOG.md et dist/ commités doivent être à jour
   const r = build('library/presets');
   assert.equal(r.code, 0, r.out);
-  assert.match(read('library/CATALOG.md'), /\| `fond-uni` \|/);
-  assert.match(read('library/dist/motion-lib.js'), /register\('fond-uni'/);
+  const md = fs.readFileSync(path.join(r.tmp, 'out/CATALOG.md'), 'utf8');
+  const js = fs.readFileSync(path.join(r.tmp, 'out/dist/motion-lib.js'), 'utf8');
+  assert.match(md, /\| `fond-uni` \|/);
+  assert.match(js, /register\('fond-uni'/);
+  assert.equal(read('library/CATALOG.md'), md, 'library/CATALOG.md périmé : lancer node scripts/library.mjs');
+  assert.equal(read('library/dist/motion-lib.js'), js, 'library/dist/motion-lib.js périmé : lancer node scripts/library.mjs');
 });
 
 // ── Moteur core.js, chargé dans un vm avec un faux DOM et un faux GSAP ──
@@ -91,7 +114,7 @@ function loadCore({ vars = {}, STYLE, STYLE_TOKENS, presets = [] } = {}) {
   const ctx = {
     STYLE, STYLE_TOKENS, devicePixelRatio: 1,
     gsap: { registerPlugin() {}, parseEase: () => x => x, timeline: tl },
-    getComputedStyle: () => ({ getPropertyValue: n => vars[n] || '' }),
+    getComputedStyle: e => ({ getPropertyValue: n => ((e && e.vars) || vars)[n] || '' }),
     document: { documentElement: { style: { setProperty: (k, v) => { set[k] = v; }, removeProperty: k => { delete set[k]; } } }, querySelectorAll: () => presets },
   };
   ctx.window = ctx;
@@ -138,6 +161,14 @@ test('applyStyle : rien si style.css chargé, sinon STYLE_TOKENS', () => {
   c = loadCore({ STYLE_TOKENS: { bg: '#111', '--accent': '#222' } });
   c.ML.applyStyle();
   assert.deepEqual(c.set, { '--bg': '#111', '--accent': '#222' });
+  // --bg lu sur la cible donnée, pas sur la racine
+  c = loadCore({ STYLE_TOKENS: { bg: '#111' } });
+  const got = {}, target = { vars: { '--bg': '#000' }, style: { setProperty: (k, v) => { got[k] = v; } } };
+  assert.equal(c.ML.applyStyle(target), 0);
+  assert.deepEqual(got, {});
+  const bare = { vars: {}, style: { setProperty: (k, v) => { got[k] = v; } } };
+  assert.equal(c.ML.applyStyle(bare), 1);
+  assert.deepEqual(got, { '--bg': '#111' });
 });
 test('kit : T, M, threeKit, kit3d, ICON_BOLT, CURSOR', () => {
   const { ML } = loadCore({ vars: { '--accent': '#abc' } });

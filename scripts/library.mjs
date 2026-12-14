@@ -29,7 +29,45 @@ const TIMELINE = [
   /\bscrambleText\b|\bRoughEase\b|CustomWiggle[\s\S]*?type\s*:\s*['"]random/g,   // plugins à tirage aléatoire interne
 ];
 const EASE = /(['"`])((?:(?:power[0-4]|expo|back|elastic|circ|sine|quad|cubic|quart|quint|bounce|steps)(?:\.(?:in|out|inOut))?(?:\([^)]*\))?|cubic-bezier\([^)]*\)))\1/g;
+// Clés réservées par HyperFrames et le moteur (lues sur le .clip ou l'élément du preset) : jamais un réglage
+const RESERVED = ['start', 'duration', 'preset', 'width', 'height', 'composition-id', 'track-index', 'track-kind'];
 const uniq = a => [...new Set(a)];
+
+// Retire les commentaires // et /* */ (remplacés par des espaces, retours à la ligne gardés) avant les scans
+// couleur / timeline / ease : un exemple cité en commentaire n'est pas du code. Chaînes, gabarits `…${…}…`
+// et expressions régulières sont parcourus pour ne pas prendre « https:// » ou /\/\// pour un commentaire.
+function stripComments(src) {
+  let out = '', i = 0, prev = '';
+  const n = src.length, blank = s => s.replace(/[^\n]/g, ' ');
+  const stack = [];   // profondeur d'accolades de chaque ${ … } ouvert dans un gabarit
+  const regexOk = () => !prev || /[(,=:[!&|?{};+\-*%<>~^]/.test(prev) || /\b(?:return|typeof|case|in|of|void|delete|new)$/.test(out.trimEnd());
+  while (i < n) {
+    const c = src[i], d = src[i + 1];
+    if (c === '/' && d === '/') { const j = src.indexOf('\n', i); const e = j < 0 ? n : j; out += blank(src.slice(i, e)); i = e; continue; }
+    if (c === '/' && d === '*') { const j = src.indexOf('*/', i + 2); const e = j < 0 ? n : j + 2; out += blank(src.slice(i, e)); i = e; continue; }
+    if (c === '\'' || c === '"') {
+      let j = i + 1; while (j < n && src[j] !== c && src[j] !== '\n') j += src[j] === '\\' ? 2 : 1;
+      out += src.slice(i, j + 1); i = j + 1; prev = c; continue;
+    }
+    if (c === '`' || (c === '}' && stack.length && stack[stack.length - 1] === 0)) {
+      if (c === '}') stack.pop();
+      let j = i + 1;
+      while (j < n && src[j] !== '`' && !(src[j] === '$' && src[j + 1] === '{')) j += src[j] === '\\' ? 2 : 1;
+      if (src[j] === '$') { stack.push(0); out += src.slice(i, j + 2); i = j + 2; prev = '{'; }
+      else { out += src.slice(i, j + 1); i = j + 1; prev = '`'; }
+      continue;
+    }
+    if (c === '/' && regexOk()) {
+      let j = i + 1, cls = false;
+      while (j < n && src[j] !== '\n' && (cls || src[j] !== '/')) { if (src[j] === '\\') j++; else if (src[j] === '[') cls = true; else if (src[j] === ']') cls = false; j++; }
+      out += src.slice(i, j + 1); i = j + 1; prev = 'x'; continue;
+    }
+    if (stack.length) { if (c === '{') stack[stack.length - 1]++; else if (c === '}') stack[stack.length - 1]--; }
+    out += c; i++;
+    if (!/\s/.test(c)) prev = c;
+  }
+  return out;
+}
 const found = (code, res) => uniq(res.flatMap(re => [...code.matchAll(re)].map(m => m[0])));
 
 // Faux kit : la factory est appelée sans navigateur, seules ses métadonnées comptent
@@ -62,17 +100,19 @@ for (const f of files) {
   if (typeof m.build !== 'function') err(fid, 'champ : build(root, tl, T, p, M) manquant');
   if (!(typeof m.duree === 'number' && m.duree > 0)) err(fid, 'champ : \'duree\' (nombre de secondes > 0) manquant');
   if (m.params && typeof m.params === 'object') {
-    for (const k of Object.keys(m.params)) if (!/^[a-z][a-z0-9]*$/.test(k)) err(fid, `réglage : clé '${k}' en minuscules sans tiret attendue (lue depuis data-${k})`);
+    for (const k of Object.keys(m.params)) if (RESERVED.includes(k)) err(fid, `réglage réservé ${k}`);
+    else if (!/^[a-z][a-z0-9]*$/.test(k)) err(fid, `réglage : clé '${k}' en minuscules sans tiret attendue (lue depuis data-${k})`);
   }
   const sig = m.signature;
   if (sig !== undefined && !(sig && typeof sig.ease === 'string' && sig.ease && typeof sig.raison === 'string' && sig.raison.trim())) {
     err(fid, 'signature : { ease, raison } attendu');
   }
-  const colors = found(code, COLOR);
+  const bare = stripComments(code);
+  const colors = found(bare, COLOR);
   if (colors.length) err(fid, `couleur en dur ${colors.map(c => `« ${c} »`).join(', ')} : utiliser var(--…) ou T('--…')`);
-  const clocks = found(code, TIMELINE);
+  const clocks = found(bare, TIMELINE);
   if (clocks.length) err(fid, `timeline non finie ou non déterministe ${clocks.map(c => `« ${c} »`).join(', ')} (HyperFrames rend image par image)`);
-  const eases = uniq([...code.matchAll(EASE)].map(x => x[2])).filter(e => !(sig && e === sig.ease));
+  const eases = uniq([...bare.matchAll(EASE)].map(x => x[2])).filter(e => !(sig && e === sig.ease));
   if (eases.length) err(fid, `ease en dur ${eases.map(e => `« ${e} »`).join(', ')} : utiliser M.easeIn / M.easeOut, ou le déclarer dans signature.ease`);
   metas.push(m);
 }

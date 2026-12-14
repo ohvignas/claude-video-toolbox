@@ -5,6 +5,8 @@
  *   MotionLib.register('<id>', kit => ({ cat, name, desc, use, duree, params, html, build(root, tl, T, p, M), three?, signature? }))
  *   params = réglages modifiables et leurs valeurs par défaut ({ texte: 'Bonjour', formes: true }) ;
  *   html peut être une fonction html(p, esc) ; build reçoit p (valeurs finales) et M (mouvement du style, voir motion()).
+ *   Dans build, utiliser le M reçu en argument, pas kit.M : c'est le mouvement lu au moment du montage.
+ *   Réglages interdits (lus par HyperFrames sur le .clip) : start, duration, preset, width, height, composition-id, track-index, track-kind.
  *   signature = { ease, raison } : le seul ease en dur admis dans le preset, avec sa justification.
  *   Toujours entrée → vie → sortie (jamais un plan figé), timeline finie, couleurs en var(--…) / T('--…').
  *
@@ -269,10 +271,10 @@
   const registry = new Map();
 
   // Repli quand style.css n'est pas chargé : window.STYLE_TOKENS ({ bg: '#…', accent: '#…' } ou { '--bg': … })
-  // posés en variables CSS sur target. Si style.css est là (--bg défini), ne touche à rien.
+  // posés en variables CSS sur target. Si --bg est déjà défini sur target (style.css chargé), ne touche à rien.
   // Renvoie le nombre de variables posées.
   function applyStyle(target = document.documentElement) {
-    if (T('--bg')) return 0;
+    if (getComputedStyle(target).getPropertyValue('--bg').trim()) return 0;
     const tokens = window.STYLE_TOKENS || {};
     let n = 0;
     for (const [k, v] of Object.entries(tokens)) {

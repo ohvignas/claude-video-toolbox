@@ -6,14 +6,14 @@
 MotionLib.register('question-cta', ({ span, vie, fr, esc, icon, CURSOR }) => ({
   cat: 'Appels à l\'action', name: 'Question + appel à l\'action', duree: 4.4,
   use: 'Fin de short ou de vidéo : poser une question, faire cliquer (s\'abonner, essayer, réserver)',
-  desc: 'Carte en verre (88 % de large au plus) ; question de 27 px (réf. 480×270, ≥ --titre-min) mot par mot ; bouton aux couleurs du style (17 px, ≥ --texte-min) ; curseur de 18 px qui clique à « quand » s (×0,93 en 0,09 s) ; pastille de succès qui s\'ouvre en cercle (0,45 s, M.easeIn) avec coche tracée, deux ondes et huit étincelles ; vie : flottement ±1,5 px, halo de succès qui respire (1,8 s), push-in 1,2 %/s ; sortie : M.easeOut.',
+  desc: 'Durée ≥ 3 s. Carte en verre (88 % de large au plus) ; question de 27 px (réf. 480×270, ≥ --titre-min) mot par mot ; bouton aux couleurs du style (17 px, ≥ --texte-min) ; curseur de 18 px qui clique à « quand » s (×0,93 en 0,09 s) ; pastille de succès qui s\'ouvre en cercle (0,45 s, M.easeIn) avec coche tracée, deux ondes et huit étincelles ; vie : flottement ±1,5 px, halo de succès qui respire (1,8 s), push-in 1,2 %/s ; sortie : M.easeOut.',
   params: { texte: 'Prêt à *monter* tes vidéos ?', bouton: 'S\'abonner', fait: 'Abonné', quand: 1.9 },
   html: (p, esc) => `<div class="tx kq"><div class="glass kq-card"><div class="tx-t kq-q">${fr.rich(p.texte, 'tx-a')}</div>
     <div class="kc-bw"><div class="kc-btn"><span class="kc-l">${esc(p.bouton)}</span><i class="kc-sh"></i><span class="kq-ok">${icon('check')}<span>${esc(p.fait)}</span></span></div>
     <i class="kc-ring"></i><i class="kc-ring"></i>${'<i class="kq-p"></i>'.repeat(8)}<div class="kc-cur">${CURSOR}</div></div></div></div>`,
   build(r, tl, _T, p, M) {
     const q = s => r.querySelector(s), root = q('.kq'), card = q('.kq-card'), btn = q('.kc-btn'), cur = q('.kc-cur'), ok = q('.kq-ok'), rings = r.querySelectorAll('.kc-ring'), ps = r.querySelectorAll('.kq-p');
-    const D = span(r, tl, 4.4), B = Math.min(Math.max(1.2, +p.quand || 1.9), D - 1.8), dIn = Math.min(M.dur, D / 4), dOut = Math.min(M.dur * .8, D / 4);
+    const D = span(r, tl, 4.4), dIn = Math.min(M.dur, D / 4), B = Math.max(dIn + .6, Math.min(Math.max(1.2, +p.quand || 1.9), D - 1.8)), dOut = Math.min(M.dur * .8, D / 4);
     const words = SplitText.create(q('.kq-q'), { type: 'words' }).words, W = r.clientWidth || 480, H = r.clientHeight || 270, R = Math.min(W, H) * .2;
     const open = 'circle(150% at 60% 58%)', shut = 'circle(0% at 60% 58%)';
     gsap.set(cur, { x: W * .16, y: H * .13, opacity: 0 });

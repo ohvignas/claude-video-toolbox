@@ -8,7 +8,7 @@
 MotionLib.register('phrase-tapee-3d', ({ span, threeKit }) => ({
   cat: 'Texte & titres', name: 'Phrase tapée 3D', duree: 4,
   use: 'Prompt d\'IA, recherche, « je demande à l\'outil… » en version premium',
-  desc: 'Barre en verre laqué 5,2 × 0,82 (2,9 de large en 9:16), texte de corps 0,24 (0,2 en 9:16), réduit au plus à 0,16 en 16:9 pour tenir sur une ligne, jamais sous --texte-min (converti en unités monde) : au-delà, 2 lignes (3 ou plus en 9:16) et la barre grandit ; qui entre en basculant de 0,7 rad (≤ 0,7 s, M.easeIn) ; frappe ≤ 0,045 s/lettre (≤ 45 % du clip), mot clé en accent clair, curseur 0,77 s ; bouton d\'envoi laqué enfoncé puis relâché (back.out(3)) ; flottement ±0,05 et lacet ±0,14 rad, caméra qui dérive ±0,25 ; sortie : envol de 2,6 (M.easeOut). Rendu réaliste (HDRI, ombre douce, flou de mouvement).',
+  desc: 'Barre en verre laqué 5,2 × 0,82 (2,9 de large en 9:16), texte de corps 0,24 (0,2 en 9:16), réduit au plus à 0,16 en 16:9 pour tenir sur une ligne, jamais sous --texte-min (converti en unités monde) : au-delà, 2 lignes (3 ou plus en 9:16) et la barre grandit ; la barre entre en basculant de 0,7 rad (≤ 0,7 s, M.easeIn) ; frappe ≤ 0,045 s/lettre (≤ 45 % du clip), mot clé en accent clair, curseur 0,77 s ; bouton d\'envoi laqué enfoncé puis relâché (back.out(3)) ; flottement ±0,05 et lacet ±0,14 rad, caméra qui dérive ±0,25 ; sortie : envol de 2,6 (M.easeOut). Rendu réaliste (HDRI, ombre douce, flou de mouvement).',
   params: { texte: 'Monte-moi une vidéo de *30 secondes*', lumiere: 200 },
   signature: { ease: 'back.out(3)', raison: 'Le bouton relâché remonte comme une touche à ressort : un dépassement net, puis il se pose.' },
   three: true, html: '<canvas></canvas>',

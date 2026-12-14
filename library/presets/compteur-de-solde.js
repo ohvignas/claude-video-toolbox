@@ -30,7 +30,8 @@ MotionLib.register('compteur-de-solde', ({ span, vie, esc }) => ({
     let t = dIn + .3;
     A.forEach((a, i) => {
       tl.fromTo(btns[i], { scale: 1 }, { keyframes: [{ scale: .9, duration: .07, ease: M.easeOut }, { scale: 1, duration: .25, ease: 'back.out(2)' }] }, t)
-        .fromTo(flies[i], { y: 0, opacity: 1 }, { y: -36, opacity: 0, duration: .6, ease: M.easeIn, immediateRender: false }, t)
+        .fromTo(flies[i], { y: 0 }, { y: -36, duration: .6, ease: M.easeIn, immediateRender: false }, t)
+        .fromTo(flies[i], { opacity: 1 }, { opacity: 0, duration: .25, ease: M.easeOut, immediateRender: false }, t + .35)
         .fromTo(o, { v: V[i] }, { v: V[i + 1], duration: .6, ease: M.easeIn, onUpdate: set, immediateRender: false }, t)
         .fromTo(line, { strokeDashoffset: 1 - (cum[i - 1] || 0) }, { strokeDashoffset: 1 - cum[i], duration: .6, ease: M.easeIn, immediateRender: !i }, t);
       t += .9;

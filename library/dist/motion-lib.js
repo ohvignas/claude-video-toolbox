@@ -1073,7 +1073,7 @@ MotionLib.register('phrase-tapee', ({ span, vie, fr, icon }) => ({
 MotionLib.register('phrase-tapee-3d', ({ span, threeKit }) => ({
   cat: 'Texte & titres', name: 'Phrase tapée 3D', duree: 4,
   use: 'Prompt d\'IA, recherche, « je demande à l\'outil… » en version premium',
-  desc: 'Barre en verre laqué 5,2 × 0,82 (2,9 de large en 9:16), texte de corps 0,24 (0,2 en 9:16), réduit au plus à 0,16 en 16:9 pour tenir sur une ligne, jamais sous --texte-min (converti en unités monde) : au-delà, 2 lignes (3 ou plus en 9:16) et la barre grandit ; qui entre en basculant de 0,7 rad (≤ 0,7 s, M.easeIn) ; frappe ≤ 0,045 s/lettre (≤ 45 % du clip), mot clé en accent clair, curseur 0,77 s ; bouton d\'envoi laqué enfoncé puis relâché (back.out(3)) ; flottement ±0,05 et lacet ±0,14 rad, caméra qui dérive ±0,25 ; sortie : envol de 2,6 (M.easeOut). Rendu réaliste (HDRI, ombre douce, flou de mouvement).',
+  desc: 'Barre en verre laqué 5,2 × 0,82 (2,9 de large en 9:16), texte de corps 0,24 (0,2 en 9:16), réduit au plus à 0,16 en 16:9 pour tenir sur une ligne, jamais sous --texte-min (converti en unités monde) : au-delà, 2 lignes (3 ou plus en 9:16) et la barre grandit ; la barre entre en basculant de 0,7 rad (≤ 0,7 s, M.easeIn) ; frappe ≤ 0,045 s/lettre (≤ 45 % du clip), mot clé en accent clair, curseur 0,77 s ; bouton d\'envoi laqué enfoncé puis relâché (back.out(3)) ; flottement ±0,05 et lacet ±0,14 rad, caméra qui dérive ±0,25 ; sortie : envol de 2,6 (M.easeOut). Rendu réaliste (HDRI, ombre douce, flou de mouvement).',
   params: { texte: 'Monte-moi une vidéo de *30 secondes*', lumiere: 200 },
   signature: { ease: 'back.out(3)', raison: 'Le bouton relâché remonte comme une touche à ressort : un dépassement net, puis il se pose.' },
   three: true, html: '<canvas></canvas>',
@@ -2409,7 +2409,8 @@ MotionLib.register('compteur-de-solde', ({ span, vie, esc }) => ({
     let t = dIn + .3;
     A.forEach((a, i) => {
       tl.fromTo(btns[i], { scale: 1 }, { keyframes: [{ scale: .9, duration: .07, ease: M.easeOut }, { scale: 1, duration: .25, ease: 'back.out(2)' }] }, t)
-        .fromTo(flies[i], { y: 0, opacity: 1 }, { y: -36, opacity: 0, duration: .6, ease: M.easeIn, immediateRender: false }, t)
+        .fromTo(flies[i], { y: 0 }, { y: -36, duration: .6, ease: M.easeIn, immediateRender: false }, t)
+        .fromTo(flies[i], { opacity: 1 }, { opacity: 0, duration: .25, ease: M.easeOut, immediateRender: false }, t + .35)
         .fromTo(o, { v: V[i] }, { v: V[i + 1], duration: .6, ease: M.easeIn, onUpdate: set, immediateRender: false }, t)
         .fromTo(line, { strokeDashoffset: 1 - (cum[i - 1] || 0) }, { strokeDashoffset: 1 - cum[i], duration: .6, ease: M.easeIn, immediateRender: !i }, t);
       t += .9;
@@ -2716,14 +2717,14 @@ MotionLib.register('cta-lumineux', ({ span, vie, fr, esc, CURSOR }) => ({
 MotionLib.register('question-cta', ({ span, vie, fr, esc, icon, CURSOR }) => ({
   cat: 'Appels à l\'action', name: 'Question + appel à l\'action', duree: 4.4,
   use: 'Fin de short ou de vidéo : poser une question, faire cliquer (s\'abonner, essayer, réserver)',
-  desc: 'Carte en verre (88 % de large au plus) ; question de 27 px (réf. 480×270, ≥ --titre-min) mot par mot ; bouton aux couleurs du style (17 px, ≥ --texte-min) ; curseur de 18 px qui clique à « quand » s (×0,93 en 0,09 s) ; pastille de succès qui s\'ouvre en cercle (0,45 s, M.easeIn) avec coche tracée, deux ondes et huit étincelles ; vie : flottement ±1,5 px, halo de succès qui respire (1,8 s), push-in 1,2 %/s ; sortie : M.easeOut.',
+  desc: 'Durée ≥ 3 s. Carte en verre (88 % de large au plus) ; question de 27 px (réf. 480×270, ≥ --titre-min) mot par mot ; bouton aux couleurs du style (17 px, ≥ --texte-min) ; curseur de 18 px qui clique à « quand » s (×0,93 en 0,09 s) ; pastille de succès qui s\'ouvre en cercle (0,45 s, M.easeIn) avec coche tracée, deux ondes et huit étincelles ; vie : flottement ±1,5 px, halo de succès qui respire (1,8 s), push-in 1,2 %/s ; sortie : M.easeOut.',
   params: { texte: 'Prêt à *monter* tes vidéos ?', bouton: 'S\'abonner', fait: 'Abonné', quand: 1.9 },
   html: (p, esc) => `<div class="tx kq"><div class="glass kq-card"><div class="tx-t kq-q">${fr.rich(p.texte, 'tx-a')}</div>
     <div class="kc-bw"><div class="kc-btn"><span class="kc-l">${esc(p.bouton)}</span><i class="kc-sh"></i><span class="kq-ok">${icon('check')}<span>${esc(p.fait)}</span></span></div>
     <i class="kc-ring"></i><i class="kc-ring"></i>${'<i class="kq-p"></i>'.repeat(8)}<div class="kc-cur">${CURSOR}</div></div></div></div>`,
   build(r, tl, _T, p, M) {
     const q = s => r.querySelector(s), root = q('.kq'), card = q('.kq-card'), btn = q('.kc-btn'), cur = q('.kc-cur'), ok = q('.kq-ok'), rings = r.querySelectorAll('.kc-ring'), ps = r.querySelectorAll('.kq-p');
-    const D = span(r, tl, 4.4), B = Math.min(Math.max(1.2, +p.quand || 1.9), D - 1.8), dIn = Math.min(M.dur, D / 4), dOut = Math.min(M.dur * .8, D / 4);
+    const D = span(r, tl, 4.4), dIn = Math.min(M.dur, D / 4), B = Math.max(dIn + .6, Math.min(Math.max(1.2, +p.quand || 1.9), D - 1.8)), dOut = Math.min(M.dur * .8, D / 4);
     const words = SplitText.create(q('.kq-q'), { type: 'words' }).words, W = r.clientWidth || 480, H = r.clientHeight || 270, R = Math.min(W, H) * .2;
     const open = 'circle(150% at 60% 58%)', shut = 'circle(0% at 60% 58%)';
     gsap.set(cur, { x: W * .16, y: H * .13, opacity: 0 });

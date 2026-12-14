@@ -1314,6 +1314,332 @@ MotionLib.register('volets-infos', ({ span, vie, fr, esc }) => ({
   },
 }));
 
+// Bandeau bas : « lower third » en verre, avatar à initiales cerclé d'un anneau de lumière, nom, fonction et filet d'accent.
+// Entrée : l'avatar se pose (×0,4 → 1, M.dur × 0,8, M.easeIn), le bandeau se déroule de gauche à droite (révélation par masque, M.dur × 1,2, M.easeIn),
+// les deux lignes de texte montent de leur masque (décalage M.stagger × 1,5), le filet se trace (scaleX 0 → 1).
+// Vie : l'anneau tourne (70°/s), le dégradé du filet défile (30 %/s), le bandeau flotte de ±1,2 px (période 4,8 s).
+// Sortie : les lignes repartent vers le haut, le bandeau se replie vers la gauche, l'avatar rétrécit (M.easeOut).
+MotionLib.register('bandeau-bas', ({ span, vie }) => ({
+  cat: 'Bandeaux', name: 'Bandeau bas', duree: 4.5,
+  use: 'Nom et fonction d\'un intervenant, crédit, source d\'une image',
+  desc: 'Bandeau en verre en bas à gauche (6 % du grand côté du bord, 12 % de la hauteur du bas ; 24 % en 9:16, au-dessus des zones d\'interface) ; avatar de 9,6 % du grand côté avec initiales (auto depuis le nom) et anneau conique qui tourne ; nom de 24 px et fonction de 14 px (réf. 480×270, ≥ --texte-min) ; déroulé M.dur × 1,2, lignes masquées qui montent, filet d\'accent qui se trace puis dont le dégradé défile ; flottement ±1,2 px ; sortie : repli vers la gauche (M.easeOut).',
+  params: { nom: 'Camille Durand', titre: 'Réalisatrice, studio Lumen', initiales: '' },
+  html: (p, esc) => {
+    const ini = (p.initiales || String(p.nom).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('')).toUpperCase().slice(0, 3);
+    return `<div class="bb"><div class="glass bb-box"><div class="bb-av"><i class="bb-ring"></i><span>${esc(ini)}</span></div>
+      <div class="bb-tx"><div class="bb-l"><b>${esc(p.nom)}</b></div><div class="bb-l"><small>${esc(p.titre)}</small></div></div><i class="bb-bar"></i></div></div>`;
+  },
+  build(r, tl, _T, p, M) {
+    const box = r.querySelector('.bb-box'), av = r.querySelector('.bb-av'), ring = r.querySelector('.bb-ring'), bar = r.querySelector('.bb-bar'), lines = r.querySelectorAll('.bb-l > *');
+    const D = span(r, tl, 4.5), dIn = Math.min(M.dur * 1.2, D / 3), dOut = Math.min(M.dur * .8, D / 4);
+    const shut = 'inset(-40% 100% -80% -10%)', open = 'inset(-40% -10% -80% -10%)';   // marges négatives : l'ombre du verre n'est pas rognée
+    tl.fromTo(av, { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: dIn * .67, ease: M.easeIn }, 0)
+      .fromTo(box, { clipPath: shut }, { clipPath: open, duration: dIn, ease: M.easeIn }, dIn * .12)
+      .fromTo(lines, { yPercent: 115 }, { yPercent: 0, duration: dIn * .8, ease: M.easeIn, stagger: M.stagger * 1.5 }, dIn * .45)
+      .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: dIn * 1.1, ease: M.easeIn }, dIn * .5)
+      .to(lines, { yPercent: -115, duration: dOut * .7, ease: M.easeOut, stagger: M.stagger }, D - dOut)
+      .to(box, { clipPath: shut, duration: dOut, ease: M.easeOut }, D - dOut * .85)
+      .to(av, { scale: .4, opacity: 0, duration: dOut * .8, ease: M.easeOut }, D - dOut * .8)
+      .set(bar, { transformOrigin: '100% 50%' }, D - dOut)
+      .to(bar, { scaleX: 0, duration: dOut * .8, ease: M.easeOut }, D - dOut);
+    vie(tl, D, (t, e) => {
+      ring.style.transform = `rotate(${(t * 70).toFixed(2)}deg)`;
+      bar.style.backgroundPosition = `${(-t * 30 % 100).toFixed(2)}% 0`;
+      gsap.set(box, { y: Math.sin(2 * Math.PI * t / 4.8) * 1.2 * e });
+    }, { M });
+  },
+}));
+
+// Bandeau bas 3D : « lower third » en verre laqué qui glisse en perspective dans un studio (Three.js, rendu réaliste : ombre douce, flou de mouvement).
+// Entrée : le bandeau glisse depuis la gauche (−5 → 0) en pivotant de 0,9 rad à 0,22 rad (0,9 s au plus, M.easeIn) ; la pastille d'avatar fait presque un tour sur elle-même (−6 rad → 0) ;
+// la barre d'accent en relief se déroule (0,8 s, M.easeIn, après 0,45 s).
+// Vie : le bandeau flotte (±0,03 en hauteur, ±0,04 rad en lacet), l'avatar oscille de ±0,35 rad (période 4,2 s), la caméra reste fixe.
+// Sortie : le bandeau repart à droite (+6) en pivotant (+0,5 rad, M.easeOut, 0,5 s). 9:16 : bandeau centré aux deux tiers de la hauteur, caméra reculée pour le garder entier.
+MotionLib.register('bandeau-bas-3d', ({ span, threeKit }) => ({
+  cat: 'Bandeaux', name: 'Bandeau bas 3D', duree: 4.5,
+  use: 'Présenter un intervenant en version premium : nom et fonction en bas d\'écran',
+  desc: 'Bandeau en verre laqué 3,5 × 0,95 (rendu réaliste : HDRI, ombre douce, flou de mouvement) qui glisse de la gauche en perspective (0,9 s, M.easeIn) ; pastille d\'avatar laquée cerclée de chrome qui tourne sur elle-même, nom (corps 0,24, réduit si le nom est long) et fonction (0,15), barre d\'accent en relief qui se déroule (0,8 s) ; flottement ±0,03, avatar ±0,35 rad ; sortie : glissement à droite (M.easeOut). 9:16 : centré à 2/3 de la hauteur, caméra reculée.',
+  params: { nom: 'Camille Durand', titre: 'Réalisatrice, studio Lumen', initiales: '', lumiere: 200 },
+  three: true, html: '<canvas></canvas>',
+  build(r, tl, T, p, M) {
+    const { THREE, scene, cam, realiste, mats, slab, face, font, seg } = threeKit(r);
+    const rendu = realiste({ tourne: (+p.lumiere || 0) * Math.PI / 180 });   // lumiere = angle du studio en degrés
+    const D = span(r, tl, 4.5), W = r.clientWidth || 480, H = r.clientHeight || 270, por = W < H;
+    const ini = String(p.initiales || String(p.nom).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('')).toUpperCase().slice(0, 3);
+    const g = new THREE.Group(); scene.add(g);
+    g.add(slab(3.5, .95, .22, .3, mats.card()));
+    const av = new THREE.Group(); av.position.set(-1.25, 0, .16); g.add(av);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .14, 48), mats.accent()); disc.rotation.x = Math.PI / 2; av.add(disc);
+    av.add(new THREE.Mesh(new THREE.TorusGeometry(.32, .035, 16, 64), mats.chrome()));
+    const iniF = face(.5, .5, c => { c.font = font('--font-title', 800, .2); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ini, .25, .26); });
+    iniF.position.z = .072; av.add(iniF);
+    // Nom : corps 0,24 réduit pour tenir dans 2,3 de large
+    const mc = document.createElement('canvas').getContext('2d'); mc.font = font('--font-title', 800, 100);
+    const fsN = Math.min(.24, 2.3 / Math.max(.01, mc.measureText(p.nom).width / 100)), fsT = Math.min(.15, 2.3 / Math.max(.01, (mc.font = font('--font-body', 500, 100), mc.measureText(p.titre).width / 100)));
+    const txt = face(2.4, .8, c => {
+      c.textBaseline = 'middle';
+      c.font = font('--font-title', 800, fsN); c.fillStyle = T('--text'); c.fillText(p.nom, 0, .28);
+      c.font = font('--font-body', 500, fsT); c.fillStyle = T('--muted'); c.fillText(p.titre, 0, .55);
+    });
+    txt.position.set(.38, .02, .112); g.add(txt);
+    const barGeo = new THREE.RoundedBoxGeometry(1.5, .055, .06, 2, .02); barGeo.translate(.75, 0, 0);
+    const bar = new THREE.Mesh(barGeo, mats.accent()); bar.position.set(-.82, -.34, .13); g.add(bar);
+
+    // Caméra : le bandeau (3,5 + marge) tient dans la largeur visible, fov vertical 40°
+    const camZ = Math.max(4.6, 3.9 / (2 * Math.tan(20 * Math.PI / 180) * (W / H))), halfH = Math.tan(20 * Math.PI / 180) * camZ;
+    const x0 = por ? 0 : -.9, y0 = por ? -.34 * halfH : -1.0;
+    const dIn = Math.min(.9, D / 4), dOut = Math.min(.5, D / 6);
+    const pose = t => {
+      const a = seg(t, 0, dIn, M.easeIn), z = seg(t, D - dOut, dOut, M.easeOut), b = seg(t, .45, .8, M.easeIn);
+      g.position.set(x0 - (1 - a) * 5 + z * 6, y0 + Math.sin(t * 1.3) * .03, 0);
+      g.rotation.y = (1 - a) * .9 + .22 + Math.sin(t * .7) * .04 + z * .5;
+      g.rotation.x = -.06;
+      av.rotation.y = (1 - a) * -6 + Math.sin(2 * Math.PI * t / 4.2) * .35;
+      bar.scale.x = Math.max(.001, b);
+      cam.position.set(0, 0, camZ); cam.lookAt(0, 0, 0);
+    };
+    const o = { t: 0 };
+    tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate() { rendu.render(pose, o.t); } }, 0);
+    rendu.render(pose, 0);
+  },
+}));
+
+// Bandeau titre haut : bandeau de chapitre en haut du cadre : pastille numérotée, repère, titre, durée, et un filet qui se remplit sur toute la durée du clip.
+// Entrée : le bandeau s'ouvre depuis le centre (révélation par masque, M.dur × 1,2, M.easeIn) en descendant de 12 px ; la pastille se pose (×0,5 → 1) ;
+// le repère et le titre montent de leur masque (M.stagger × 2) ; la durée glisse de 12 px.
+// Vie : le filet de progression se remplit de 0 à 100 % à vitesse constante (linéaire), le halo de la pastille respire (3 ± 3 px, période 2,6 s).
+// Sortie : le texte repart vers le haut, le bandeau se referme vers le centre en remontant de 10 px (M.easeOut).
+MotionLib.register('bandeau-titre-haut', ({ span, vie, fr }) => ({
+  cat: 'Bandeaux', name: 'Bandeau titre haut', duree: 4.5,
+  use: 'Titre de chapitre ou de section pendant une vidéo longue, rappel du sujet, étape d\'un tutoriel',
+  desc: 'Bandeau en verre en haut du cadre (90 % de large, 9 % de la hauteur du haut ; 11 % en 9:16) : pastille de 8,6 % du grand côté (dégradé du bouton) avec le numéro, repère en capitales espacées de 13 px, titre de 24 px (≥ --titre-min, deux lignes équilibrées en 9:16), durée en pastille (masquée en 9:16) ; ouverture depuis le centre M.dur × 1,2 ; filet de progression linéaire sur toute la durée du clip ; halo de la pastille qui respire ; sortie : fermeture vers le centre (M.easeOut).',
+  params: { numero: '02', repere: 'Chapitre', titre: 'Le montage *automatique*', tag: '3 min' },
+  html: (p, esc) => `<div class="bh"><div class="glass bh-box"><div class="bh-n">${esc(p.numero)}</div>
+    <div class="bh-tx"><div class="bh-l"><span class="bh-k">${esc(p.repere)}</span></div><div class="bh-l"><span class="bh-t">${fr.rich(p.titre, 'tx-a')}</span></div></div>
+    ${p.tag ? `<div class="bh-tag">${esc(p.tag)}</div>` : ''}<span class="bh-prog"><i></i></span></div></div>`,
+  build(r, tl, _T, p, M) {
+    const box = r.querySelector('.bh-box'), n = r.querySelector('.bh-n'), tag = r.querySelector('.bh-tag'), prog = r.querySelector('.bh-prog i'), lines = r.querySelectorAll('.bh-l > *');
+    const D = span(r, tl, 4.5), dIn = Math.min(M.dur * 1.2, D / 3), dOut = Math.min(M.dur * .8, D / 4);
+    const shut = 'inset(-40% 50% -80% 50%)', open = 'inset(-40% -10% -80% -10%)';
+    tl.fromTo(box, { clipPath: shut, y: -12 }, { clipPath: open, y: 0, duration: dIn, ease: M.easeIn }, 0)
+      .fromTo(n, { scale: .5, opacity: 0 }, { scale: 1, opacity: 1, duration: dIn * .8, ease: M.easeIn }, dIn * .2)
+      .fromTo(lines, { yPercent: 115 }, { yPercent: 0, duration: dIn * .8, ease: M.easeIn, stagger: M.stagger * 2 }, dIn * .4)
+      .to(lines, { yPercent: -115, duration: dOut * .7, ease: M.easeOut, stagger: M.stagger }, D - dOut)
+      .to(box, { clipPath: shut, y: -10, duration: dOut, ease: M.easeOut }, D - dOut * .85);
+    if (tag) tl.fromTo(tag, { x: 12, opacity: 0 }, { x: 0, opacity: 1, duration: dIn * .8, ease: M.easeIn }, dIn * .6)
+      .to(tag, { opacity: 0, duration: dOut * .6, ease: M.easeOut }, D - dOut);
+    const t0 = dIn * .5, t1 = D - dOut;
+    vie(tl, D, (t, e) => {
+      prog.style.transform = `scaleX(${Math.max(0, Math.min(1, (t - t0) / (t1 - t0))).toFixed(4)})`;
+      n.style.filter = `drop-shadow(0 0 ${((3 + 3 * Math.sin(2 * Math.PI * t / 2.6)) * e).toFixed(2)}px var(--glow))`;
+    }, { M });
+  },
+}));
+
+// Flash lumineux : un rayon en biais traverse le plan A, l'écran s'embrase, le plan B apparaît dans la lumière.
+// Entrée : le plan A sort du flou (10 → 0 px, monte de 10 px, M.dur, M.easeIn). Vie : push-in de 1,2 %/s sur chaque plan (≤ 5 %, linéaire).
+// Transition (au milieu du clip, durée « transition ») : un rayon large et un filet plus fin le traversent (skew −20°, power2.inOut) ;
+// la lumière monte puis retombe (M.easeIn, une attaque vive suivie d'une longue traîne) ; à l'apogée le plan A se dissout (flou 6 px, ×1,08)
+// et le plan B sort du flou (12 → 0 px, ×1,08 → 1). Sortie : le plan B se floute (10 px) et monte de 8 px (M.easeOut).
+// Fond clair : la lumière prend la couleur d'accent (un flash blanc serait invisible), sans fusion additive.
+MotionLib.register('flash-lumineux', ({ span, vie, fr, fondClair }) => ({
+  cat: 'Transitions', name: 'Flash lumineux', duree: 4,
+  use: 'Coupe énergique entre deux plans, passage d\'une idée à la suivante',
+  desc: 'Plan A (texte de 38 px, réf. 480×270, ≥ --titre-min) → rayon en biais (skew −20°, 26 % du grand côté + filet de 8 %, power2.inOut, 0,8 s) → bloom plein cadre (attaque M.easeIn, traîne M.easeIn) qui masque la coupe au milieu du clip → plan B qui sort du flou de 12 px (×1,08 → 1, M.easeIn) ; push-in 1,2 %/s sur chaque plan ; sortie : flou 10 px et −8 px (M.easeOut). Clair : lumière d\'accent.',
+  params: { avant: 'Avant le *montage*', apres: 'Après le *montage*', transition: .8 },
+  signature: { ease: 'power2.inOut', raison: 'Un rayon de lumière accélère puis ralentit en traversant le cadre : il glisse, il ne défile pas.' },
+  html: p => `<div class="xt"><div class="xt-p xa"><div class="tx-t">${fr.rich(p.avant, 'tx-a')}</div></div><div class="xt-p xb"><div class="tx-t">${fr.rich(p.apres, 'tx-a')}</div></div>
+    <i class="xt-streak"></i><i class="xt-streak s2"></i><i class="xt-bloom"></i></div>`,
+  build(r, tl, _T, p, M) {
+    const root = r.querySelector('.xt'), A = r.querySelector('.xa'), B = r.querySelector('.xb'), ta = A.firstElementChild, tb = B.firstElementChild;
+    const [s1, s2] = r.querySelectorAll('.xt-streak'), bloom = r.querySelector('.xt-bloom');
+    const D = span(r, tl, 4), W = r.clientWidth || 480;
+    if (fondClair()) root.classList.add('xt-clair');
+    const dt = Math.min(Math.max(.3, +p.transition || .8), D * .4), tc = D * .45, dIn = Math.min(M.dur, D / 4), dOut = Math.min(M.dur * .8, D / 4);
+    gsap.set([s1, s2], { skewX: -20, x: -.4 * W });
+    tl.fromTo(ta, { opacity: 0, filter: 'blur(10px)', y: 10 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: dIn, ease: M.easeIn }, 0)
+      .to(s1, { x: 1.4 * W, duration: dt, ease: 'power2.inOut' }, tc - dt / 2)
+      .to(s2, { x: 1.4 * W, duration: dt, ease: 'power2.inOut' }, tc - dt / 2 + .07)
+      .fromTo(bloom, { opacity: 0 }, { opacity: 1, duration: dt * .4, ease: M.easeIn }, tc - dt * .4)
+      .to(bloom, { opacity: 0, duration: dt * 1.1, ease: M.easeIn }, tc)
+      .to(ta, { opacity: 0, filter: 'blur(6px)', scale: 1.08, duration: dt * .35, ease: M.easeOut }, tc - dt * .1)
+      .fromTo(tb, { opacity: 0, filter: 'blur(12px)', scale: 1.08 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: Math.min(M.dur * 1.2, D / 3), ease: M.easeIn }, tc - dt * .05)
+      .to(tb, { opacity: 0, filter: 'blur(10px)', y: -8, duration: dOut, ease: M.easeOut }, D - dOut);
+    vie(tl, D, t => {   // push-in de chaque plan (A jusqu'à la coupe, B ensuite)
+      gsap.set(A, { scale: 1 + Math.min(.05, .012 * t) });
+      gsap.set(B, { scale: 1 + Math.min(.05, .012 * Math.max(0, t - tc)) });
+    }, { M });
+  },
+}));
+
+// Inondation de couleur : un disque d'accent grandit depuis un point du cadre jusqu'à tout recouvrir, le plan B s'écrit dessus, puis le disque se retire.
+// Entrée : le plan A sort du flou (10 → 0 px, monte de 10 px, M.dur, M.easeIn). Vie : push-in de 1,2 %/s sur chaque plan (≤ 5 %).
+// Transition : deux disques concentriques (le clair devant, l'accent et son dégradé derrière, 0,09 s d'écart) grandissent de 0 à 300 % du grand côté
+// (« transition » s, expo.inOut) ; le plan A disparaît sous eux ; le plan B (blanc, mot clé en pastille blanche) monte de 24 px en sortant du flou.
+// Sortie : le plan B s'efface (M.easeOut) pendant que les disques se retirent vers leur point d'origine (expo.inOut, le disque clair en dernier).
+MotionLib.register('inondation-de-couleur', ({ span, vie, fr }) => ({
+  cat: 'Transitions', name: 'Inondation de couleur', duree: 4.2,
+  use: 'Passer en plein écran de couleur : bascule vers un plan de marque, un chiffre, une annonce',
+  desc: 'Plan A (texte de 38 px, réf. 480×270, ≥ --titre-min) ; disque clair + disque d\'accent (dégradé violet → accent) qui partent du point (ox %, oy %) du cadre et grandissent de 0 à 300 % du grand côté en 0,9 s (expo.inOut, 0,09 s d\'écart) ; plan B en blanc sur la couleur (monte de 24 px, flou 10 → 0 px, M.easeIn) ; sortie : B s\'efface (M.easeOut) et les disques se retirent en 0,9 s.',
+  params: { avant: 'Un plan *classique*', apres: 'Plein *écran*', ox: 20, oy: 85, transition: .9 },
+  signature: { ease: 'expo.inOut', raison: 'Un aplat qui envahit l\'écran démarre doucement, fonce, puis se pose : l\'entrée et la sortie doivent être symétriques.' },
+  html: p => `<div class="xt" style="--ox:${+p.ox}%;--oy:${+p.oy}%"><div class="xt-p xa"><div class="tx-t">${fr.rich(p.avant, 'tx-a')}</div></div>
+    <i class="xt-flood xt-f1" data-layout-allow-occlusion data-layout-allow-overflow></i><i class="xt-flood xt-f2" data-layout-allow-occlusion data-layout-allow-overflow></i>
+    <div class="xt-p xb"><div class="tx-t xt-w">${fr.rich(p.apres, 'xt-hl')}</div></div></div>`,
+  build(r, tl, _T, p, M) {
+    const A = r.querySelector('.xa'), B = r.querySelector('.xb'), ta = A.firstElementChild, tb = B.firstElementChild, f1 = r.querySelector('.xt-f1'), f2 = r.querySelector('.xt-f2');
+    const D = span(r, tl, 4.2), dt = Math.min(Math.max(.4, +p.transition || .9), D * .3), dIn = Math.min(M.dur, D / 4);
+    const tc = D * .4, fs = tc - dt * .45, tOut = D - dt - .2;
+    tl.fromTo(ta, { opacity: 0, filter: 'blur(10px)', y: 10 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: dIn, ease: M.easeIn }, 0)
+      .fromTo(f1, { scale: 0 }, { scale: 1, duration: dt, ease: 'expo.inOut' }, fs)
+      .fromTo(f2, { scale: 0 }, { scale: 1, duration: dt, ease: 'expo.inOut' }, fs + .09)
+      .set(ta, { opacity: 0 }, fs + dt * .75)
+      .fromTo(tb, { opacity: 0, y: 24, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: Math.min(M.dur * 1.1, D / 4), ease: M.easeIn }, fs + dt * .8)
+      .to(tb, { opacity: 0, y: -10, duration: Math.min(M.dur * .6, .4), ease: M.easeOut }, tOut)
+      .to(f2, { scale: 0, duration: dt, ease: 'expo.inOut' }, tOut + .1)
+      .to(f1, { scale: 0, duration: dt, ease: 'expo.inOut' }, tOut + .19);
+    vie(tl, D, t => {
+      gsap.set(A, { scale: 1 + Math.min(.05, .012 * t) });
+      gsap.set(B, { scale: 1 + Math.min(.05, .012 * Math.max(0, t - tc)) });
+    }, { M });
+  },
+}));
+
+// Rack focus A → B : la mise au point passe du plan A au plan B, comme un objectif qui change de distance.
+// Entrée : le plan A sort du flou (12 → 0 px, M.dur, M.easeIn) avec une règle de mise au point (repère à 22 %). Vie : push-in de 1,2 %/s sur chaque plan ;
+// le repère de la règle « cherche » (±1,2 %, périodes de 1,7 s) une fois le point fait.
+// Transition (milieu du clip, « transition » s) : A se défocalise (flou 0 → 22 px, ×1,12, M.easeOut) pendant que des bokehs d'accent gonflent puis se résorbent (M.easeIn) ;
+// B fait le point (flou 24 → 0 px, ×1,16 → 1, M.easeIn) ; le repère glisse de 22 % à 78 % (M.easeIn). Sortie : le plan B se floute (14 px, M.easeOut) et la règle s'efface.
+MotionLib.register('rack-focus-a-b', ({ span, vie, fr, fondClair }) => ({
+  cat: 'Transitions', name: 'Rack focus A → B', duree: 4,
+  use: 'Avant / après, du problème à la solution, passage d\'un sujet au suivant en douceur',
+  desc: 'Plan A (texte de 38 px, réf. 480×270, ≥ --titre-min) qui se défocalise (flou 22 px, ×1,12, M.easeOut, 0,7 s) pendant que le plan B fait le point (flou 24 → 0 px, ×1,16 → 1, M.easeIn) ; six bokehs d\'accent (6 à 16 % du grand côté) qui gonflent et se résorbent ; règle graduée en bas (34 % du grand côté) dont le repère glisse de 22 à 78 % puis cherche ±1,2 % ; push-in 1,2 %/s ; sortie floue 14 px.',
+  params: { avant: 'Le *problème*', apres: 'La *solution*', transition: .7 },
+  html: p => {
+    const bk = [[18, 28, 14, 'accent-light'], [78, 22, 10, 'accent-2'], [66, 74, 16, 'accent'], [28, 70, 9, 'accent-2'], [88, 58, 7, 'accent-light'], [44, 18, 6, 'text']]
+      .map(([x, y, s, c]) => `<i style="--x:${x}%;--y:${y}%;--s:${s}cqmax;--c:var(--${c})"></i>`).join('');
+    return `<div class="xt"><div class="xt-bk">${bk}</div><div class="xt-p xa"><div class="tx-t">${fr.rich(p.avant, 'tx-a')}</div></div>
+      <div class="xt-p xb"><div class="tx-t">${fr.rich(p.apres, 'tx-a')}</div></div><div class="xt-rule"><i class="xt-pin"></i></div></div>`;
+  },
+  build(r, tl, _T, p, M) {
+    const root = r.querySelector('.xt'), A = r.querySelector('.xa'), B = r.querySelector('.xb'), ta = A.firstElementChild, tb = B.firstElementChild;
+    const bk = r.querySelectorAll('.xt-bk i'), rule = r.querySelector('.xt-rule'), pin = r.querySelector('.xt-pin');
+    const D = span(r, tl, 4), dt = Math.min(Math.max(.3, +p.transition || .7), D * .35), tc = D * .45, dIn = Math.min(M.dur, D / 4), dOut = Math.min(M.dur * .8, D / 4);
+    if (fondClair()) root.classList.add('xt-clair');
+    tl.fromTo(ta, { opacity: 0, filter: 'blur(12px)' }, { opacity: 1, filter: 'blur(0px)', duration: dIn, ease: M.easeIn }, 0)
+      .fromTo(rule, { opacity: 0 }, { opacity: 1, duration: dIn, ease: M.easeIn }, dIn * .3)
+      .to(ta, { opacity: 0, filter: 'blur(22px)', scale: 1.12, duration: dt, ease: M.easeOut }, tc - dt * .4)
+      .fromTo(tb, { opacity: 0, filter: 'blur(24px)', scale: 1.16 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: dt * 1.15, ease: M.easeIn }, tc - dt * .1)
+      .to(pin, { left: '78%', duration: dt * 1.2, ease: M.easeIn }, tc - dt * .4)
+      .fromTo(bk, { opacity: 0, scale: .4 }, { opacity: .8, scale: 1.15, duration: dt * .7, ease: M.easeIn, stagger: .05 }, tc - dt * .5)
+      .to(bk, { opacity: 0, scale: .25, duration: dt * .8, ease: M.easeOut, stagger: .05 }, tc + dt * .3)
+      .to(tb, { opacity: 0, filter: 'blur(14px)', duration: dOut, ease: M.easeOut }, D - dOut)
+      .to(rule, { opacity: 0, duration: dOut, ease: M.easeOut }, D - dOut);
+    vie(tl, D, t => {
+      gsap.set(A, { scale: 1 + Math.min(.05, .012 * t) });
+      gsap.set(B, { scale: 1 + Math.min(.05, .012 * Math.max(0, t - tc)) });
+      if (t > tc + dt) pin.style.marginLeft = ((Math.sin(2 * Math.PI * t / 1.7) + .6 * Math.sin(2 * Math.PI * t / .9)) * .45 - .65).toFixed(3) + 'cqmax';   // le repère « cherche » le point
+    }, { M });
+  },
+}));
+
+// Transition balayage : calque sans texte posé à cheval sur une coupe, il masque le changement de plan par un balayage de lumière ou de trame.
+// Trois modes (réglage « mode ») : reflet = faisceau en biais de 18° traversant le cadre avec un filet blanc et une lueur ; trame = bande de points d'accent
+// qui descend et voile le plan ; flash = disque de lumière qui éclot au centre. Aucun bord net : tout est en dégradé.
+// Entrée : le calque se pose (0,15 × durée au plus, M.easeIn). Vie : le balayage (0,78 × durée, power2.inOut), lueur de coupe au milieu du clip.
+// Sortie : le calque s'efface (M.easeOut). Fond clair : reflet et flash prennent la couleur d'accent (du blanc s'y perdrait).
+MotionLib.register('transition-balayage', ({ span, fondClair }) => ({
+  cat: 'Transitions', name: 'Transition balayage', duree: 1.2,
+  use: 'Calque posé sur une coupe (sans texte) : il masque le changement de plan, trois ambiances',
+  desc: 'reflet : faisceau de 30 % de large en biais de 18° (flou 6 px) + filet blanc, balayage de gauche à droite (0,78 × durée, power2.inOut) et lueur plein cadre à la coupe ; trame : bande de points d\'accent (120 % × 70 % du cadre, pas de 7 px) qui descend en fondu sur ses bords, voile de fond à 55 % ; flash : disque de lumière qui grandit de ×0,2 à ×2,4 au centre puis s\'efface. Entrée et sortie : fondu M.easeIn / M.easeOut (≤ 0,15 × durée).',
+  params: { mode: 'reflet' },
+  signature: { ease: 'power2.inOut', raison: 'Un balayage de lumière accélère puis ralentit : il glisse sur le cadre au lieu de défiler à vitesse constante.' },
+  html: (p, esc) => `<div class="tb tb-${/^(trame|flash)$/.test(p.mode) ? p.mode : 'reflet'}" data-layout-allow-occlusion><i class="tb-a" data-layout-allow-overflow></i><i class="tb-b"></i><i class="tb-c" data-layout-allow-overflow></i></div>`,
+  build(r, tl, _T, p, M) {
+    const root = r.querySelector('.tb'), a = r.querySelector('.tb-a'), b = r.querySelector('.tb-b'), c = r.querySelector('.tb-c');
+    const D = span(r, tl, 1.2), sw = D * .78, t0 = D * .11, dE = Math.min(M.dur * .5, D * .15);
+    if (fondClair()) root.classList.add('tb-clair');
+    tl.fromTo(root, { opacity: 0 }, { opacity: 1, duration: dE, ease: M.easeIn }, 0)
+      .to(root, { opacity: 0, duration: dE, ease: M.easeOut }, D - dE);
+    if (root.classList.contains('tb-trame')) {
+      tl.fromTo(a, { yPercent: -140 }, { yPercent: 140, duration: sw, ease: 'power2.inOut' }, t0)
+        .fromTo(b, { opacity: 0 }, { opacity: .55, duration: sw / 2, ease: M.easeIn }, t0)
+        .to(b, { opacity: 0, duration: sw / 2, ease: M.easeIn }, t0 + sw / 2);
+    } else if (root.classList.contains('tb-flash')) {
+      tl.fromTo(a, { scale: .2, opacity: 0 }, { scale: 2.4, opacity: 1, duration: sw * .45, ease: M.easeIn }, t0)
+        .to(a, { opacity: 0, duration: sw * .55, ease: M.easeOut }, t0 + sw * .45)
+        .fromTo(b, { opacity: 0 }, { opacity: .7, duration: sw * .3, ease: M.easeIn }, t0 + sw * .15)
+        .to(b, { opacity: 0, duration: sw * .5, ease: M.easeIn }, t0 + sw * .45);
+    } else {
+      tl.fromTo(a, { xPercent: -260 }, { xPercent: 260, duration: sw, ease: 'power2.inOut' }, t0)
+        .fromTo(c, { xPercent: -260 }, { xPercent: 260, duration: sw, ease: 'power2.inOut' }, t0 + .04)
+        .fromTo(b, { opacity: 0 }, { opacity: .6, duration: sw * .3, ease: M.easeIn }, t0 + sw * .3)
+        .to(b, { opacity: 0, duration: sw * .5, ease: M.easeIn }, t0 + sw * .6);
+    }
+  },
+}));
+
+// Traversée de lettre : la caméra plonge dans la dernière lettre d'un mot géant jusqu'à la traverser ; le plan suivant sort du flou de l'autre côté.
+// Entrée : le mot sort du flou (14 → 0 px, ×0,92 → 1, M.dur, M.easeIn). Vie : push-in de 1,2 %/s (≤ 5 %).
+// Transition : zoom ×14 centré sur la dernière lettre (power3.in, 0,75 s) avec un flou qui monte à 12 px ; le mot se dissout dans les 0,14 dernières secondes ;
+// le plan B sort du flou (×1,4 → 1, flou 18 → 0 px, M.easeIn). Sortie : le plan B se floute (12 px) et recule à ×0,96 (M.easeOut).
+MotionLib.register('traversee-de-lettre', ({ span, vie, esc, fr }) => ({
+  cat: 'Transitions', name: 'Traversée de lettre', duree: 4,
+  use: 'Changement de chapitre, entrée dans une nouvelle partie, « on passe à la suite »',
+  desc: 'Mot géant de 24 % du grand côté (réf. 480×270, une seule ligne, ≥ --titre-min) en couleur d\'accent ; zoom ×14 centré sur sa dernière lettre (power3.in, 0,75 s, flou jusqu\'à 12 px) qui traverse la lettre, puis le plan B (texte de 38 px) sort du flou de 18 px (×1,4 → 1, M.easeIn) ; push-in 1,2 %/s ; sortie : flou 12 px, ×0,96 (M.easeOut).',
+  params: { mot: 'GO', suite: 'Chapitre *2*', zoom: .75 },
+  signature: { ease: 'power3.in', raison: 'Plonger dans une lettre accélère : le zoom doit partir lentement et finir à pleine vitesse, comme une chute.' },
+  html: p => `<div class="xt"><div class="xt-p xa"><div class="tx-t xt-big" style="--fs:24cqmax;--fw:${(88 / (.78 * Math.max(2, String(p.mot).length))).toFixed(1)}cqw;white-space:nowrap">${esc(p.mot)}</div></div>
+    <div class="xt-p xb"><div class="tx-t">${fr.rich(p.suite, 'tx-a')}</div></div></div>`,
+  build(r, tl, _T, p, M) {
+    const A = r.querySelector('.xa'), B = r.querySelector('.xb'), ta = A.firstElementChild, tb = B.firstElementChild;
+    const chars = SplitText.create(ta, { type: 'chars' }).chars, last = chars[chars.length - 1];
+    const D = span(r, tl, 4), dz = Math.min(Math.max(.4, +p.zoom || .75), D * .3), dIn = Math.min(M.dur, D / 4), dOut = Math.min(M.dur * .8, D / 4);
+    const tz = D * .38, tc = tz + dz;
+    tl.fromTo(ta, { opacity: 0, filter: 'blur(14px)', scale: .92 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: dIn, ease: M.easeIn }, 0)
+      // L'origine du zoom (centre de la dernière lettre) est mesurée au premier rendu de la transition, une fois la police chargée
+      .to(ta, { scale: 14, filter: 'blur(12px)', duration: dz, ease: 'power3.in',
+        transformOrigin: () => `${last.offsetLeft + last.offsetWidth / 2}px ${last.offsetTop + last.offsetHeight / 2}px` }, tz)
+      .to(ta, { opacity: 0, duration: .14, ease: M.easeOut }, tc - .14)
+      .fromTo(tb, { opacity: 0, filter: 'blur(18px)', scale: 1.4 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: Math.min(M.dur * 1.3, D / 3), ease: M.easeIn }, tc - .1)
+      .to(tb, { opacity: 0, filter: 'blur(12px)', scale: .96, duration: dOut, ease: M.easeOut }, D - dOut);
+    vie(tl, D, t => {
+      gsap.set(A, { scale: 1 + Math.min(.05, .012 * Math.min(t, tz)) });
+      gsap.set(B, { scale: 1 + Math.min(.05, .012 * Math.max(0, t - tc)) });
+    }, { M });
+  },
+}));
+
+// Volet diagonal : trois panneaux en biais (20°) traversent le cadre, le recouvrent entièrement à la coupe, puis le libèrent dans le même sens.
+// Calque sans texte posé à cheval sur une coupe : le plan change pendant que l'écran est couvert (au milieu du clip).
+// Entrée : les panneaux arrivent l'un après l'autre (0,05 × durée d'écart, 0,35 × durée chacun, M.easeIn) : clair, violet (trame de points), accent.
+// Vie : le panneau du dessus dérive de 1,5 % de la largeur pendant la coupe (jamais figé). Sortie : le dessus part le premier, les autres suivent
+// (M.easeOut) : les couleurs se découvrent dans l'ordre inverse de leur arrivée. Fond clair : noir, accent, blanc cerclés de noir.
+MotionLib.register('volet-diagonal', ({ span, vie, fondClair }) => ({
+  cat: 'Transitions', name: 'Volet diagonal', duree: 1.2,
+  use: 'Calque posé sur une coupe : enchaîner deux plans avec une signature graphique forte (changement de séquence, de chapitre)',
+  desc: 'Trois panneaux en biais de 20° (couleurs du style : accent clair, violet à trame de points, accent) qui traversent le cadre de gauche à droite (ou à droite à gauche) : arrivée M.easeIn (0,35 × durée chacun, 0,05 × durée d\'écart), plan entièrement couvert au milieu du clip (0,1 × durée, dérive de 1,5 %), départ M.easeOut dans l\'ordre inverse. Filet blanc sur le bord d\'attaque, halo --glow.',
+  params: { sens: 'droite' },
+  html: () => '<div class="vd" data-layout-allow-occlusion><i class="vd-p p1" data-layout-allow-overflow></i><i class="vd-p p2" data-layout-allow-overflow></i><i class="vd-p p3" data-layout-allow-overflow></i></div>',
+  build(r, tl, _T, p, M) {
+    const root = r.querySelector('.vd'), ps = [...r.querySelectorAll('.vd-p')], D = span(r, tl, 1.2);
+    const W = r.clientWidth || 480, H = r.clientHeight || 270, tan = Math.tan(20 * Math.PI / 180);
+    if (/gauche/i.test(p.sens)) root.style.transform = 'scaleX(-1)';   // sens inverse : le calque entier est retourné
+    const pw = W + H * tan + 8, L = -(H * tan / 2 + 4), off = W + H * tan + 24;   // largeur du panneau, bord gauche couvrant, distance de sortie
+    const cols = fondClair() ? ['--text', '--accent', '--surface'] : ['--accent-light', '--accent-2', '--accent'];
+    root.style.setProperty('--ve', fondClair() ? 'var(--text)' : 'rgba(255,255,255,.7)');
+    const s = D * .05, dp = D * .35, hold = D * .1, E0 = 2 * s + dp + hold;
+    ps.forEach((el, i) => {
+      el.style.setProperty('--v', `var(${cols[i]})`);
+      gsap.set(el, { left: L, width: pw, skewX: -20 });
+      tl.fromTo(el, { x: -(off + pw) }, { x: 0, duration: dp, ease: M.easeIn }, i * s)
+        .to(el, { x: off + pw, duration: dp, ease: M.easeOut }, E0 + (2 - i) * s);
+    });
+    // Vie : le dessus dérive pendant la coupe (sans cela le plan couvert serait une image fixe)
+    tl.to(ps[2], { xPercent: 1.5, duration: hold + .01, ease: 'none' }, 2 * s + dp);
+  },
+}));
+
 // Fuite de lumière : nappes de lumière de pellicule qui entrent par un bord, traversent l'image et s'éteignent.
 // Calque transparent à poser au-dessus d'un plan (mode écran : il ne fait qu'éclaircir).
 // Entrée : la fuite fleurit depuis le bord (M.dur, M.easeIn). Vie : la nappe principale (accent clair, 120 % du grand côté)
@@ -1396,5 +1722,224 @@ MotionLib.register('vignette-respirante', ({ span, fondClair }) => ({
     const o = { t: 0 };
     tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate: () => gsap.set(v, { x: W * .025 * Math.sin(2 * Math.PI * o.t / 11), y: H * .025 * Math.sin(2 * Math.PI * o.t / 7 + 1) }) }, 0);
     tl.to(v, { scale: 1.3, opacity: 0, duration: d, ease: M.easeOut }, D - d);
+  },
+}));
+
+// Ampoule + appel à l'action : une ampoule au trait s'allume, la phrase la prolonge, un bouton est cliqué, une adresse se tape.
+// Entrée : le contour se trace (0,7 s, M.easeIn), le filament s'embrase (0,35 s), le verre se remplit d'un dégradé et le halo se déploie (0,5 s) ;
+// cinq rayons se tracent (0,35 s, décalage 0,05 s) ; la phrase sort du flou mot par mot (M.dur, M.easeIn).
+// Clic à l'instant « quand » (curseur, bouton ×0,93 en 0,09 s, deux ondes) : l'idée est validée, le halo de l'ampoule pulse (×1 → 1,25) et l'adresse se tape (0,05 s/lettre).
+// Vie : les rayons clignotent doucement (opacité 0,55 → 1, périodes de 1,3 à 1,9 s, déphasés), le halo respire (période 2,4 s), push-in 1,2 %/s.
+// Sortie : l'ampoule s'éteint (verre et halo, M.easeOut) et tout se fond (flou 10 px).
+MotionLib.register('ampoule-cta', ({ span, vie, fr, esc, CURSOR }) => ({
+  cat: 'Appels à l\'action', name: 'Ampoule + appel à l\'action', duree: 4.8,
+  use: 'Conclusion qui boucle sur « l\'idée » : une ampoule allumée, une promesse, un bouton cliqué, une adresse',
+  desc: 'Ampoule au trait (34 % du grand côté de large, 50 % de la largeur en 9:16) au contour tracé, filament lumineux, verre en dégradé et halo d\'accent ; cinq rayons qui clignotent doucement ; phrase de 29 px (réf. 480×270, ≥ --titre-min) mot par mot ; bouton de 17 px (≥ --texte-min) cliqué à « quand » s par un curseur (×0,93 en 0,09 s), deux ondes, halo de l\'ampoule qui pulse ×1,25 ; adresse tapée à 0,05 s/lettre ; disposition en ligne en 16:9, en colonne en 9:16 ; sortie : extinction M.easeOut.',
+  params: { texte: 'Une idée, / une *vidéo*.', bouton: 'Commencer', url: 'exemple.fr', quand: 2.1 },
+  html: (p, esc) => `<div class="kb"><div class="kb-in"><div class="kb-bulb"><i class="kb-halo"></i>
+    <svg viewBox="-12 -14 124 154" aria-hidden="true"><defs><linearGradient id="kb-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent-2)"/><stop offset=".5" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent-dark)"/></linearGradient></defs>
+    <path class="kb-glass" d="M36 80 C24 69 19 58 19 46 C19 28 33 14 50 14 C67 14 81 28 81 46 C81 58 76 69 64 80 Z"/>
+    <path class="kb-ink" d="M36 80 C24 69 19 58 19 46 C19 28 33 14 50 14 C67 14 81 28 81 46 C81 58 76 69 64 80 Z M38 88 H62 M40 96 H60 M44 104 H56"/>
+    <path class="kb-fil" d="M43 72 V58 C43 46 57 46 57 58 V72"/>
+    <path class="kb-ray" d="M50 4 V-8"/><path class="kb-ray" d="M15 17 L7 9"/><path class="kb-ray" d="M85 17 L93 9"/><path class="kb-ray" d="M6 44 H-6"/><path class="kb-ray" d="M94 44 H106"/></svg></div>
+    <div class="kb-col"><div class="tx-t">${fr.rich(p.texte, 'tx-a')}</div>
+    <div class="kc-bw"><div class="kc-btn"><span>${esc(p.bouton)}</span><i class="kc-sh"></i></div><i class="kc-ring"></i><i class="kc-ring"></i><div class="kc-cur">${CURSOR}</div></div>
+    <div class="kc-url"><span class="kc-ty"></span><span class="kc-rest">${esc(p.url)}</span></div></div></div></div>`,
+  build(r, tl, _T, p, M) {
+    const q = s => r.querySelector(s), root = q('.kb'), halo = q('.kb-halo'), glass = q('.kb-glass'), ink = q('.kb-ink'), fil = q('.kb-fil'), rays = r.querySelectorAll('.kb-ray');
+    const btn = q('.kc-btn'), sh = q('.kc-sh'), cur = q('.kc-cur'), rings = r.querySelectorAll('.kc-ring'), col = q('.kb-col'), bulb = q('.kb-bulb');
+    const ty = q('.kc-ty'), rest = q('.kc-rest'), U = String(p.url), o = { n: 0 };
+    const D = span(r, tl, 4.8), B = Math.min(Math.max(1.4, +p.quand || 2.1), D - 2), dIn = Math.min(M.dur, D / 4), dOut = Math.min(M.dur * .8, D / 4);
+    const words = SplitText.create(q('.tx-t'), { type: 'words' }).words, W = r.clientWidth || 480, H = r.clientHeight || 270;
+    gsap.set(cur, { x: W * .16, y: H * .13, opacity: 0 });
+    tl.fromTo(ink, { drawSVG: '0%' }, { drawSVG: '100%', duration: .7, ease: M.easeIn }, .05)
+      .fromTo(fil, { drawSVG: '0%' }, { drawSVG: '100%', duration: .35, ease: M.easeIn }, .45)
+      .fromTo(glass, { opacity: 0 }, { opacity: 1, duration: .5, ease: M.easeIn }, .7)
+      .fromTo(halo, { opacity: 0 }, { opacity: 1, duration: .8, ease: M.easeIn }, .7)
+      .fromTo(rays, { drawSVG: '0%' }, { drawSVG: '100%', duration: .35, ease: M.easeIn, stagger: .05 }, .85)
+      .fromTo(words, { opacity: 0, filter: 'blur(10px)', y: 10 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: dIn, ease: M.easeIn, stagger: M.stagger }, .3)
+      .fromTo(btn, { opacity: 0, scale: .7, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: dIn, ease: M.easeIn }, B - .85)
+      .to(cur, { x: 0, y: 0, opacity: 1, duration: .5, ease: M.easeIn }, B - .5)
+      .to([btn, cur], { scale: .93, duration: .09, ease: M.easeOut }, B)
+      .to([btn, cur], { scale: 1, duration: .3, ease: M.easeIn }, B + .09)
+      .fromTo(rings, { scale: 1, opacity: .9 }, { scale: 1.9, opacity: 0, duration: .8, ease: M.easeIn, stagger: .18, immediateRender: false }, B + .05)
+      .to(bulb, { scale: 1.06, duration: .12, ease: M.easeIn }, B + .08)
+      .to(bulb, { scale: 1, duration: .5, ease: M.easeIn }, B + .2)
+      .to(cur, { x: W * .08, y: H * .06, opacity: 0, duration: .4, ease: M.easeOut }, B + .5)
+      .fromTo(o, { n: 0 }, { n: U.length, duration: U.length * .05, ease: 'none', onUpdate: () => { const k = Math.round(o.n); ty.textContent = U.slice(0, k); rest.textContent = U.slice(k); } }, B + .6)
+      .to(col, { opacity: 0, filter: 'blur(10px)', duration: dOut, ease: M.easeOut }, D - dOut)
+      .to([glass, halo], { opacity: 0, duration: dOut, ease: M.easeOut }, D - dOut)
+      .to([ink, fil, rays], { opacity: 0, duration: dOut, ease: M.easeOut }, D - dOut);
+    vie(tl, D, (t, e) => {
+      gsap.set(root, { scale: 1 + Math.min(.05, .012 * t) });
+      const pulse = Math.max(0, 1 - Math.abs(t - B - .15) / .35);   // l'idée est validée : le halo pulse (×1 → 1,25)
+      if (t < D - dOut) gsap.set(halo, { scale: (1 + .06 * Math.sin(2 * Math.PI * t / 2.4)) * (1 + .25 * pulse) * (.6 + .4 * Math.min(1, t / .9)) });
+      rays.forEach((ray, i) => { if (t > 1.2 && t < D - dOut) ray.style.opacity = (.775 + .225 * Math.sin(2 * Math.PI * t / (1.3 + .15 * i) + i * 1.7)).toFixed(3); });
+      const k = Math.max(0, Math.min(1, (t - B - .1) / .3)) * e;
+      btn.style.boxShadow = k ? `var(--btn-shadow), 0 0 ${((10 + 6 * Math.sin(2 * Math.PI * t / 2)) * k).toFixed(2)}px var(--glow)` : '';
+    }, { M });
+  },
+}));
+
+// Appel à l'action lumineux : une phrase, un bouton qu'un curseur clique, une adresse qui se tape.
+// Entrée : la phrase sort du flou mot par mot (14 → 0 px, ×1,1 → 1, M.dur, M.easeIn, décalage M.stagger + 0,01 s) sur une nappe d'accent qui se déploie ;
+// le bouton arrive (×0,7 → 1, monte de 14 px, M.easeIn) avec un reflet (power1.inOut, 0,8 s) ; le curseur entre en diagonale puis clique à l'instant « quand »
+// (enfoncement ×0,93 en 0,09 s, retour M.easeIn) : halo du bouton, deux ondes (×1 → 1,9, M.easeIn), le curseur repart ; l'adresse se tape à 0,05 s par lettre.
+// Vie : le halo du bouton respire (période 2 s), un reflet repasse toutes les 2,4 s, push-in de 1,2 %/s (≤ 5 %). Sortie : flou de 10 px, remontée de 8 px (M.easeOut).
+MotionLib.register('cta-lumineux', ({ span, vie, fr, esc, CURSOR }) => ({
+  cat: 'Appels à l\'action', name: 'Appel à l\'action lumineux', duree: 4.6,
+  use: 'Conclusion d\'une vidéo : une phrase, un bouton cliqué, une adresse',
+  desc: 'Phrase de 33 px (réf. 480×270, ≥ --titre-min, deux lignes au plus, centrée) mot par mot (flou 14 → 0 px, ×1,1 → 1) sur une nappe d\'accent ; bouton aux couleurs du style (17 px, ≥ --texte-min) avec reflet ; curseur (18 px) qui entre en diagonale et clique à « quand » s (×0,93 en 0,09 s) ; halo + deux ondes (×1 → 1,9) ; adresse tapée à 0,05 s/lettre ; vie : halo qui respire (2 s), reflet toutes les 2,4 s, push-in 1,2 %/s ; sortie floue 10 px (M.easeOut).',
+  params: { texte: 'Votre idée mérite / une *vidéo*.', bouton: 'Commencer', url: 'exemple.fr', quand: 2 },
+  signature: { ease: 'power1.inOut', raison: 'Le reflet glisse sur le bouton comme sur une surface laquée : doux au départ et à l\'arrivée.' },
+  html: (p, esc) => `<div class="tx kc"><i class="kc-nappe"></i><div class="kc-col"><div class="tx-t">${fr.rich(p.texte, 'tx-a')}</div>
+    <div class="kc-bw"><div class="kc-btn"><span>${esc(p.bouton)}</span><i class="kc-sh"></i></div><i class="kc-ring"></i><i class="kc-ring"></i><div class="kc-cur">${CURSOR}</div></div>
+    <div class="kc-url"><span class="kc-ty"></span><span class="kc-rest">${esc(p.url)}</span></div></div></div>`,
+  build(r, tl, _T, p, M) {
+    const q = s => r.querySelector(s), root = q('.kc'), btn = q('.kc-btn'), sh = q('.kc-sh'), cur = q('.kc-cur'), rings = r.querySelectorAll('.kc-ring'), nappe = q('.kc-nappe');
+    const ty = q('.kc-ty'), rest = q('.kc-rest'), U = String(p.url), o = { n: 0 };
+    const D = span(r, tl, 4.6), B = Math.min(Math.max(1.2, +p.quand || 2), D - 1.9), dIn = Math.min(M.dur, D / 4), dOut = Math.min(M.dur * .8, D / 4);
+    const words = SplitText.create(q('.tx-t'), { type: 'words' }).words, W = r.clientWidth || 480, H = r.clientHeight || 270;
+    const st = Math.min(M.stagger + .01, D * .15 / Math.max(1, words.length));
+    gsap.set(cur, { x: W * .16, y: H * .13, opacity: 0 });
+    tl.fromTo(words, { opacity: 0, filter: 'blur(14px)', scale: 1.1 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: dIn, ease: M.easeIn, stagger: st }, 0)
+      .fromTo(nappe, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: dIn * 1.6, ease: M.easeIn }, dIn * .2)
+      .fromTo(btn, { opacity: 0, scale: .7, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: dIn, ease: M.easeIn }, B - .85)
+      .fromTo(sh, { backgroundPosition: '130% 0' }, { backgroundPosition: '-30% 0', duration: .8, ease: 'power1.inOut' }, B - .45)
+      .to(cur, { x: 0, y: 0, opacity: 1, duration: .5, ease: M.easeIn }, B - .45)
+      .to([btn, cur], { scale: .93, duration: .09, ease: M.easeOut }, B)
+      .to([btn, cur], { scale: 1, duration: .3, ease: M.easeIn }, B + .09)
+      .fromTo(rings, { scale: 1, opacity: .9 }, { scale: 1.9, opacity: 0, duration: .8, ease: M.easeIn, stagger: .18, immediateRender: false }, B + .05)
+      .to(cur, { x: W * .08, y: H * .06, opacity: 0, duration: .4, ease: M.easeOut }, B + .5)
+      .fromTo(o, { n: 0 }, { n: U.length, duration: U.length * .05, ease: 'none', onUpdate: () => { const k = Math.round(o.n); ty.textContent = U.slice(0, k); rest.textContent = U.slice(k); } }, B + .6)
+      .to(q('.kc-col'), { opacity: 0, filter: 'blur(10px)', y: -8, duration: dOut, ease: M.easeOut }, D - dOut)
+      .to(nappe, { opacity: 0, duration: dOut, ease: M.easeOut }, D - dOut);
+    // Après le clic : halo du bouton qui respire, reflet qui repasse toutes les 2,4 s, push-in lent
+    vie(tl, D, (t, e) => {
+      gsap.set(root, { scale: 1 + Math.min(.05, .012 * t) });
+      const k = Math.max(0, Math.min(1, (t - B - .1) / .3)) * e, hz = (10 + 6 * Math.sin(2 * Math.PI * t / 2)) * k;
+      btn.style.boxShadow = k ? `var(--btn-shadow), 0 0 ${hz.toFixed(2)}px var(--glow)` : '';
+      const ph = (t - (B + 1.3)) / 2.4, n = Math.floor(ph);
+      const f = ph - n;
+      if (ph >= 0 && t < D - dOut && f < .33) sh.style.backgroundPosition = `${(130 - 160 * (f / .33)).toFixed(1)}% 0`;
+    }, { M });
+  },
+}));
+
+// Question + appel à l'action : une carte en verre pose une question, un bouton arrive, un curseur le clique, il passe à l'état validé.
+// Entrée : la carte monte de 30 px en sortant du flou (8 → 0 px, ×0,94 → 1, M.dur, M.easeIn) ; la question sort du flou mot par mot ; le bouton arrive (×0,7 → 1, M.easeIn).
+// Clic à l'instant « quand » : le curseur entre en diagonale, le bouton s'enfonce (×0,93 en 0,09 s) ; une pastille de couleur de succès s'ouvre en cercle depuis le point de clic
+// (0,45 s, M.easeIn) avec une coche qui se trace (0,35 s), deux ondes et huit étincelles (M.easeIn). Vie : la carte flotte de ±1,5 px (période 3,6 s), le bouton validé
+// émet un halo de succès qui respire (période 1,8 s), push-in 1,2 %/s. Sortie : la carte monte de 12 px, se floute et s'efface (M.easeOut).
+MotionLib.register('question-cta', ({ span, vie, fr, esc, icon, CURSOR }) => ({
+  cat: 'Appels à l\'action', name: 'Question + appel à l\'action', duree: 4.4,
+  use: 'Fin de short ou de vidéo : poser une question, faire cliquer (s\'abonner, essayer, réserver)',
+  desc: 'Carte en verre (88 % de large au plus) ; question de 27 px (réf. 480×270, ≥ --titre-min) mot par mot ; bouton aux couleurs du style (17 px, ≥ --texte-min) ; curseur de 18 px qui clique à « quand » s (×0,93 en 0,09 s) ; pastille de succès qui s\'ouvre en cercle (0,45 s, M.easeIn) avec coche tracée, deux ondes et huit étincelles ; vie : flottement ±1,5 px, halo de succès qui respire (1,8 s), push-in 1,2 %/s ; sortie : M.easeOut.',
+  params: { texte: 'Prêt à *monter* tes vidéos ?', bouton: 'S\'abonner', fait: 'Abonné', quand: 1.9 },
+  html: (p, esc) => `<div class="tx kq"><div class="glass kq-card"><div class="tx-t kq-q">${fr.rich(p.texte, 'tx-a')}</div>
+    <div class="kc-bw"><div class="kc-btn"><span class="kc-l">${esc(p.bouton)}</span><i class="kc-sh"></i><span class="kq-ok">${icon('check')}<span>${esc(p.fait)}</span></span></div>
+    <i class="kc-ring"></i><i class="kc-ring"></i>${'<i class="kq-p"></i>'.repeat(8)}<div class="kc-cur">${CURSOR}</div></div></div></div>`,
+  build(r, tl, _T, p, M) {
+    const q = s => r.querySelector(s), root = q('.kq'), card = q('.kq-card'), btn = q('.kc-btn'), cur = q('.kc-cur'), ok = q('.kq-ok'), rings = r.querySelectorAll('.kc-ring'), ps = r.querySelectorAll('.kq-p');
+    const D = span(r, tl, 4.4), B = Math.min(Math.max(1.2, +p.quand || 1.9), D - 1.8), dIn = Math.min(M.dur, D / 4), dOut = Math.min(M.dur * .8, D / 4);
+    const words = SplitText.create(q('.kq-q'), { type: 'words' }).words, W = r.clientWidth || 480, H = r.clientHeight || 270, R = Math.min(W, H) * .2;
+    const open = 'circle(150% at 60% 58%)', shut = 'circle(0% at 60% 58%)';
+    gsap.set(cur, { x: W * .16, y: H * .13, opacity: 0 });
+    tl.fromTo(card, { opacity: 0, y: 30, scale: .94, filter: 'blur(8px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: dIn, ease: M.easeIn }, 0)
+      .fromTo(words, { opacity: 0, filter: 'blur(10px)', y: 8 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: dIn * .8, ease: M.easeIn, stagger: M.stagger }, dIn * .4)
+      .fromTo(btn, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: dIn, ease: M.easeIn }, Math.min(dIn * .9, B - .9))
+      .to(cur, { x: 0, y: 0, opacity: 1, duration: .5, ease: M.easeIn }, B - .5)
+      .to([btn, cur], { scale: .93, duration: .09, ease: M.easeOut }, B)
+      .to([btn, cur], { scale: 1, duration: .3, ease: M.easeIn }, B + .09)
+      .fromTo(ok, { clipPath: shut }, { clipPath: open, duration: .45, ease: M.easeIn }, B + .08)
+      .to(q('.kc-l'), { opacity: 0, duration: .2, ease: M.easeIn }, B + .2)
+      .fromTo(ok.querySelectorAll('path'), { drawSVG: '0%' }, { drawSVG: '100%', duration: .35, ease: M.easeIn }, B + .22)
+      .fromTo(rings, { scale: 1, opacity: .9 }, { scale: 1.7, opacity: 0, duration: .8, ease: M.easeIn, stagger: .16, immediateRender: false }, B + .08)
+      .fromTo(ps, { x: 0, y: 0, scale: 1, opacity: 1 }, { x: i => Math.cos(i * Math.PI / 4 + .2) * R, y: i => Math.sin(i * Math.PI / 4 + .2) * R, scale: .2, opacity: 0, duration: .7, ease: M.easeIn, immediateRender: false }, B + .1)
+      .to(cur, { x: W * .08, y: H * .06, opacity: 0, duration: .4, ease: M.easeOut }, B + .5)
+      .to(card, { opacity: 0, y: -12, filter: 'blur(10px)', duration: dOut, ease: M.easeOut }, D - dOut);
+    gsap.set(ps, { opacity: 0 });
+    vie(tl, D, (t, e) => {
+      gsap.set(root, { scale: 1 + Math.min(.05, .012 * t) });
+      const k = Math.max(0, Math.min(1, (t - B - .4) / .3)) * e;
+      btn.style.boxShadow = k ? `var(--btn-shadow), 0 0 ${((10 + 6 * Math.sin(2 * Math.PI * t / 1.8)) * k).toFixed(2)}px var(--success)` : '';
+    }, { M });
+  },
+}));
+
+// Question + appel à l'action 3D : carte en verre laqué qui se redresse avec la question, bouton laqué en relief enfoncé puis retourné sur son dos « validé » (Three.js, rendu réaliste).
+// Entrée : la carte monte (−1,5 → 0), se redresse (0,9 rad → 0) et grandit (×0,85 → 1) en 0,9 s au plus (M.easeIn). Clic à l'instant « quand » : le bouton s'enfonce de 0,12 (0,12 s)
+// puis remonte (0,3 s), pivote d'un demi-tour (0,7 s, back.out(1.6)) et montre « Abonné » au dos, la couleur passant de l'accent au succès (0,3 s).
+// Vie : la carte flotte (±0,05 en hauteur, ±0,03 rad), lacet de ±0,12 rad (période 10 s). Sortie : la carte rétrécit à zéro (M.easeOut, 0,5 s).
+// 9:16 : carte plus haute (2,9 × 2,5), question sur deux lignes, caméra reculée pour la garder entière.
+MotionLib.register('question-cta-3d', ({ span, threeKit }) => ({
+  cat: 'Appels à l\'action', name: 'Question + appel à l\'action 3D', duree: 4.6,
+  use: 'Fin de vidéo en version premium : question, bouton à cliquer, validation',
+  desc: 'Carte en verre laqué 3,6 × 1,9 (2,9 × 2,5 en 9:16, question sur deux lignes ; rendu réaliste : HDRI, ombre douce, flou de mouvement) qui se redresse en 0,9 s (M.easeIn) ; question (corps 0,26, ≥ --titre-min) avec mot clé en accent clair ; bouton laqué en relief enfoncé de 0,12 (0,12 s) à « quand » s, puis demi-tour de 0,7 s (back.out(1.6)) qui révèle l\'état validé au dos, de l\'accent au succès (0,3 s) ; flottement ±0,05 ; sortie : M.easeOut.',
+  params: { texte: 'Prêt à *monter* tes vidéos ?', bouton: 'S\'abonner', fait: 'Abonné', quand: 1.9, lumiere: 200 },
+  signature: { ease: 'back.out(1.6)', raison: 'Le bouton retourné dépasse légèrement son demi-tour puis se pose, comme une pièce qu\'on fait pivoter.' },
+  three: true, html: '<canvas></canvas>',
+  build(r, tl, T, p, M) {
+    const { THREE, scene, cam, realiste, mats, slab, face, font, seg, col } = threeKit(r);
+    const rendu = realiste({ tourne: (+p.lumiere || 0) * Math.PI / 180 });   // lumiere = angle du studio en degrés
+    const D = span(r, tl, 4.6), W = r.clientWidth || 480, H = r.clientHeight || 270, por = W < H;
+    const m = String(p.texte).match(/^([^*]*)\*([^*]+)\*(.*)$/) || [0, String(p.texte), '', ''];
+    const A = m[1], ACC = m[2], FULL = A + ACC + m[3];
+    const BW = por ? 2.9 : 3.6, BH = por ? 2.5 : 1.9;
+    const g = new THREE.Group(); scene.add(g);
+    g.add(slab(BW, BH, .14, .22, mats.card()));
+    // Question : une ligne (16:9) ou deux lignes coupées à l'espace le plus proche du milieu (9:16), corps réduit pour tenir dans la largeur
+    const mc = document.createElement('canvas').getContext('2d');
+    let cut = -1;
+    if (por) { const mid = FULL.length / 2; for (let i = 0; i < FULL.length; i++) if (FULL[i] === ' ' && (cut < 0 || Math.abs(i - mid) < Math.abs(cut - mid))) cut = i; }
+    const ranges = cut < 0 ? [[0, FULL.length]] : [[0, cut], [cut + 1, FULL.length]];
+    const qh = por ? 1.1 : .7, QW = BW - .3;
+    const q = face(BW - .2, qh, c => {
+      let fs = .26; c.font = font('--font-title', 800, fs);
+      const wmax = Math.max(...ranges.map(([a, b]) => c.measureText(FULL.slice(a, b)).width));
+      if (wmax > QW) { fs *= QW / wmax; c.font = font('--font-title', 800, fs); }
+      c.textBaseline = 'middle';
+      ranges.forEach(([a, b], li) => {
+        const y = qh / 2 + (li - (ranges.length - 1) / 2) * fs * 1.25;
+        let x = (BW - .2) / 2 - c.measureText(FULL.slice(a, b)).width / 2;
+        // runs : avant / mot clé / après, découpés sur la ligne
+        [[0, A.length, '--text'], [A.length, A.length + ACC.length, '--accent-light'], [A.length + ACC.length, FULL.length, '--text']].forEach(([s0, s1, n]) => {
+          const lo = Math.max(a, s0), hi = Math.min(b, s1); if (hi <= lo) return;
+          const seg_ = FULL.slice(lo, hi); c.fillStyle = T(n); c.fillText(seg_, x, y); x += c.measureText(seg_).width;
+        });
+      });
+    });
+    q.position.set(0, por ? .5 : .4, .072); g.add(q);
+    const btn = new THREE.Group(); btn.position.set(0, por ? -.7 : -.4, .2); g.add(btn);
+    const bm = mats.accent(); btn.add(slab(1.8, .5, .24, .25, bm));
+    // Faces du bouton : libellé au recto ; coche tracée + libellé validé au verso (pivoté d'un demi-tour)
+    const lab = (s, ry, check) => {
+      const f = face(1.7, .46, c => {
+        c.font = font('--font-title', 800, .19); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        const w = c.measureText(s).width, ox = check ? .12 : 0;
+        c.fillText(s, .85 + ox, .24);
+        if (check) { c.strokeStyle = '#fff'; c.lineWidth = .045; c.lineCap = c.lineJoin = 'round'; const x = .85 - w / 2 - .12 + ox; c.beginPath(); c.moveTo(x - .1, .25); c.lineTo(x - .03, .32); c.lineTo(x + .09, .16); c.stroke(); }
+      });
+      f.rotation.y = ry; f.position.z = ry ? -.122 : .122; btn.add(f);
+    };
+    lab(p.bouton, 0, false); lab(p.fait, Math.PI, true);
+    const acc = col('--accent'), ok = col('--success');
+    const camZ = Math.max(4.8, (BW + .8) / (2 * Math.tan(20 * Math.PI / 180) * (W / H)));
+    const P = Math.min(Math.max(1.2, +p.quand || 1.9), D - 1.8), dIn = Math.min(.9, D / 4), dOut = Math.min(.5, D / 6);
+    const pose = t => {
+      const a = seg(t, 0, dIn, M.easeIn), z = seg(t, D - dOut, dOut, M.easeOut);
+      const press = seg(t, P, .12, M.easeOut) * (1 - seg(t, P + .12, .3, M.easeIn)), f = seg(t, P + .25, .7, 'back.out(1.6)');
+      g.rotation.x = (1 - a) * .9 - .05 + Math.sin(t * 1.1) * .03;
+      g.rotation.y = Math.sin(2 * Math.PI * t / 10) * .12;
+      g.position.y = (1 - a) * -1.5 + Math.sin(t * 1.5) * .05;
+      g.scale.setScalar(Math.max(.001, (.85 + .15 * a) * (1 - z)));
+      btn.position.z = .2 - press * .12 + f * .1 * (1 - f) * 4;
+      btn.rotation.y = f * Math.PI;
+      bm.color.copy(acc).lerp(ok, seg(t, P + .45, .3, 'none'));
+      cam.position.set(0, 0, camZ); cam.lookAt(0, 0, 0);
+    };
+    const o = { t: 0 };
+    tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate() { rendu.render(pose, o.t); } }, 0);
+    rendu.render(pose, 0);
   },
 }));

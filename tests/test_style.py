@@ -240,6 +240,16 @@ class CheckVideoTest(unittest.TestCase):
         a, b = [np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) for h in (self.tk["bg"], self.tk["accent"])]
         self.assertLess(self.share(a + (b - a) * g * .6), 0.03)
 
+    def test_white_band_over_accent_and_accent2_passes(self):
+        import numpy as np
+        rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
+        ac, a2, tx = rgb(self.tk["accent"]), rgb(self.tk["accent-2"]), rgb(self.tk["text"])
+        x = np.arange(80) / 79.0
+        base = ac[None] + (a2 - ac)[None] * x[:, None]               # dégradé accent → accent-2
+        band = np.exp(-((x - .5) / .08) ** 2)[:, None] * .6          # bande de texte (clair) par-dessus
+        f = np.zeros((60, 80, 3)) + (base + (tx - base) * band)[None]
+        self.assertLess(self.share(f), 0.03)
+
     def test_muted_offbrand_block_fails(self):
         self.assertGreater(self.share(self.half("#6699CC", self.tk["bg"])), 0.03)
 

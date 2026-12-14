@@ -447,8 +447,8 @@ def logo_colors(d, n=10):
 
 def offpalette_pixels(px, hexes, core=None, tol=0.12, seg_tol=0.06):
     """Pixels (N×3, 0-255) hors palette. Dans la palette : à moins de `tol` (distance RGB / 441,7) d'une couleur de `hexes`
-    (style + logo), ou à moins de `seg_tol` d'un segment entre deux couleurs de `core` (fond, accent, accent secondaire,
-    texte : dégradés, lueurs, flous, fondus). Les couleurs du logo n'ont que le test de point."""
+    (style + logo), ou à moins de `seg_tol` d'un segment ou d'un triangle entre deux ou trois couleurs de `core` (fond, accent, accent
+    secondaire, texte : dégradés, lueurs, flous, fondus, bandes claires sur un dégradé). Les couleurs du logo n'ont que le test de point."""
     import numpy as np
     rgb = lambda hs: np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in hs], float).reshape(-1, 3)
     pal, cor = rgb(hexes), rgb(core or [])
@@ -466,6 +466,20 @@ def offpalette_pixels(px, hexes, core=None, tol=0.12, seg_tol=0.06):
                 continue
             t = np.clip(((px - cor[i]) @ ab) / n2, 0, 1)
             px = px[np.sqrt(((px - (cor[i] + t[:, None] * ab)) ** 2).sum(1)) >= lim]   # hors du segment i-j
+    for i in range(len(cor)):   # triangles du noyau (mélanges à trois couleurs) : distance au plan si la projection est dans le triangle ; sinon les bords ci-dessus font foi
+        for j in range(i + 1, len(cor)):
+            for k in range(j + 1, len(cor)):
+                if not len(px):
+                    return px
+                u, v = cor[j] - cor[i], cor[k] - cor[i]; w = px - cor[i]
+                uu, uv, vv = float(u @ u), float(u @ v), float(v @ v); den = uu * vv - uv * uv
+                if den < 1e-9:
+                    continue   # trois couleurs alignées : déjà des segments
+                wu, wv = w @ u, w @ v
+                a, b = (vv * wu - uv * wv) / den, (uu * wv - uv * wu) / den
+                n = np.cross(u, v); n /= np.linalg.norm(n)
+                dist = np.abs(w @ n)
+                px = px[~((a >= 0) & (b >= 0) & (a + b <= 1) & (dist < lim))]
     return px
 
 
@@ -478,7 +492,7 @@ def offpalette_share(px, hexes, core=None, **kw):
 def check_video(video, name=None, every=1.0, limit=0.03):
     """Part de l'image hors palette du style (fond compris), et les couleurs fautives. PASS si < 3 %.
     Palette = couleurs et tokens du style + couleurs du logo du style (écart < 0,12) ; les mélanges de fond, accent,
-    accent secondaire et texte (dégradés, lueurs, flous, fondus ; écart < 0,06 d'un segment) comptent aussi ; pas ceux du logo."""
+    accent secondaire et texte (dégradés, lueurs, flous, fondus ; écart < 0,06 d'un segment ou d'un triangle) comptent aussi ; pas ceux du logo."""
     import numpy as np, imageio.v3 as iio
     proj = None
     if not name:

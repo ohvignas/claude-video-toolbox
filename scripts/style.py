@@ -6,6 +6,7 @@
   style.py add <style> fichier... [--as logo|police|son|reference|modele]   range un fichier au bon endroit
   style.py palette <image> [-n 5]       couleurs dominantes d'un logo / d'une image
   style.py css <style>                  CSS complet (anciennes variables + tokens de design)
+  style.py js <style>                   window.STYLE = … (style.js lu par les presets : mouvement, etc.)
   style.py check <style>                ce qui manque + contrastes mesurés
   style.py apply <style> [projet]       lie le style au projet et copie ses fichiers dans 3-montage/style/
   style.py current [chemin]             style du projet courant
@@ -360,6 +361,11 @@ def css(s, fonts):
     return f"/* Généré par style.py depuis {s['nom']} v{s['version']} : ne pas éditer, modifier le style guide. */\n{ff}:root {{\n" + "\n".join(v) + "\n}\n"
 
 
+def js(s):
+    """style.js : le style.json exposé en window.STYLE (mouvement, sous-titres… lus par les presets de library/)."""
+    return "window.STYLE = " + json.dumps(s, ensure_ascii=False, indent=1).replace("</", "<\\/") + ";\n"
+
+
 def design_md(s):
     """design.md : les tokens du style dans un bloc ```tokens (une ligne `--clé: valeur`), lisible par l'agent et par les scripts."""
     lignes = "\n".join(f"--{k}: {v}" for k, v in tokens(s).items())
@@ -396,7 +402,7 @@ def apply(name, proj=None):
             shutil.copytree(d / sub, dst / sub)
     fonts = [(pp.get("famille"), pp.get("fichier"), pp.get("graisse", 400)) for pp in s["polices"].values() if pp.get("fichier")]
     (dst / "style.css").write_text(css(s, fonts), encoding="utf-8")
-    (dst / "style.js").write_text("window.STYLE = " + json.dumps(s, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
+    (dst / "style.js").write_text(js(s), encoding="utf-8")
     (dst / "style.json").write_text(json.dumps(s, ensure_ascii=False, indent=2), encoding="utf-8")
     (dst / "design.md").write_text(design_md(s), encoding="utf-8")
     print(tokens_table(s))
@@ -480,6 +486,10 @@ if __name__ == "__main__":
         if len(a) < 2:
             sys.exit("usage : style.py css <style>")
         s = load(sdir(a[1])); print(css(s, [(pp.get("famille"), pp.get("fichier"), pp.get("graisse", 400)) for pp in s["polices"].values() if pp.get("fichier")]), end="")
+    elif c == "js":
+        if len(a) < 2:
+            sys.exit("usage : style.py js <style>")
+        print(js(load(sdir(a[1]))), end="")
     elif c == "check":
         sys.exit(0 if check(a[1]) else 1)
     elif c == "apply":

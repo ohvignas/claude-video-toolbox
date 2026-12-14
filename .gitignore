@@ -5,3 +5,7 @@ __pycache__/
 *.mp4
 *.mov
 .superpowers/
+tests/render/*/assets/
+tests/render/*/style/
+library/.styles/
+tests/render/*/.hyperframes/

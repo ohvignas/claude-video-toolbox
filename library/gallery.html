@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presets d'animation · video-toolbox</title>
+<!-- Galerie de la bibliothèque : lancer scripts/galerie (régénère dist/ et .styles/, sert ce dossier sans cache).
+     Chaque preset est monté comme dans une composition HyperFrames : scène de référence .ref 480×270 (16:9)
+     ou 270×480 (9:16), mise à l'échelle de la carte. Le MP4 se fait dans un projet avec scripts/hf render. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@300;400;500;600&family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/DrawSVGPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/CustomEase.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<link id="style-css" rel="stylesheet">
+<link rel="stylesheet" href="motion.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:56px 16px 120px;display:flex;flex-direction:column;gap:32px}
+.kicker{font-family:var(--font-mono);font-size:13px;color:var(--accent-light)}
+h1{font-family:var(--font-title);font-weight:var(--title-weight);letter-spacing:var(--title-tracking);font-size:clamp(36px,6vw,72px);line-height:1;margin:10px 0 16px}
+.lead{color:var(--muted);font-size:16px;line-height:1.6;max-width:760px;margin:0}
+.lead code{font-family:var(--font-mono);font-size:13px}
+
+.bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.bar label{font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.bar select,.fsel{font-family:var(--font-title);font-weight:700;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--font-title);font-weight:600;font-size:12px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:none;cursor:pointer}
+.chip.on{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+#status{font-family:var(--font-mono);font-size:11px;color:var(--warning)}
+
+.grid{display:flex;flex-direction:column;gap:44px}
+.group[hidden]{display:none}
+.gtitle{font-family:var(--font-title);font-weight:var(--title-weight);letter-spacing:var(--title-tracking);font-size:26px;margin:0 0 14px;display:flex;align-items:center;gap:12px}
+.gtitle span{font-family:var(--font-mono);font-weight:400;font-size:12px;color:var(--accent-light);border:1px solid var(--line);border-radius:999px;padding:3px 9px;letter-spacing:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:20px}
+.v .cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+
+/* Scène : la .ref garde la taille de référence de la composition HyperFrames, mise à l'échelle par --k */
+.stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--bg);border-bottom:1px solid var(--line);cursor:pointer}
+.v .stage{aspect-ratio:9/16}
+.stage .ref{position:absolute;left:0;top:0;width:480px;height:270px;transform:scale(var(--k,1));transform-origin:0 0;display:grid;place-items:center}
+.v .stage .ref{width:270px;height:480px}
+.stage .bg{z-index:0}.stage .root{z-index:1}
+.stage .badge{position:absolute;top:10px;right:10px;z-index:3;font-family:var(--font-mono);font-size:10px;color:var(--muted);background:color-mix(in srgb,var(--bg) 70%,transparent);padding:3px 7px;border-radius:6px;opacity:0}
+.stage.paused .badge{opacity:1}
+.stage .err{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:12px;font-family:var(--font-mono);font-size:11px;color:var(--warning);text-align:center}
+
+.meta{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.meta .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.code{font-family:var(--font-mono);font-size:12px;color:var(--accent-light)}
+.tag{font-family:var(--font-mono);font-size:10px;color:var(--muted);border:1px solid var(--line);padding:3px 8px;border-radius:999px}
+.tag b{color:var(--accent-light)}
+.meta h3{font-family:var(--font-title);font-weight:700;font-size:17px;margin:0}
+.meta p{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+.meta .use{font-family:var(--font-mono);font-size:11px;line-height:1.5;color:var(--muted)}
+.fpick{display:flex;align-items:center;gap:8px;margin-top:4px;font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.fsel{font-family:var(--font-mono);font-weight:400;font-size:11px;padding:5px 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">// video-toolbox · bibliothèque de presets · GSAP + Three.js · HyperFrames</div>
+  <h1>Presets d'animation</h1>
+  <p class="lead">Chaque carte monte un preset de <code>library/presets/</code> comme dans une composition HyperFrames, avec les couleurs, polices et mouvement du style choisi. Réglages : <code>data-&lt;clé&gt;</code> sur l'élément <code>data-preset</code>. Clic sur une scène : pause. Le MP4 se fait dans le projet (<code>scripts/hf render</code>), à partir de <code>library/composition.template.html</code>.</p>
+</header>
+
+<div class="bar" role="group" aria-label="Réglages de la galerie">
+  <label>Style <select id="style" title="Style appliqué à tous les presets (library/.styles/)"></select></label>
+  <label>Format <select id="format"><option value="16:9">16:9 (1920×1080)</option><option value="9:16">9:16 (1080×1920)</option></select></label>
+  <div class="chips" id="chips"></div>
+  <span id="status" role="status"></span>
+</div>
+<div class="grid" id="grid"></div>
+</div>
+
+<script src="dist/motion-lib.js"></script>
+<script type="module">
+// Three.js r187 n'existe qu'en module ES : exposé en global pour threeKit (presets 3D ◆)
+import * as THREE_CORE from 'three';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+window.THREE = { ...THREE_CORE, SVGLoader, RoomEnvironment, RoundedBoxGeometry, EffectComposer, RenderPass, UnrealBloomPass, OutputPass, ShaderPass, HDRLoader, GLTFLoader };
+await MotionLib.precharger();   // HDRI et modèles déclarés par les presets (absents : ignorés)
+
+const ORDER = ['Fonds', 'Fonds animés', 'Texte & titres', 'Bandeaux', 'Transitions', 'Lumière & overlays', 'Interface', 'Données', 'Appels à l\'action', 'Logo & marque', 'Caméra', 'Objets 3D'];
+const FONDS = ['Fonds', 'Fonds animés'], FOND_DEFAUT = 'fond-uni';
+const grid = document.getElementById('grid'), status = document.getElementById('status');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const store = { get: k => { try { return localStorage.getItem('videotoolbox.galerie.' + k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem('videotoolbox.galerie.' + k, v); } catch (e) {} } };
+let live = [], cat = 'Tous';
+
+// Lecture en boucle seulement quand la carte est visible (et pas en pause)
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const s = e.target; s._visible = e.isIntersecting;
+  if (!s._tl || s.classList.contains('paused')) return;
+  e.isIntersecting ? s._tl.play() : s._tl.pause();
+}), { rootMargin: '100px' });
+// Échelle de la scène de référence : largeur de la carte / largeur de la .ref (480 en 16:9, 270 en 9:16)
+const ro = new ResizeObserver(es => es.forEach(e => {
+  const s = e.target; s.style.setProperty('--k', s.clientWidth / (document.body.classList.contains('v') ? 270 : 480));
+}));
+
+function dispose(stage) {
+  if (stage._tl) stage._tl.kill();
+  stage.querySelectorAll('.ref').forEach(r => { r._dispose && r._dispose(); delete r._dispose; r.innerHTML = ''; });
+}
+// Monte le preset, puis le fond choisi dessous, dans une même timeline en boucle de la durée du preset
+function mountStage(stage) {
+  dispose(stage); stage.querySelector('.err')?.remove();
+  const a = MotionLib.get(stage.dataset.id), tl = gsap.timeline({ repeat: -1, repeatDelay: .4, paused: true });
+  try {
+    MotionLib.mount(a.id, stage.querySelector('.root'), tl);
+    if (stage.dataset.fond) MotionLib.mount(stage.dataset.fond, stage.querySelector('.bg'), tl);
+    tl.set({}, {}, a.duree);   // la boucle dure au moins duree (s), même si le preset finit avant
+  } catch (e) {
+    stage.insertAdjacentHTML('beforeend', `<div class="err">Erreur : ${esc(e.message)}</div>`); console.error(a.id, e);
+  }
+  stage._tl = tl;
+  if (!stage.classList.contains('paused') && stage._visible) tl.play();
+}
+
+function fiche(a, fonds) {
+  const reg = Object.entries(a.params || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' · ');
+  const pick = FONDS.includes(a.cat) ? '' : `<label class="fpick">Fond <select class="fsel"><option value="">aucun</option>${
+    fonds.map(f => `<option value="${f.id}"${f.id === FOND_DEFAUT ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>`;
+  return `<div class="meta">
+    <div class="top"><span class="code">${a.id}</span><span class="tag">${a.three ? '<b>3D</b> · ' : ''}${a.duree} s</span></div>
+    <h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p>
+    <span class="use">Usage : ${esc(a.use)}</span>
+    ${reg ? `<span class="use">Réglages : ${reg}</span>` : ''}
+    ${a.signature ? `<span class="use">Ease signature : ${esc(a.signature.ease)} (${esc(a.signature.raison)})</span>` : ''}
+    ${pick}
+  </div>`;
+}
+
+function render() {
+  live.forEach(s => { dispose(s); io.unobserve(s); ro.unobserve(s); }); live = [];
+  const all = MotionLib.list(), fonds = all.filter(a => FONDS.includes(a.cat));
+  const groups = ORDER.map(c => ({ c, items: all.filter(a => a.cat === c) })).filter(g => g.items.length);
+  grid.innerHTML = groups.map(g => `<section class="group" data-cat="${esc(g.c)}">
+      <h2 class="gtitle">${esc(g.c)} <span>${g.items.length}</span></h2>
+      <div class="cards">${g.items.map(a => `<article class="card">
+        <div class="stage" data-id="${a.id}" data-duration="${a.duree}"${FONDS.includes(a.cat) ? '' : ` data-fond="${FOND_DEFAUT}"`}>
+          <div class="ref bg"></div><div class="ref root"></div><span class="badge">pause</span></div>
+        ${fiche(a, fonds)}</article>`).join('')}</div></section>`).join('');
+  grid.querySelectorAll('.stage').forEach(s => { live.push(s); ro.observe(s); s.style.setProperty('--k', s.clientWidth / (document.body.classList.contains('v') ? 270 : 480)); mountStage(s); io.observe(s); });
+  chips(groups.map(g => g.c));
+}
+
+const chipsEl = document.getElementById('chips');
+function chips(cats) {
+  if (!['Tous', ...cats].includes(cat)) cat = 'Tous';
+  chipsEl.innerHTML = ['Tous', ...cats].map(c => `<button class="chip${c === cat ? ' on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  grid.querySelectorAll('.group').forEach(g => g.hidden = cat !== 'Tous' && g.dataset.cat !== cat);
+}
+chipsEl.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; cat = b.dataset.c; chips([...grid.querySelectorAll('.group')].map(g => g.dataset.cat)); });
+
+grid.addEventListener('change', e => {
+  const sel = e.target.closest('.fsel'); if (!sel) return;
+  const stage = sel.closest('.card').querySelector('.stage'); stage.dataset.fond = sel.value; mountStage(stage);
+});
+grid.addEventListener('click', e => {
+  const s = e.target.closest('.stage'); if (!s || !s._tl) return;
+  s.classList.toggle('paused'); s.classList.contains('paused') ? s._tl.pause() : s._tl.play();
+});
+
+// Format : 16:9 (.ref 480×270) ou 9:16 (.ref 270×480), comme la composition HyperFrames
+const fmt = document.getElementById('format');
+fmt.value = store.get('format') === '9:16' ? '9:16' : '16:9';
+document.body.classList.toggle('v', fmt.value === '9:16');
+fmt.addEventListener('change', () => { store.set('format', fmt.value); document.body.classList.toggle('v', fmt.value === '9:16'); render(); });
+
+// Style : .styles/<id>.css (tokens CSS) + .styles/<id>.js (window.STYLE : mouvement), écrits par scripts/galerie
+const sel = document.getElementById('style'), link = document.getElementById('style-css');
+function useStyle(id) {
+  status.textContent = '';
+  const css = new Promise((ok, ko) => { link.onload = ok; link.onerror = () => ko(new Error('.styles/' + id + '.css introuvable')); link.href = '.styles/' + id + '.css'; });
+  const js = new Promise((ok, ko) => {
+    document.getElementById('style-js')?.remove(); window.STYLE = undefined;
+    const s = Object.assign(document.createElement('script'), { id: 'style-js', src: '.styles/' + id + '.js' });
+    s.onload = ok; s.onerror = () => ko(new Error('.styles/' + id + '.js introuvable')); document.head.appendChild(s);
+  });
+  return Promise.all([css, js]).then(() => document.fonts.ready).then(() => { store.set('style', id); render(); })
+    .catch(e => { status.textContent = e.message + ' : relancer scripts/galerie'; render(); });
+}
+fetch('.styles/styles.json').then(r => r.ok ? r.json() : Promise.reject()).catch(() => [{ id: 'defaut', nom: 'Défaut', livre: true }]).then(list => {
+  sel.innerHTML = list.map(s => `<option value="${esc(s.id)}">${esc(s.nom)}${s.livre ? '' : ' (utilisateur)'}</option>`).join('');
+  const saved = store.get('style');
+  sel.value = list.some(s => s.id === saved) ? saved : (list.find(s => s.id === 'defaut') || list[0]).id;
+  useStyle(sel.value);
+});
+sel.addEventListener('change', () => useStyle(sel.value));
+</script>
+</body>
+</html>

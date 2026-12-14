@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<!-- Test de rendu de la bibliothèque (1080×1920), d'après library/composition.template.html (sans le bloc 3D).
+     assets/ et style/ sont préparés par tests/render/smoke.sh (non versionnés). -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/DrawSVGPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/CustomEase.min.js"></script>
+<link rel="stylesheet" href="style/style.css">
+<script src="style/style.js"></script>
+<link rel="stylesheet" href="assets/motion.css">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+  #main{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+  .scene{position:absolute;inset:0;z-index:1}
+  #fond{z-index:0}
+  .ref{position:absolute;left:0;top:0;width:270px;height:480px;transform:scale(4);transform-origin:0 0;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<div id="main" data-composition-id="main" data-width="1080" data-height="1920" data-start="0" data-duration="6">
+  <div id="fond"  class="clip scene" data-start="0" data-duration="6" data-track-index="0" data-track-kind="graphics"><div class="ref" data-preset="fond-uni"></div></div>
+  <div id="titre" class="clip scene" data-start="1" data-duration="4" data-track-index="1" data-track-kind="graphics"><div class="ref" data-preset="titre-test"></div></div>
+</div>
+
+<script src="assets/motion-lib.js"></script>
+<script src="assets/titre-test.js"></script>
+<script type="module">
+MotionLib.applyStyle();
+const tl = gsap.timeline({ paused: true });
+MotionLib.mountAll(document, tl);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

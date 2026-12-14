@@ -193,6 +193,12 @@ class BundledTest(unittest.TestCase):
         self.assertEqual((m["bg"], m["text"], m["glow"], m["halo-strength"], m["card-shadow"]), ("#0E0E10", "#F2F2F2", "transparent", "0%", "none"))
         self.assertIn("Inter", m["font-title"])
 
+    def test_js_exposes_style(self):
+        r = self.run_py("style.py", "js", "clair"); self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.startswith("window.STYLE = ")); self.assertTrue(r.stdout.rstrip().endswith(";"))
+        self.assertEqual(json.loads(r.stdout[len("window.STYLE = "):].rstrip().rstrip(";")), style.load(style.sdir("clair")))
+        r = self.run_py("style.py", "js"); self.assertNotEqual(r.returncode, 0); self.assertIn("usage", r.stderr)
+
     def test_css_without_argument_prints_usage(self):
         r = self.run_py("style.py", "css"); self.assertNotEqual(r.returncode, 0); self.assertIn("usage", r.stderr); self.assertNotIn("Traceback", r.stderr)
 

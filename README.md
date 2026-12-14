@@ -1,9 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Logo video-toolbox" width="140">
-</p>
-
-<p align="center">
-  <img src="assets/hero.svg" alt="video-toolbox : toute la salle de montage vidéo dans Claude Code" width="100%">
+  <img src="assets/readme/hero.jpg" alt="video-toolbox : toute la salle de montage vidéo dans Claude Code" width="100%">
 </p>
 
 <p align="center">
@@ -37,7 +33,9 @@ Ensuite : redémarre Claude Code → tape `/mcp` pour brancher tes comptes → t
 
 ## 🧭 Comment ça se passe
 
-<p align="center"><img src="assets/parcours.svg" alt="Le parcours : 3 étapes une seule fois, puis 5 étapes à chaque vidéo" width="100%"></p>
+<p align="center"><img src="assets/readme/parcours.jpg" alt="Le parcours en 6 étapes : tu décris, style, brief et horloge, montage HyperFrames, contrôle chiffré, export et publication" width="100%"></p>
+
+Une seule fois au départ : installer, brancher tes comptes (`/mcp`), remplir ta mémoire (`/video-setup`). Ensuite, à chaque vidéo, ces 6 étapes.
 
 ### Exemple : une pub de 20 s en vertical
 
@@ -66,9 +64,9 @@ Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGe
 
 ## 🎨 Un style guide par client
 
-<p align="center"><img src="assets/style.svg" alt="Un style guide : couleurs, polices, logo, mouvement, montage, sous-titres, son, génération IA, textes" width="100%"></p>
+<p align="center"><img src="assets/readme/styles.jpg" alt="Un même titre rendu dans les 3 styles livrés : defaut (sombre, rose et violet), clair (crème, ombres franches), minimal (blanc, lignes fines)" width="100%"></p>
 
-- **Chaque vidéo utilise un style.** Pas de style ? Claude te propose ceux qui existent, ou en crée un avec toi (`/video-style`) : à partir de ton logo, de ton site, de Figma, d'une vidéo de référence, ou de 3 questions.
+- **Chaque vidéo utilise un style.** 3 styles sont livrés : `defaut` (sombre, rose et violet, utilisé quand tu n'as rien précisé), `clair` et `minimal`. Pour une marque, Claude crée le sien avec toi (`/video-style`) : à partir de ton logo, de ton site, de Figma, d'une vidéo de référence, ou de 3 questions.
 - **Tu donnes un logo, une police, un jingle ?** Claude le range seul dans le style et te propose la palette tirée du logo.
 - **Tout suit le style** : couleurs et polices de HyperFrames, logo, mouvement, sous-titres, voix, musique, prompts de génération, ton des textes.
 - **Vérifié par des mesures** : contraste du texte et part de l'image hors palette (PASS sous 3 %), avec les couleurs fautives nommées.
@@ -76,6 +74,8 @@ Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGe
 ---
 
 ## 🎞️ Presets d'animation
+
+<p align="center"><img src="assets/readme/presets.jpg" alt="La bibliothèque de presets rangée par catégories ; le skill motion-presets en choisit et les pose sur la timeline" width="100%"></p>
 
 <p align="center"><img src="assets/presets-demo.gif" alt="Six presets d'animation en 6 secondes : titre mot par mot, bandeau, barres, carte de progression, bouton d'appel à l'action, logo" width="640"></p>
 
@@ -145,6 +145,8 @@ flowchart LR
 ---
 
 ## 🛡️ Ce qui ne se fait jamais sans toi
+
+<p align="center"><img src="assets/readme/garde.jpg" alt="Quatre garde-fous : ton choix avant de payer, ton oui avant de publier, aucune clé dans le chat, tes rushes intacts" width="100%"></p>
 
 - 💸 **Aucune génération payante sans ton choix** : tu vois le modèle, le prix et le classement avant.
 - 📣 **Aucune publication sans ton oui**, un oui par réseau, en privé par défaut.

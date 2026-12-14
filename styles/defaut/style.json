@@ -60,7 +60,8 @@
     "btn-shadow": "inset 0 1px 0 rgba(255,255,255,.45),0 10px 30px -10px var(--glow)",
     "dot": "color-mix(in srgb,var(--accent-light) 30%,transparent)",
     "halo-strength": "45%",
-    "text-halo": "color-mix(in srgb,var(--text) 28%,transparent)"
+    "text-halo": "color-mix(in srgb,var(--text) 28%,transparent)",
+    "fonts-url": "https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
   },
   "texte": {
     "titre_min_px": 72,

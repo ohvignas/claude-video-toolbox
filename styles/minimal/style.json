@@ -42,7 +42,8 @@
     "btn-bg": "var(--accent)",
     "font-title": "\"Inter\", sans-serif",
     "font-body": "\"Inter\", sans-serif",
-    "title-weight": "700"
+    "title-weight": "700",
+    "fonts-url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"
   },
   "texte": {
     "titre_min_px": 72,

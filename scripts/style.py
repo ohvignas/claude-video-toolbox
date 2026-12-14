@@ -21,7 +21,7 @@ TPL = pathlib.Path(__file__).resolve().parent.parent / "templates" / "style"
 BUNDLED = pathlib.Path(__file__).resolve().parent.parent / "styles"   # designs livrés avec le plugin (lecture seule)
 SUBS = {"logo": "logos", "police": "polices", "son": "sons", "reference": "references", "modele": "modeles"}
 EXT = {"logo": (), "police": (".ttf", ".otf", ".woff", ".woff2"), "son": (".mp3", ".wav", ".aiff", ".aif", ".m4a", ".aac", ".flac", ".ogg"),
-       "reference": (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".mov", ".pdf"), "modele": (".html",)}
+       "reference": (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".mov", ".pdf"), "modele": (".html", ".glb", ".gltf")}
 
 
 def styles_root():
@@ -79,6 +79,8 @@ def new(name, base=None):
         md = re.sub(r"^# Style guide : .*$", f"# Style guide : {name}", md, count=1, flags=re.M)
         md = re.sub(r"^statut: livré.*$", "statut: brouillon", md, count=1, flags=re.M)
         (d / "STYLE.md").write_text(md, encoding="utf-8")
+        if is_bundled(sdir(base)) and any((d / "logos").glob("*")):
+            print(f"logo du plugin copié : remplace-le (style.py add {d.name} logo.png)")
         return d
     d.mkdir(parents=True)
     for sub in SUBS.values():
@@ -359,7 +361,9 @@ def css(s, fonts):
     # Une valeur avec « ; » (ex. design.fonts-url, une URL Google Fonts) casserait le bloc : écrite en chaîne CSS
     v += [f"  --{k}: {json.dumps(x, ensure_ascii=False) if ';' in str(x) else x};" for k, x in tokens(s).items()]
     ff = "".join(f"@font-face {{ font-family: '{fam}'; src: url('{rel}'); font-weight: {w}; }}\n" for fam, rel, w in fonts)
-    return f"/* Généré par style.py depuis {s['nom']} v{s['version']} : ne pas éditer, modifier le style guide. */\n{ff}:root {{\n" + "\n".join(v) + "\n}\n"
+    url = tokens(s).get("fonts-url")
+    imp = f'@import url("{url}");\n' if url else ""
+    return f"{imp}/* Généré par style.py depuis {s['nom']} v{s['version']} : ne pas éditer, modifier le style guide. */\n{ff}:root {{\n" + "\n".join(v) + "\n}\n"
 
 
 def js(s):

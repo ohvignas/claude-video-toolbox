@@ -98,6 +98,13 @@ class CssDesignTest(unittest.TestCase):
         c = style.css(s, [])
         self.assertIn('--fonts-url: "https://f.test/css2?family=A:wght@600;700&display=swap";', c)
 
+    def test_css_starts_with_font_import(self):
+        s = json.load(open(TPL_JSON)); s["nom"] = "t"; s["version"] = 1
+        s.setdefault("design", {})["fonts-url"] = "https://f.test/css2?family=A:wght@600;700&display=swap"
+        self.assertTrue(style.css(s, []).startswith('@import url("https://f.test/css2?family=A:wght@600;700&display=swap");\n'))
+        s["design"].pop("fonts-url")
+        self.assertNotIn("@import", style.css(s, []))
+
     def test_design_md_roundtrip(self):
         md = style.design_md({"nom": "t", "couleurs": {"accent": "#27E1C1"}, "polices": {}})
         self.assertIn("```tokens", md); self.assertIn("--accent: #27E1C1", md)
@@ -193,7 +200,7 @@ class BundledTest(unittest.TestCase):
             r = self.run_py("style.py", "check", n); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_bundled_designs_match_spec(self):
-        t = style.tokens(style.load(style.sdir("defaut"))); self.assertEqual(t, style.DEFAUT_TOKENS)
+        t = style.tokens(style.load(style.sdir("defaut"))); self.assertIn("Montserrat", t.pop("fonts-url")); self.assertEqual(t, style.DEFAUT_TOKENS)
         c = style.tokens(style.load(style.sdir("clair"))); self.assertEqual((c["bg"], c["card-shadow"], c["title-weight"]), ("#F4F4F4", "5px 5px 0 #1A1A1A", "900"))
         m = style.tokens(style.load(style.sdir("minimal")))
         self.assertEqual((m["bg"], m["text"], m["glow"], m["halo-strength"], m["card-shadow"]), ("#0E0E10", "#F2F2F2", "transparent", "0%", "none"))

@@ -6,9 +6,9 @@
 MotionLib.register('fond-vivant', ({ span, vie, fondClair }) => ({
   cat: 'Fonds animés', name: 'Fond vivant', duree: 8,
   use: 'Sous tous les plans : fond jamais figé, discret',
-  desc: 'Aura (84 % du grand côté) qui s\'ouvre (M.dur), voyage en huit (±12 % × ±8 %), respire (±12 %, 4 s) et glisse vers l\'accent secondaire par fondu (8 s) ; trame de points qui descend de 8 px/s ; sortie à 35 %.',
+  desc: 'Aura (84 % du grand côté) qui s\'ouvre (M.dur), voyage en huit (±12 % × ±8 %), respire (±12 %, 4 s) et glisse par fondu (8 s) vers l\'accent secondaire mêlé au fond à 55 % (une seconde valeur, même si le style n\'a qu\'une couleur) ; trame de points qui descend de 8 px/s ; sortie à 35 %.',
   params: { couleur: 'accent', teinte: 'accent-2', intensite: .9, cycle: 4 },
-  html: (p, esc) => `<div class="fd fd-fv"><i class="fv" style="--tc:var(--${esc(p.couleur)})"></i><i class="fv" style="--tc:var(--${esc(p.teinte)})"></i><i class="fd-dots"></i></div>`,
+  html: (p, esc) => `<div class="fd fd-fv"><i class="fv" style="--tc:var(--${esc(p.couleur)})"></i><i class="fv" style="--tc:color-mix(in srgb,var(--${esc(p.teinte)}) 55%,var(--bg))"></i><i class="fd-dots"></i></div>`,
   build(r, tl, _T, p, M) {
     const [a, b] = r.querySelectorAll('.fv'), dots = r.querySelector('.fd-dots'), D = span(r, tl, 8);
     const W = r.clientWidth || 480, H = r.clientHeight || 270, P = Math.max(1, +p.cycle || 4), I = Math.max(0, +p.intensite) * (fondClair() ? .55 : 1);

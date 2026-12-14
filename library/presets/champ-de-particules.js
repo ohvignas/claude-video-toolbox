@@ -1,13 +1,13 @@
 // Champ de particules : nuée de points lumineux sur une sphère de Fibonacci (épaisseur ±8 %), en Three.js.
 // Entrée : les points se rassemblent depuis 1,9 fois le rayon et s'allument (2 × M.dur, M.easeIn).
 // Vie : rotation 0,22 rad/s autour d'un axe incliné de 0,35 rad, houle de chaque point (±0,06, phase propre),
-// travelling avant de 0,25 unité/s (au plus 1,5). Points ronds et doux, plus petits et plus pâles au loin.
+// travelling avant de 0,25 unité/s (au plus 1,5) qui s'arrête sphère entière dans le petit côté du cadre. Points ronds et doux, plus petits et plus pâles au loin.
 // Sortie : la sphère se dilate (× 1,35) et s'éteint (M.easeOut). Fond sombre : mélange additif ; fond clair : normal.
 MotionLib.register('champ-de-particules', ({ threeKit, span, vie, fondClair }) => ({
   cat: 'Fonds animés', name: 'Champ de particules', duree: 6,
   use: 'Fond 3D vivant sous un titre, une intro, un sujet tech ou IA',
-  desc: '1 500 points (accent clair → accent secondaire) sur une sphère de rayon 2,2 qui se rassemblent (2 × M.dur), tournent à 0,22 rad/s et ondulent (±0,06) ; travelling avant 0,25 u/s (≤ 1,5), sortie en dilatation × 1,35 (M.easeOut).',
-  params: { points: 1500, couleur: 'accent-light', couleur2: 'accent-2', taille: .05 },
+  desc: '1 500 points (accent clair → accent secondaire) sur une sphère de rayon 2,2 qui se rassemblent (2 × M.dur), tournent à 0,22 rad/s et ondulent (±0,06) ; travelling avant 0,25 u/s (≤ 1,5) qui finit sphère entière dans le cadre (16:9 et 9:16), sortie en dilatation × 1,35 (M.easeOut).',
+  params: { points: 1500, couleur: 'accent-light', couleur2: 'accent-2', taille: .07 },
   three: true, html: '<div class="fd fd-pts"></div><canvas></canvas>',
   build(r, tl, _T, p, M) {
     const { THREE, scene, cam, ren, draw, col, rng } = threeKit(r);
@@ -36,19 +36,20 @@ MotionLib.register('champ-de-particules', ({ threeKit, span, vie, fondClair }) =
           vec4 mv = modelViewMatrix * vec4(p, 1.);
           gl_Position = projectionMatrix * mv;
           gl_PointSize = uSize * uPix / -mv.z;
-          vCol = acol; vNear = smoothstep(2.5, -2.5, -mv.z - uCam);
+          vCol = acol; vNear = 1. - smoothstep(-2.5, 2.5, -mv.z - uCam);
         }`,
       fragmentShader: `uniform float uOpacity; varying vec3 vCol; varying float vNear;
         void main(){
-          float d = length(gl_PointCoord - .5), a = smoothstep(.5, .05, d);
+          float d = length(gl_PointCoord - .5), a = 1. - smoothstep(.05, .5, d);
           gl_FragColor = vec4(vCol * (.55 + .45 * vNear), a * a * uOpacity * (.3 + .7 * vNear));
           #include <colorspace_fragment>
         }`,
       transparent: true, depthWrite: false, blending: clair ? THREE.NormalBlending : THREE.AdditiveBlending,
     });
     const cloud = new THREE.Points(g, mat); cloud.rotation.x = .35; scene.add(cloud);
-    // Vertical (9:16) : caméra reculée à 9 pour que la sphère se lise encore comme une sphère
-    const z0 = cam.aspect < 1 ? 9 : 6, D = span(r, tl, 6), dolly = Math.min(1.5, .25 * D), d2 = Math.min(2 * M.dur, D / 3), eIn = gsap.parseEase(M.easeIn);
+    // Cadrage : en fin de travelling, la sphère (rayon 2,2 + épaisseur + houle ≈ 2,6) tient dans le petit côté du cadre (champ 40°),
+    // en 16:9 comme en 9:16 ; la caméra part de plus loin d'autant que le travelling
+    const D = span(r, tl, 6), dolly = Math.min(1.5, .25 * D), zEnd = 2.6 / (Math.tan(20 * Math.PI / 180) * Math.min(1, cam.aspect)), z0 = zEnd + dolly, d2 = Math.min(2 * M.dur, D / 3), eIn = gsap.parseEase(M.easeIn);
     vie(tl, D, (t, e) => {
       const gather = t < D / 2 ? 1 - eIn(Math.min(1, t / d2)) : 0;   // rassemblement à l'entrée (2 × M.dur)
       mat.uniforms.uTime.value = t;

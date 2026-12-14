@@ -273,3 +273,5 @@
 /* vignette-respirante : bords assombris (ou teintés) qui respirent au-dessus de l'image */
 .vr{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .vr i{position:absolute;inset:-20%;display:block;background:radial-gradient(ellipse at center,transparent 36%,color-mix(in srgb,var(--vc) 55%,transparent) 56%,var(--vc) 74%)}
+/* fond-studio-3d : vignette de sol au-dessus du rendu (bas et coins plus sombres) */
+.st-vg{position:absolute;inset:0;display:block;pointer-events:none;background:radial-gradient(120% 95% at 50% 30%,transparent 50%,rgba(0,0,0,calc(var(--vgk,.3) * .6)) 80%,rgba(0,0,0,var(--vgk,.3)))}

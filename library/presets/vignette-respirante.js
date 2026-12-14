@@ -11,7 +11,7 @@ MotionLib.register('vignette-respirante', ({ span, fondClair }) => ({
   html: (p, esc) => `<div class="vr"><i style="--vc:${p.couleur ? `var(--${esc(p.couleur)})` : '#000'}"></i></div>`,
   build(r, tl, _T, p, M) {
     const v = r.querySelector('.vr i'), D = span(r, tl, 6), d = Math.min(M.dur, D / 3), W = r.clientWidth || 480, H = r.clientHeight || 270;
-    const F = Math.max(0, Math.min(1, +p.force)) * (fondClair() ? .6 : 1), S = Math.max(1, +p.souffle || 4), life = D - 2 * d;
+    const F = Math.max(0, Math.min(1, +p.force)) * (fondClair() ? .4 : 1), S = Math.max(1, +p.souffle || 4), life = D - 2 * d;
     tl.fromTo(v, { scale: 1.35, opacity: 0 }, { scale: 1, opacity: F, duration: d, ease: M.easeIn }, 0);
     // Respiration : un nombre entier de demi-souffles qui remplit la vie, pour finir au repos avant la sortie
     const n = Math.max(2, 2 * Math.round(life / S));

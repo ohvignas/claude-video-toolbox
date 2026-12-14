@@ -6,10 +6,10 @@
 MotionLib.register('fond-aurore', ({ span, vie, fondClair }) => ({
   cat: 'Fonds', name: 'Fond aurore', duree: 8,
   use: 'Sous des cartes en verre (.glass, cartes 3D) : donne quelque chose à flouter',
-  desc: 'Trois nappes floues (accent, accent secondaire, accent clair ; 78 % du grand côté) qui s\'ouvrent en décalé (M.dur, M.stagger), puis dérivent sur des ellipses de 14 % × 12 % du cadre (périodes 13 à 19 s) ; sortie à 35 % (M.easeOut).',
+  desc: 'Trois nappes floues (accent, accent secondaire, accent clair, mêlés au fond à 100, 70 et 45 % : trois valeurs même si le style n\'a qu\'une couleur ; 78 % du grand côté) qui s\'ouvrent en décalé (M.dur, M.stagger), puis dérivent sur des ellipses de 14 % × 12 % du cadre (périodes 13 à 19 s) ; sortie à 35 % (M.easeOut).',
   params: { intensite: .55, couleurs: 'accent accent-2 accent-light' },
   html: (p, esc) => `<div class="fd fd-aur">${String(p.couleurs).split(/\s+/).filter(Boolean).slice(0, 4)
-    .map(c => `<i style="--tc:var(--${esc(c)})"></i>`).join('')}</div>`,
+    .map((c, i) => `<i style="--tc:color-mix(in srgb,var(--${esc(c)}) ${[100, 70, 45, 80][i]}%,var(--bg))"></i>`).join('')}</div>`,
   build(r, tl, _T, p, M) {
     const D = span(r, tl, 8), W = r.clientWidth || 480, H = r.clientHeight || 270, clair = fondClair();
     const I = Math.max(0, Math.min(1, +p.intensite)) * (clair ? .6 : 1);

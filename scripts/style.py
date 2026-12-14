@@ -357,7 +357,7 @@ def css(s, fonts):
     v += [f"  --titre-min: {s['texte']['titre_min_px']}px;", f"  --texte-min: {s['texte']['texte_min_px']}px;",
           f"  --logo-largeur: {s['logo']['largeur_px']}px;", f"  --logo-marge: {s['logo']['marge_px']}px;"]
     # Une valeur avec « ; » (ex. design.fonts-url, une URL Google Fonts) casserait le bloc : écrite en chaîne CSS
-    v += [f"  --{k}: {json.dumps(x) if ';' in str(x) else x};" for k, x in tokens(s).items()]
+    v += [f"  --{k}: {json.dumps(x, ensure_ascii=False) if ';' in str(x) else x};" for k, x in tokens(s).items()]
     ff = "".join(f"@font-face {{ font-family: '{fam}'; src: url('{rel}'); font-weight: {w}; }}\n" for fam, rel, w in fonts)
     return f"/* Généré par style.py depuis {s['nom']} v{s['version']} : ne pas éditer, modifier le style guide. */\n{ff}:root {{\n" + "\n".join(v) + "\n}\n"
 

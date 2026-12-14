@@ -33,6 +33,8 @@ BOUCLE   dernière frame coule dans la première
 - Animer seulement des transformations (`x`, `y`, `scale`, `rotation`, `opacity`), jamais `top`/`left`/`width` : ces propriétés s'arrondissent au pixel et saccadent au rendu image par image (`hyperframes check` le signale).
 - Squash : accroupi 1.2×0.75, décollage 0.85×1.28, atterrissage 1.25×0.75, volume conservé.
 
+Presets : pour titres, transitions, bandeaux, logo, données, fonds, partir du catalogue (skill `motion-presets`). Un ease signature déclaré par un preset n'est pas un écart au style ; le reste des mouvements vient de `STYLE.mouvement` via `M`.
+
 ## Caméra et cadre
 35 mm décor, 50 mm action, 85 mm visage. Héros ≥ 170 px de large à 1080p, mesuré par plan. Énergie = coupes sur le temps, pas de zoom. Texte entièrement dans le cadre ou dehors. Collisions supprimées par design (couloirs séparés), pas corrigées.
 

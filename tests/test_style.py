@@ -209,5 +209,61 @@ class BundledTest(unittest.TestCase):
         r = self.run_py("style.py", "css"); self.assertNotEqual(r.returncode, 0); self.assertIn("usage", r.stderr); self.assertNotIn("Traceback", r.stderr)
 
 
+class CheckVideoTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        d = style.sdir("defaut"); s = style.load(d); tk = style.tokens(s)
+        pal = style.palette(s)
+        cls.hexes = pal + [h for h in style.logo_colors(d) if h not in pal]
+        cls.core = [tk[k] for k in ("bg", "accent", "accent-2", "text")]
+        cls.tk = tk
+
+    def share(self, f):
+        return style.offpalette_share(f, self.hexes, self.core)
+
+    def half(self, a, b, frac=0.25):
+        """Image 60×80 : `frac` de l'image en `a`, le reste en `b` (hex)."""
+        import numpy as np
+        f = np.zeros((60, 80, 3), float); f[:] = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+        f[:, :int(80 * frac)] = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+        return f
+
+    def test_gradient_bg_to_accent_passes(self):
+        import numpy as np
+        a, b = np.array([int(self.tk["bg"][i:i + 2], 16) for i in (1, 3, 5)], float), np.array([int(self.tk["accent"][i:i + 2], 16) for i in (1, 3, 5)], float)
+        f = np.zeros((60, 80, 3)) + (a + (b - a) * (np.arange(80) / 79)[:, None])[None]
+        self.assertLess(self.share(f), 0.03)
+
+    def test_accent_glow_over_bg_passes(self):
+        import numpy as np
+        y, x = np.mgrid[0:60, 0:80]; g = np.exp(-(((x - 40) / 20.0) ** 2 + ((y - 30) / 15.0) ** 2))[..., None]
+        a, b = [np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) for h in (self.tk["bg"], self.tk["accent"])]
+        self.assertLess(self.share(a + (b - a) * g * .6), 0.03)
+
+    def test_white_band_over_accent_and_accent2_passes(self):
+        import numpy as np
+        rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
+        ac, a2, tx = rgb(self.tk["accent"]), rgb(self.tk["accent-2"]), rgb(self.tk["text"])
+        x = np.arange(80) / 79.0
+        base = ac[None] + (a2 - ac)[None] * x[:, None]               # dégradé accent → accent-2
+        band = np.exp(-((x - .5) / .08) ** 2)[:, None] * .6          # bande de texte (clair) par-dessus
+        f = np.zeros((60, 80, 3)) + (base + (tx - base) * band)[None]
+        self.assertLess(self.share(f), 0.03)
+
+    def test_muted_offbrand_block_fails(self):
+        self.assertGreater(self.share(self.half("#6699CC", self.tk["bg"])), 0.03)
+
+    def test_dark_offbrand_block_fails(self):
+        self.assertGreater(self.share(self.half("#0A5A0A", self.tk["bg"])), 0.03)
+
+    def test_green_block_fails(self):
+        self.assertGreater(self.share(self.half("#20A020", self.tk["bg"])), 0.03)
+
+    def test_logo_colour_counts_as_point_only(self):
+        f = self.half("#FF6949", self.tk["bg"], 1.0)
+        self.assertGreater(style.offpalette_share(f, style.palette(style.load(style.sdir("defaut"))), self.core), 0.03)
+        self.assertLess(self.share(f), 0.03)
+
+
 if __name__ == "__main__":
     unittest.main()

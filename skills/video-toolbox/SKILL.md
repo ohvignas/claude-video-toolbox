@@ -11,6 +11,7 @@ description: Point d'entrée montage / motion design vidéo dans Claude Code. Ut
 |---|---|---|
 | Style guide (charte client/marque) | video-toolbox | `style-guide` |
 | Création, motion, montage final, titres, sous-titres | **HyperFrames** | `hyperframes:hyperframes` (lire en premier), `hyperframes:hyperframes-cli`, `hyperframes:hyperframes-registry`, `gsap-*`, règles `motion-film` |
+| Presets d'animation (titres, transitions, bandeaux, logo, données) | video-toolbox (`library/`) | `motion-presets` |
 | Dérush de rushes parlés | video-use + auto-editor + faster-whisper | `rush-edit` |
 | Générer des rushes (sans tournage) | OpenRouter (+ Higgsfield si compte) | `rush-gen`, `model-selection` |
 | Avatar / présentateur | HeyGen | `heygen`, `hyperframes:media-use` |
@@ -24,7 +25,7 @@ description: Point d'entrée montage / motion design vidéo dans Claude Code. Ut
 
 ## Avant toute tâche
 1. Lire la mémoire `~/.video-toolbox/MEMORY.md` (injectée au démarrage). Non remplie → proposer `/video-setup`.
-2. Projet et style : `projet.py current` et `style.py current`. Pas de style → le choisir ou le créer avec l'utilisateur (`style-guide`) avant toute création.
+2. Projet et style : `projet.py current` et `style.py current`. Pas de style client → `defaut` (livré) ; proposer `/video-style` si la vidéo est pour une marque (`style-guide`).
 3. Clé manquante → `/video-keys` (page locale sécurisée). Ne jamais demander une clé dans le chat ni l'écrire dans un fichier.
 4. Génération payante → `model-selection` d'abord, choix de l'utilisateur, coût affiché.
 

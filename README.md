@@ -84,7 +84,7 @@ Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGe
 <p align="center"><img src="assets/presets-planche.jpg" alt="Planche de 12 presets rendus avec le style par défaut" width="100%"></p>
 
 - **Le catalogue complet** : [`library/CATALOG.md`](library/CATALOG.md) (effet, durée, réglages de chaque preset).
-- **Les voir tourner** : `scripts/galerie` ouvre la galerie dans ton navigateur, avec le choix du style et du format (16:9 ou 9:16).
+- **Les voir tourner** : `scripts/galerie` lance la galerie en local (l'adresse s'affiche dans le terminal), avec le choix du style et du format (16:9 ou 9:16).
 
 ---
 

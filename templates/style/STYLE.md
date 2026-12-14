@@ -18,6 +18,10 @@ Valeurs exactes (couleurs, tailles, easings) : `style.json`. Ce fichier dit le p
 - Rôle de chaque couleur (primaire, accent, fond, texte) et proportions :
 - Contraste texte/fond mesuré : (rempli par `style.py check`)
 
+### Design (tokens)
+- Les tokens CSS (`--bg`, `--accent`, `--font-title`...) sont dérivés des couleurs et polices ci-dessus. Pour en forcer un, l'écrire dans le bloc `design` de `style.json` (ex. `"accent-2": "#27E1C1"`).
+- La table complète (token | valeur | source) s'affiche avec `style.py apply` ; le résultat est dans `3-montage/style/design.md`.
+
 ## 4. Typographie (`polices/`)
 - Titres / texte / chiffres :
 - Taille minimale à l'écran, casse, interlignage :

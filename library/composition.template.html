@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<!-- Modèle de composition HyperFrames qui monte les presets de la bibliothèque (library/).
+     Les projets de test tests/render/16x9 et 9x16 (smoke.sh) en sont dérivés ; tests/render/lot.py monte ce modèle tel quel
+     (bloc 3D compris) pour les rendus de contrôle des presets.
+     Avant : copier library/dist/motion-lib.js, library/motion.css et library/assets/ (hdri/) dans 3-montage/assets/
+             (style/style.css et style/style.js sont écrits par `style.py apply <style>`).
+     Un plan = un .clip ; data-preset = id du catalogue (library/CATALOG.md) ; réglages : data-<clé> sur l'élément.
+     Les presets sont dessinés sur une scène de référence .ref de 480×270 px agrandie ×4.
+     Variante 9:16 (1080×1920) : viewport « width=1080, height=1920 », html/body/#main en 1080×1920,
+       data-width="1080" data-height="1920" sur #main, et .ref{width:270px;height:480px} (même scale(4)). -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/DrawSVGPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/CustomEase.min.js"></script>
+<!-- Three.js r187 (module ES) : seulement pour les presets 3D (◆), sinon supprimer cette ligne et le bloc « 3D » plus bas (pas l'appel à precharger()) -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<!-- Style du projet d'abord (tokens CSS + window.STYLE), puis la feuille des presets -->
+<link rel="stylesheet" href="style/style.css">
+<script src="style/style.js"></script>
+<link rel="stylesheet" href="assets/motion.css">
+<style>
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+  #main{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+  .scene{position:absolute;inset:0;z-index:1}
+  #fond{z-index:0}
+  .ref{position:absolute;left:0;top:0;width:480px;height:270px;transform:scale(4);transform-origin:0 0;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<div id="main" data-composition-id="main" data-width="1920" data-height="1080" data-start="0" data-duration="12">
+  <!-- Fond sous tout le film (jamais de plan figé) -->
+  <div id="fond"  class="clip scene" data-start="0" data-duration="12" data-track-index="0" data-track-kind="graphics"><div class="ref" data-preset="fond-uni"></div></div>
+  <!-- Une scène = un clip, sur la piste suivante quand elle recouvre le fond -->
+  <div id="titre" class="clip scene" data-start="0" data-duration="4"  data-track-index="1" data-track-kind="graphics"><div class="ref" data-preset="mot-par-mot" data-texte="Votre titre"></div></div>
+</div>
+
+<script src="assets/motion-lib.js"></script>
+<script type="module">
+// ── 3D (imports et réglages à supprimer sans preset ◆ ; garder l'appel à precharger() plus bas) : Three.js r187 n'existe qu'en module ES, on l'expose pour threeKit
+import * as THREE_CORE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+window.THREE = { ...THREE_CORE, RoundedBoxGeometry, HDRLoader, GLTFLoader };
+MotionLib.pixelRatio = 4;            // netteté des canvas Three.js agrandis ×4
+// ── fin 3D
+MotionLib.applyStyle();              // avant precharger : le logo du style en dépend ; repli si style/style.css manque : window.STYLE_TOKENS
+await MotionLib.precharger();        // toujours : logo du style (presets « Logo & marque »), puis HDRI de studio et modèles 3D (assets/hdri, assets/models, data-modele)
+const tl = gsap.timeline({ paused: true });
+MotionLib.mountAll(document, tl);    // chaque [data-preset] au data-start de son .clip
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

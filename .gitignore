@@ -4,3 +4,8 @@ __pycache__/
 .DS_Store
 *.mp4
 *.mov
+.superpowers/
+tests/render/*/assets/
+tests/render/*/style/
+library/.styles/
+tests/render/*/.hyperframes/

@@ -18,9 +18,8 @@ Outil : `${CLAUDE_PLUGIN_ROOT}/scripts/run style.py <commande>` (`list`, `new`, 
 
 ## Au début de chaque vidéo (obligatoire)
 1. `style.py current` : le projet a-t-il un style ?
-2. Si non : `style.py list`.
-   - Des styles existent → demande lequel (un mot suffit). Client nouveau → propose d'en créer un, éventuellement à partir d'un proche (`new "X" --from Y`).
-   - Aucun style → « Il n'y a pas encore de style guide. On en crée un en 3 minutes ? Comment on l'appelle (nom du client ou de la marque) ? »
+2. Si non : pas de style lié → `defaut` (livré) ; si la vidéo est pour une marque ou un client, `style.py list` puis demande lequel (un mot suffit), ou propose d'en créer un (`new "X" --from Y` pour partir d'un proche).
+   - Aucun style client → « On en crée un en 3 minutes ? Comment on l'appelle (nom du client ou de la marque) ? »
    - L'utilisateur est pressé → style `rapide` à partir de 3 réponses (couleurs, police, ambiance), marqué brouillon, à compléter plus tard.
 3. `style.py apply <style>` : copie le style dans `3-montage/style/` et note `style:` dans `PROJET.md`.
 
@@ -41,7 +40,7 @@ Logo, police, couleur, jingle, voix, capture de référence = **style**, pas pro
 Couleur ou règle dite à l'oral (« jamais de rouge », « toujours tutoyer ») → l'écrire dans `STYLE.md` (À éviter / Textes) et `style.json` si chiffrable, ajouter une ligne à l'historique.
 
 ## Appliquer le style partout
-- HyperFrames : `<link rel="stylesheet" href="style/style.css">` et `<script src="style/style.js">` ; couleurs `var(--couleur-*)`, polices `var(--police-titre)`, easings `STYLE.mouvement.ease_entree`, amortissement `STYLE.mouvement.amortissement`. Aucune couleur ni police en dur.
+- HyperFrames : `<link rel="stylesheet" href="style/style.css">` et `<script src="style/style.js">` ; couleurs `var(--couleur-*)`, polices `var(--police-titre)`, easings `STYLE.mouvement.ease_entree`, amortissement `STYLE.mouvement.amortissement`. Aucune couleur ni police en dur. Un ease signature déclaré par un preset (`signature: { ease, raison }`, voir `motion-presets`) n'est pas un écart au style ; tout le reste du mouvement vient de `STYLE.mouvement` via `M`.
 - Logo : `STYLE.logo` (fichier, position, largeur, marge, apparition).
 - Sous-titres : `STYLE.sous_titres` ; noms propres : `3-montage/glossaire.txt` (`captions.py --glossary`).
 - Voix et musique : `STYLE.son` (voice_id ElevenLabs, musique, volume, LUFS).

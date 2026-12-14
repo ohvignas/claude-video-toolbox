@@ -29,6 +29,7 @@
     "marge_px": 48,
     "apparition": "fin"
   },
+  "design": {},
   "texte": {
     "titre_min_px": 72,
     "texte_min_px": 36,

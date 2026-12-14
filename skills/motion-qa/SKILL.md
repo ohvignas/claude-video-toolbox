@@ -15,4 +15,6 @@ Un modèle qui vérifie des stills validera un film figé. Mesurer :
 6. **Héros** : largeur en px par plan (masque couleur accent) ≥ minimum.
 7. **Audio** (fichier FINAL, après AAC) : `ffmpeg -i out.mp4 -af ebur128=peak=true -f null -` → −14 LUFS, true peak ≤ −2 dBTP.
 
+8. **Presets** : `${CLAUDE_PLUGIN_ROOT}/scripts/run style.py check-video film.mp4` utilise la palette complète du style (couleurs + tokens) ; vérifier que chaque `data-preset` monté est un id de `library/CATALOG.md` ou une adaptation déclarée dans `PROJET.md` (un ease signature déclaré n'est pas un écart).
+
 Rapporter chaque check **avec son chiffre**, jamais « ça a l'air bon ». Horodatage via commande (`date`), jamais tapé par le modèle. Et rappeler à l'humain : appuie sur play toi-même.

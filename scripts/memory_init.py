@@ -42,8 +42,8 @@ try:
     import projet as _pj
     sr = _pj.root() / "Styles"
     names = sorted(p.name for p in sr.glob("*") if (p / "style.json").exists()) if sr.exists() else []
-    ctx += ("\n\nvideo-toolbox — styles disponibles : " + ", ".join(names) + f" ({sr}). Chaque vidéo doit utiliser un style : `style.py current` puis `apply`." if names
-            else "\n\nvideo-toolbox — aucun style guide pour l'instant. Avant la première vidéo, en créer un avec l'utilisateur (skill `style-guide`, `/video-style`).")
+    ctx += ("\n\nvideo-toolbox — styles disponibles : " + ", ".join(names) + f" ({sr}). Chaque vidéo doit utiliser un style : `style.py current` puis `apply`. Pas de style client → `defaut` (livré) ; proposer `/video-style` si la vidéo est pour une marque." if names
+            else "\n\nvideo-toolbox — styles livrés : defaut, clair, minimal. Pas de style client → `defaut` (livré) ; proposer `/video-style` si la vidéo est pour une marque.")
 except Exception:
     pass
 lu = HOME / "last_update"

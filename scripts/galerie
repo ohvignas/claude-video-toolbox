@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Galerie des presets d'animation, dans le navigateur.
+#   1. régénère library/dist/ et CATALOG.md (node scripts/library.mjs, arrêt si un preset enfreint une règle) ;
+#   2. écrit library/.styles/<nom>.css et <nom>.js (style.py css / js) pour les styles livrés et ceux de l'utilisateur,
+#      polices et logos du style copiés dans library/.styles/<nom>/polices/ et <nom>/style/logos/, liste dans library/.styles/styles.json ;
+#   3. sert library/ sans cache sur 127.0.0.1 (http.server + Cache-Control: no-store) et imprime l'URL de gallery.html.
+#   Un style dont style.json ne se charge pas est ignoré avec un avertissement.
+# Usage : scripts/galerie [port=8767]   (Ctrl+C pour arrêter)
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd); LIB="$ROOT/library"; PORT=${1:-8767}
+node "$ROOT/scripts/library.mjs"
+python3 - "$ROOT" <<'PY'
+import json, pathlib, shutil, sys
+root = pathlib.Path(sys.argv[1]); sys.path.insert(0, str(root / "scripts"))
+import style
+out = root / "library" / ".styles"
+shutil.rmtree(out, ignore_errors=True); out.mkdir(parents=True)
+liste = []
+for d in style.all_styles():
+    try:   # un style de l'utilisateur mal formé ne doit pas empêcher la galerie de s'ouvrir
+        s = style.load(d)
+        fonts = [(p.get("famille"), f"{d.name}/{p['fichier']}", p.get("graisse", 400)) for p in s["polices"].values() if p.get("fichier")]
+        css, js = style.css(s, fonts), style.js(s)
+    except Exception as e:
+        print(f"ATTENTION style {d.name} ignoré : style.json illisible ({type(e).__name__} : {e})", file=sys.stderr)
+        continue
+    if (d / "polices").is_dir():
+        shutil.copytree(d / "polices", out / d.name / "polices")
+    if (d / "logos").is_dir():   # logo du style : MotionLib.precharger({ base: '.styles/<nom>/' }) le lit dans <nom>/style/logos/
+        shutil.copytree(d / "logos", out / d.name / "style" / "logos")
+    (out / d.name / "assets").mkdir(parents=True, exist_ok=True)   # repli : logo du plugin, comme dans un projet
+    shutil.copy(root / "library" / "assets" / "logo.png", out / d.name / "assets" / "logo.png")
+    (out / f"{d.name}.css").write_text(css, encoding="utf-8")
+    (out / f"{d.name}.js").write_text(js, encoding="utf-8")
+    liste.append({"id": d.name, "nom": s.get("nom") or d.name, "livre": style.is_bundled(d)})
+(out / "styles.json").write_text(json.dumps(liste, ensure_ascii=False, indent=1), encoding="utf-8")
+print(f"Styles : {', '.join(x['id'] for x in liste)}")
+PY
+echo "Galerie : http://127.0.0.1:$PORT/gallery.html  (Ctrl+C pour arrêter)"
+cd "$LIB" && exec python3 -c '
+import http.server, sys
+class H(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+' "$PORT"

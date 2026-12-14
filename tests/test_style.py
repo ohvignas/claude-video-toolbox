@@ -44,6 +44,31 @@ class TokensTest(unittest.TestCase):
         t = style.tokens({"couleurs": {"carte": "#1A1A2E", "texte_secondaire": "#9999AA"}, "polices": {}})
         self.assertEqual(t["surface"], "#1A1A2E"); self.assertEqual(t["muted"], "#9999AA")
 
+    def test_carte_derives_surface2(self):
+        t = style.tokens({"couleurs": {"fond": "#F4F4F4", "carte": "#FFFFFF"}, "polices": {}})
+        self.assertLessEqual(lum(t["surface-2"]), lum("#FFFFFF")); self.assertGreater(lum(t["surface-2"]), lum("#F4F4F4") - 0.05)
+        d = style.tokens({"couleurs": {"fond": "#0B0B10", "carte": "#16161F"}, "polices": {}})
+        self.assertGreater(lum(d["surface-2"]), lum("#16161F"))
+
+    def test_design_base_feeds_derivations(self):
+        t = style.tokens({"couleurs": {"accent": "#27E1C1"}, "polices": {}, "design": {"accent": "#FF0000"}})
+        ref = style.tokens({"couleurs": {"accent": "#FF0000"}, "polices": {}})
+        for k in ("accent-light", "accent-dark", "glow", "accent-2"):
+            self.assertEqual(t[k], ref[k])
+        self.assertEqual(t["glow"], "rgba(255,0,0,.55)")
+        l = style.tokens({"couleurs": {}, "polices": {}, "design": {"bg": "#F4F4F4"}})
+        self.assertLess(lum(l["text"]), 0.2); self.assertLess(lum(l["surface"]), lum("#F4F4F4"))
+
+    def test_design_derived_token_wins(self):
+        t = style.tokens({"couleurs": {"accent": "#27E1C1"}, "polices": {}, "design": {"accent": "#FF0000", "accent-light": "#FFFFFF"}})
+        self.assertEqual(t["accent-light"], "#FFFFFF")
+
+    def test_accent2_secondaire_and_same_primaire(self):
+        t = style.tokens({"couleurs": {"accent": "#27E1C1", "secondaire": "#112233"}, "polices": {}})
+        self.assertEqual(t["accent-2"], "#112233")
+        u = style.tokens({"couleurs": {"accent": "#27E1C1", "primaire": "#27E1C1"}, "polices": {}})
+        self.assertNotIn(u["accent-2"], ("#27E1C1", "#7B3CFF"))
+
     def test_shape_tokens_and_hex_ok(self):
         t = style.tokens({"couleurs": {}, "polices": {}})
         for k in ("card-bg", "card-edge", "btn-bg", "btn-shadow", "dot", "halo-strength", "text-halo"):

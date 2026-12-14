@@ -235,6 +235,10 @@ def tokens(s, with_source=False):
     c = {k: v.upper() for k, v in (s.get("couleurs") or {}).items() if hex_ok(v)}
     pol = s.get("polices") or {}
     design = {str(k).lstrip("-"): str(v) for k, v in (s.get("design") or {}).items() if v not in (None, "")}
+    # les valeurs `design` des entrées de base (bg, text, accent, surface) alimentent le calcul des dérivés
+    for dk, ck in (("bg", "fond"), ("text", "texte"), ("accent", "accent"), ("surface", "carte")):
+        if hex_ok(design.get(dk)):
+            c[ck] = design[dk].upper()
     t, src = dict(DEFAUT_TOKENS), {k: "defaut" for k in DEFAUT_TOKENS}
 
     def put(k, v, origin):
@@ -266,7 +270,8 @@ def tokens(s, with_source=False):
         d = -1 if clair else 1
         put("surface", _shift(t["bg"], d * 0.05), "calcul"); put("surface-2", _shift(t["bg"], d * 0.09), "calcul")
         put("line", "rgba(0,0,0,.10)" if clair else "rgba(255,255,255,.10)", "calcul")
-    pick("surface", ["carte"])
+    if pick("surface", ["carte"]):   # surface-2 part de la carte : un cran (4 %) plus clair sur fond sombre, plus foncé sur fond clair
+        put("surface-2", _shift(t["surface"], -0.04 if clair else 0.04), "calcul")
     if not pick("muted", ["texte_secondaire"]) and ("fond" in c or "texte" in c or src["text"] == "calcul"):
         put("muted", _mix(t["text"], t["bg"], 0.65), "calcul")
     # polices

@@ -75,6 +75,19 @@ Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGe
 
 ---
 
+## 🎞️ Presets d'animation
+
+<p align="center"><img src="assets/presets-demo.gif" alt="Six presets d'animation en 6 secondes : titre mot par mot, bandeau, barres, carte de progression, bouton d'appel à l'action, logo" width="640"></p>
+
+**71 presets en 12 catégories** (fonds, texte et titres, bandeaux, transitions, lumière, interface, données, appels à l'action, logo, caméra, objets 3D…). Chacun entre, vit, sort, et prend ses couleurs, ses polices et son mouvement dans le style du projet : change de style, il change d'allure. L'agent les choisit seul grâce au skill `motion-presets`, tu n'as rien à écrire.
+
+<p align="center"><img src="assets/presets-planche.jpg" alt="Planche de 12 presets rendus avec le style par défaut" width="100%"></p>
+
+- **Le catalogue complet** : [`library/CATALOG.md`](library/CATALOG.md) (effet, durée, réglages de chaque preset).
+- **Les voir tourner** : `scripts/galerie` ouvre la galerie dans ton navigateur, avec le choix du style et du format (16:9 ou 9:16).
+
+---
+
 ## 🗂️ Tout est rangé
 
 <p align="center"><img src="assets/dossier.svg" alt="Un dossier par vidéo avec PROJET.md et 6 sous-dossiers" width="100%"></p>

@@ -66,6 +66,10 @@ for f in [LIB / "dist/motion-lib.js", LIB / "motion.css", ROOT / "tests/render/t
 for d in ["hdri", "models"]:
     if (LIB / "assets" / d).is_dir():
         shutil.copytree(LIB / "assets" / d, proj / "assets" / d)
+if (LIB / "assets/logo.png").exists():   # logo du plugin : repli des presets « Logo & marque »
+    shutil.copy(LIB / "assets/logo.png", proj / "assets")
+if (ROOT / "styles" / o.style / "logos").is_dir():   # logos du style, comme style.py apply (style/logos/)
+    shutil.copytree(ROOT / "styles" / o.style / "logos", proj / "style" / "logos")
 for kind in ["css", "js"]:
     (proj / "style" / f"style.{kind}").write_text(
         subprocess.run([sys.executable, str(ROOT / "scripts/style.py"), kind, o.style], check=True, capture_output=True, text=True).stdout, encoding="utf-8")

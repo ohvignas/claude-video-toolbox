@@ -11,7 +11,7 @@
   style.py check-video <film.mp4> [--style nom]   part de l'image hors palette du style
   style.py path <style> | show <style>
 """
-import datetime, json, os, pathlib, re, shutil, sys
+import datetime, json, math, os, pathlib, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import projet
 
@@ -145,6 +145,141 @@ def contrast(a, b):
 
 
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+
+# --- Tokens de design dérivés (stdlib seule) -------------------------------
+# Ordre : bloc `design` du style > clés de `couleurs` > calcul depuis la marque > DEFAUT_TOKENS.
+DEFAUT_TOKENS = {
+    "bg": "#07070B", "surface": "#121218", "surface-2": "#1C1C24", "line": "rgba(255,255,255,.10)",
+    "text": "#F4F4F4", "muted": "#A9A9B8",
+    "accent": "#E6007E", "accent-light": "#FF4FA8", "accent-dark": "#8A004B", "accent-2": "#7B3CFF",
+    "success": "#2BD67B", "warning": "#FFB547", "glow": "rgba(230,0,126,.55)",
+    "font-title": '"Montserrat", sans-serif', "font-body": '"Poppins", sans-serif', "font-mono": '"JetBrains Mono", monospace',
+    "title-weight": "800", "title-tracking": "-0.035em", "radius": "24px", "radius-sm": "14px",
+    # formes (valeurs de motion.css de motion-library ; var() gardés : ils suivent les couleurs ci-dessus)
+    "card-bg": "linear-gradient(180deg,var(--surface-2),var(--surface))",
+    "card-edge": "linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 40%,color-mix(in srgb,var(--accent) 50%,transparent))",
+    "card-border-width": "1px",
+    "card-shadow": "inset 0 1px 0 rgba(255,255,255,.18),0 20px 50px -20px var(--glow)",
+    "btn-bg": "linear-gradient(180deg,var(--accent-light),var(--accent) 55%,var(--accent-dark))",
+    "btn-text": "#fff", "btn-border": "0 solid transparent",
+    "btn-shadow": "inset 0 1px 0 rgba(255,255,255,.45),0 10px 30px -10px var(--glow)",
+    "dot": "color-mix(in srgb,var(--accent-light) 30%,transparent)",
+    "halo-strength": "45%", "text-halo": "color-mix(in srgb,var(--text) 28%,transparent)",
+}
+
+
+def hex_ok(h):
+    return isinstance(h, str) and bool(HEX.match(h))
+
+
+def _lin(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _gam(c):
+    return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+
+def _oklab(h):
+    r, g, b = (_lin(int(h.lstrip("#")[i:i + 2], 16) / 255) for i in (0, 2, 4))
+    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
+
+
+def _oklch(h):
+    L, a, b = _oklab(h)
+    return L, math.hypot(a, b), math.degrees(math.atan2(b, a)) % 360
+
+
+def _rgb(L, a, b):
+    l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    return (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+            -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+
+
+def _hex(L, c, h):
+    """OKLCH -> #RRGGBB ; la chroma est réduite jusqu'à rentrer dans le gamut sRGB."""
+    L = min(max(L, 0.0), 1.0)
+    for _ in range(40):
+        rgb = _rgb(L, c * math.cos(math.radians(h)), c * math.sin(math.radians(h)))
+        if all(-0.0005 <= x <= 1.0005 for x in rgb):
+            break
+        c *= 0.93
+    return "#" + "".join(f"{round(min(max(_gam(min(max(x, 0.0), 1.0)), 0.0), 1.0) * 255):02X}" for x in rgb)
+
+
+def _shift(h, dl=0.0, dh=0.0):
+    """Éclaircit (dl>0 : part de la marge restante jusqu'au blanc) ou assombrit (dl<0 : part de L) en OKLCH, décale la teinte de dh degrés."""
+    L, c, hh = _oklch(h)
+    return _hex(L + (1 - L) * dl if dl > 0 else L * (1 + dl), c, (hh + dh) % 360)
+
+
+def _mix(fg, bg, a):
+    return "#" + "".join(f"{round(int(fg[i:i + 2], 16) * a + int(bg[i:i + 2], 16) * (1 - a)):02X}" for i in (1, 3, 5))
+
+
+def _rgba(h, a):
+    return f"rgba({int(h[1:3], 16)},{int(h[3:5], 16)},{int(h[5:7], 16)},{a})"
+
+
+def tokens(s, with_source=False):
+    """Tokens de design (clés sans `--`) d'un style. with_source=True -> (tokens, origine de chacun : design|couleurs|calcul|defaut)."""
+    c = {k: v.upper() for k, v in (s.get("couleurs") or {}).items() if hex_ok(v)}
+    pol = s.get("polices") or {}
+    design = {str(k).lstrip("-"): str(v) for k, v in (s.get("design") or {}).items() if v not in (None, "")}
+    t, src = dict(DEFAUT_TOKENS), {k: "defaut" for k in DEFAUT_TOKENS}
+
+    def put(k, v, origin):
+        t[k], src[k] = v, origin
+
+    def pick(k, keys):
+        for ck in keys:
+            if ck in c:
+                put(k, c[ck], "couleurs"); return True
+        return False
+
+    pick("bg", ["fond"])
+    clair = lum(t["bg"]) > 0.5
+    if not pick("text", ["texte"]) and "fond" in c:
+        put("text", "#111111" if clair else "#FFFFFF", "calcul")
+    marque = "accent" in c or "primaire" in c
+    pick("accent", ["accent", "primaire"])
+    if marque:
+        put("accent-light", _shift(t["accent"], 0.18), "calcul"); put("accent-dark", _shift(t["accent"], -0.18), "calcul")
+        put("glow", _rgba(t["accent"], ".55"), "calcul")
+        p, sec = c.get("primaire"), c.get("secondaire")
+        if p and p != t["accent"]:
+            put("accent-2", p, "couleurs")
+        elif sec and sec != t["accent"]:
+            put("accent-2", sec, "couleurs")
+        else:
+            put("accent-2", _shift(t["accent"], 0, 40), "calcul")
+    if "fond" in c:
+        d = -1 if clair else 1
+        put("surface", _shift(t["bg"], d * 0.05), "calcul"); put("surface-2", _shift(t["bg"], d * 0.09), "calcul")
+        put("line", "rgba(0,0,0,.10)" if clair else "rgba(255,255,255,.10)", "calcul")
+    pick("surface", ["carte"])
+    if not pick("muted", ["texte_secondaire"]) and ("fond" in c or "texte" in c or src["text"] == "calcul"):
+        put("muted", _mix(t["text"], t["bg"], 0.65), "calcul")
+    # polices
+    for k, role in (("font-title", "titre"), ("font-body", "texte")):
+        fam = (pol.get(role) or {}).get("famille")
+        if fam:
+            put(k, f'"{fam}", sans-serif', "polices")
+    g = (pol.get("titre") or {}).get("graisse")
+    if g:
+        put("title-weight", str(g), "polices")
+    for k, v in design.items():
+        put(k, v, "design")
+    return (t, src) if with_source else t
 
 
 def check(name):

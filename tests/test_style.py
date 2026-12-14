@@ -209,5 +209,32 @@ class BundledTest(unittest.TestCase):
         r = self.run_py("style.py", "css"); self.assertNotEqual(r.returncode, 0); self.assertIn("usage", r.stderr); self.assertNotIn("Traceback", r.stderr)
 
 
+class CheckVideoTest(unittest.TestCase):
+    PAL = ["#07070B", "#E6007E", "#F4F4F4"]
+
+    def frame(self, fn):
+        import numpy as np
+        h, w = 60, 80; y, x = np.mgrid[0:h, 0:w]; f = np.zeros((h, w, 3), float)
+        return fn(f, x, y, w, h)
+
+    def test_gradient_between_palette_colours_passes(self):
+        import numpy as np
+        a, b = np.array([0x07, 0x07, 0x0B], float), np.array([0xE6, 0x00, 0x7E], float)
+        f = self.frame(lambda f, x, y, w, h: a + (b - a) * (x / (w - 1))[..., None])
+        self.assertLess(style.offpalette_share(f, self.PAL), 0.03)
+
+    def test_green_block_fails(self):
+        f = self.frame(lambda f, x, y, w, h: f)
+        f[:, :20] = (0x20, 0xA0, 0x20)   # 25 % de l'image en vert hors palette
+        f[:, 20:] = (0x07, 0x07, 0x0B)
+        self.assertGreater(style.offpalette_share(f, self.PAL), 0.03)
+
+    def test_logo_colour_counts_when_in_palette(self):
+        f = self.frame(lambda f, x, y, w, h: f + (0xFC, 0x6C, 0x54))   # orange du logo seul
+        self.assertGreater(style.offpalette_share(f, self.PAL), 0.03)
+        lc = style.logo_colors(style.sdir("defaut"))
+        self.assertTrue(lc and style.offpalette_share(f, self.PAL + lc) < 0.03, lc)
+
+
 if __name__ == "__main__":
     unittest.main()

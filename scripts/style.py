@@ -10,7 +10,7 @@
   style.py check <style>                ce qui manque + contrastes mesurés
   style.py apply <style> [projet]       lie le style au projet et copie ses fichiers dans 3-montage/style/
   style.py current [chemin]             style du projet courant
-  style.py check-video <film.mp4> [--style nom]   part de l'image hors palette du style
+  style.py check-video <film.mp4> [--style nom]   part de l'image hors palette du style (couleurs + logo du style, mélanges compris)
   style.py path <style> | show <style>
 """
 import datetime, json, math, os, pathlib, re, shutil, sys
@@ -100,7 +100,7 @@ def guess(f):
     return "reference"
 
 
-def image_palette(img, n=5):
+def image_palette(img, n=5, colors=12):
     """Couleurs dominantes, nuances proches fusionnées (écart < 40 sur 255)."""
     import numpy as np
     from PIL import Image
@@ -108,7 +108,7 @@ def image_palette(img, n=5):
     a = np.asarray(im).reshape(-1, 4); px = a[a[:, 3] > 200][:, :3]
     if not len(px):
         return []
-    q = Image.fromarray(px.reshape(1, -1, 3).astype("uint8")).quantize(colors=12, method=Image.Quantize.MEDIANCUT)
+    q = Image.fromarray(px.reshape(1, -1, 3).astype("uint8")).quantize(colors=colors, method=Image.Quantize.MEDIANCUT)
     pal, groups = q.getpalette(), []
     for c, i in sorted(q.getcolors(), reverse=True):
         rgb = np.array(pal[i * 3:i * 3 + 3], float)
@@ -433,27 +433,73 @@ def current(path=None):
     return (p, n or "defaut") if p else (None, None)
 
 
+def logo_colors(d, n=10):
+    """Couleurs dominantes (hex) de chaque image du dossier logos/ de `d` (dossier d'un style ou 3-montage/style/)."""
+    out = []
+    for f in sorted((pathlib.Path(d) / "logos").glob("*")) if (pathlib.Path(d) / "logos").is_dir() else []:
+        if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+            try:
+                out += [h for h, _ in image_palette(f, n, colors=32) if h not in out]
+            except Exception:
+                pass   # un logo illisible (SVG, fichier cassé) ne bloque pas le contrôle
+    return out
+
+
+def offpalette_pixels(px, hexes, tol=0.12):
+    """Pixels (N×3, 0-255) hors palette. Dans la palette : à moins de `tol` (distance RGB / 441,7) d'une couleur
+    ou d'un segment entre deux couleurs (dégradés, lueurs, flous, fondus sur le fond)."""
+    import numpy as np
+    pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in hexes], float)
+    px = np.asarray(px, float).reshape(-1, 3); lim = tol * 441.7
+    if not len(px) or not len(pal):
+        return px[:0]
+    px = px[np.sqrt(((px[:, None, :] - pal[None]) ** 2).sum(-1)).min(1) >= lim]   # hors couleurs seules
+    for i in range(len(pal)):
+        if not len(px):
+            break
+        for j in range(i + 1, len(pal)):
+            ab = pal[j] - pal[i]; n2 = float(ab @ ab)
+            if n2 == 0:
+                continue
+            t = np.clip(((px - pal[i]) @ ab) / n2, 0, 1)
+            px = px[np.sqrt(((px - (pal[i] + t[:, None] * ab)) ** 2).sum(1)) >= lim]   # hors du segment i-j
+            if not len(px):
+                break
+    return px
+
+
+def offpalette_share(px, hexes, tol=0.12):
+    """Part (0-1) des pixels hors palette : voir offpalette_pixels."""
+    n = len(px.reshape(-1, 3)) if hasattr(px, 'reshape') else len(px)
+    return len(offpalette_pixels(px, hexes, tol)) / max(1, n)
+
+
 def check_video(video, name=None, every=1.0, limit=0.03):
-    """Part de l'image hors palette du style (fond compris), et les couleurs fautives. PASS si < 3 %."""
+    """Part de l'image hors palette du style (fond compris), et les couleurs fautives. PASS si < 3 %.
+    Palette = couleurs et tokens du style + couleurs du logo du style ; les mélanges de ces couleurs (dégradés, lueurs,
+    flous, fondus) comptent aussi dans la palette (voir offpalette_share)."""
     import numpy as np, imageio.v3 as iio
+    proj = None
     if not name:
-        _, name = current(video)
+        proj, name = current(video)
         if not name:
             sys.exit("pas de style lié : --style nom")
-    s = load(sdir(name))
-    pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in palette(s)], float)
+    d = sdir(name)
+    s = load(d)
+    ld = proj / "3-montage" / "style" if proj and (proj / "3-montage" / "style" / "logos").is_dir() else d
+    hexes = palette(s) + [h for h in logo_colors(ld) if h not in palette(s)]
     fps = float(iio.immeta(video).get("fps", 30) or 30); step = max(1, int(fps * every))
     offs, bad = [], []
     for i, f in enumerate(iio.imiter(video)):
         if i % step:
             continue
-        px = f[::4, ::4, :3].reshape(-1, 3).astype(float)
-        d = np.sqrt(((px[:, None, :] - pal[None, :, :]) ** 2).sum(-1)).min(1) / 441.7
-        o = px[d >= 0.12]; offs.append(len(o) / len(px))
+        px = f[::4, ::4, :3].reshape(-1, 3)
+        o = offpalette_pixels(px, hexes); n = len(px)
+        offs.append(len(o) / n)
         if len(o):
             bad.append(o[:: max(1, len(o) // 2000)])
     m, worst = sum(offs) / max(1, len(offs)), max(offs) if offs else 0
-    print(f"style {name} : {round(m*100, 1)} % de l'image hors palette en moyenne, pire image {round(worst*100, 1)} % ({len(offs)} images)")
+    print(f"style {name} : {round(m*100, 1)} % de l'image hors palette en moyenne, pire image {round(worst*100, 1)} % ({len(offs)} images ; palette = style + logo, mélanges compris)")
     if bad and worst >= limit:
         from collections import Counter
         allb = (np.concatenate(bad) // 24 * 24 + 12).astype(int)

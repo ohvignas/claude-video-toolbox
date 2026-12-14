@@ -7,7 +7,13 @@
     {
       "name": "video-toolbox",
       "source": "./",
-      "description": "Salle de montage vidéo complète dans Claude Code"
+      "description": "Salle de montage vidéo complète dans Claude Code",
+      "displayName": "Video toolbox",
+      "author": {
+        "name": "ohvignas",
+        "url": "https://github.com/ohvignas"
+      },
+      "homepage": "https://github.com/ohvignas/claude-video-toolbox"
     }
   ],
   "description": "Salle de montage vidéo complète pour Claude Code"

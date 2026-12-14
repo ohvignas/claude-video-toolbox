@@ -1,5 +1,5 @@
 """Tests de style.py (stdlib unittest) : python3 -m unittest tests/test_style.py"""
-import os, sys, unittest
+import json, os, sys, unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 import style
@@ -79,6 +79,32 @@ class TokensTest(unittest.TestCase):
         t, src = style.tokens({"couleurs": {"accent": "#27E1C1"}, "polices": {}, "design": {"bg": "#000000"}}, with_source=True)
         self.assertEqual(src["bg"], "design"); self.assertEqual(src["accent"], "couleurs"); self.assertEqual(src["accent-light"], "calcul")
         self.assertEqual(src["success"], "defaut")
+
+
+TPL_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "templates", "style", "style.json")
+
+
+class CssDesignTest(unittest.TestCase):
+    def test_css_keeps_old_vars_and_adds_tokens(self):
+        s = json.load(open(TPL_JSON)); s["nom"] = "t"; s["version"] = 1; s["couleurs"]["accent"] = "#27E1C1"
+        c = style.css(s, [])
+        self.assertIn("--couleur-accent: #27E1C1;", c); self.assertIn("--titre-min:", c)
+        self.assertIn("--accent: #27E1C1;", c); self.assertIn("--bg:", c); self.assertIn("--font-title:", c)
+        self.assertLess(c.index("--logo-marge"), c.index("--accent:"))
+
+    def test_design_md_roundtrip(self):
+        md = style.design_md({"nom": "t", "couleurs": {"accent": "#27E1C1"}, "polices": {}})
+        self.assertIn("```tokens", md); self.assertIn("--accent: #27E1C1", md)
+
+    def test_palette_includes_derived(self):
+        s = {"couleurs": {"accent": "#27E1C1"}, "polices": {}}
+        p = style.palette(s)
+        self.assertIn("#27E1C1", p); self.assertIn(style.tokens(s)["accent-light"], p)
+        self.assertEqual(len(p), len(set(p)))
+        self.assertTrue(all(style.hex_ok(h) for h in p))
+
+    def test_template_has_design_block(self):
+        self.assertEqual(json.load(open(TPL_JSON))["design"], {})
 
 
 if __name__ == "__main__":

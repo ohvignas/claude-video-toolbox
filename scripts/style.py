@@ -5,6 +5,7 @@
   style.py new "Café Lumière" [--from autre-style]
   style.py add <style> fichier... [--as logo|police|son|reference|modele]   range un fichier au bon endroit
   style.py palette <image> [-n 5]       couleurs dominantes d'un logo / d'une image
+  style.py css <style>                  CSS complet (anciennes variables + tokens de design)
   style.py check <style>                ce qui manque + contrastes mesurés
   style.py apply <style> [projet]       lie le style au projet et copie ses fichiers dans 3-montage/style/
   style.py current [chemin]             style du projet courant
@@ -80,7 +81,7 @@ def guess(f):
     return "reference"
 
 
-def palette(img, n=5):
+def image_palette(img, n=5):
     """Couleurs dominantes, nuances proches fusionnées (écart < 40 sur 255)."""
     import numpy as np
     from PIL import Image
@@ -116,7 +117,7 @@ def add(name, files, kind=None):
                 s["logo"][key] = f"logos/{f.name}"
             if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
                 try:
-                    p = palette(dest)
+                    p = image_palette(dest)
                     notes.append("couleurs du logo : " + ", ".join(f"{h} ({int(r*100)} %)" for h, r in p))
                     if not s["couleurs"]["primaire"] and p:
                         notes.append("couleurs vides : propose cette palette à l'utilisateur avant de l'écrire dans style.json")
@@ -321,8 +322,31 @@ def css(s, fonts):
     v += [f"  --police-{r}: '{p['famille']}', system-ui, sans-serif;" for r, p in s["polices"].items() if p.get("famille")]
     v += [f"  --titre-min: {s['texte']['titre_min_px']}px;", f"  --texte-min: {s['texte']['texte_min_px']}px;",
           f"  --logo-largeur: {s['logo']['largeur_px']}px;", f"  --logo-marge: {s['logo']['marge_px']}px;"]
+    v += [f"  --{k}: {x};" for k, x in tokens(s).items()]
     ff = "".join(f"@font-face {{ font-family: '{fam}'; src: url('{rel}'); font-weight: {w}; }}\n" for fam, rel, w in fonts)
     return f"/* Généré par style.py depuis {s['nom']} v{s['version']} : ne pas éditer, modifier le style guide. */\n{ff}:root {{\n" + "\n".join(v) + "\n}\n"
+
+
+def design_md(s):
+    """design.md : les tokens du style dans un bloc ```tokens (une ligne `--clé: valeur`), lisible par l'agent et par les scripts."""
+    lignes = "\n".join(f"--{k}: {v}" for k, v in tokens(s).items())
+    return (f"# Design : {s.get('nom', '')}\n\nTokens CSS du style (générés par style.py, ne pas éditer : modifier `design` ou `couleurs` dans style.json).\n"
+            f"Utiliser `var(--clé)` dans les scènes, aucune couleur en dur.\n\n```tokens\n{lignes}\n```\n")
+
+
+def palette(s):
+    """Couleurs hex du style : `couleurs` puis tokens couleur (dérivés compris), sans doublon. rgba(), var(), dégradés et transparent ignorés."""
+    out = []
+    for h in list((s.get("couleurs") or {}).values()) + list(tokens(s).values()):
+        if hex_ok(h) and h.upper() not in out:
+            out.append(h.upper())
+    return out
+
+
+def tokens_table(s):
+    t, src = tokens(s, with_source=True)
+    w = max(len(k) for k in t) + 2
+    return "\n".join([f"{'token'.ljust(w)}| valeur | source"] + [f"{('--' + k).ljust(w)}| {v} | {src[k]}" for k, v in t.items()])
 
 
 def apply(name, proj=None):
@@ -341,6 +365,8 @@ def apply(name, proj=None):
     (dst / "style.css").write_text(css(s, fonts), encoding="utf-8")
     (dst / "style.js").write_text("window.STYLE = " + json.dumps(s, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
     (dst / "style.json").write_text(json.dumps(s, ensure_ascii=False, indent=2), encoding="utf-8")
+    (dst / "design.md").write_text(design_md(s), encoding="utf-8")
+    print(tokens_table(s))
     shutil.copy2(d / "STYLE.md", dst / "STYLE.md")
     pm = p / "PROJET.md"; txt = pm.read_text(encoding="utf-8"); line = f"style: {d.name} (v{s['version']}) → {d}"
     txt = re.sub(r"^style:.*$", line, txt, flags=re.M) if re.search(r"^style:", txt, re.M) else txt.replace("\n## Brief", f"{line}\n\n## Brief", 1)
@@ -367,7 +393,7 @@ def check_video(video, name=None, every=1.0, limit=0.03):
         if not name:
             sys.exit("pas de style lié : --style nom")
     s = load(sdir(name))
-    pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in s["couleurs"].values() if HEX.match(h or "")], float)
+    pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in palette(s)], float)
     fps = float(iio.immeta(video).get("fps", 30) or 30); step = max(1, int(fps * every))
     offs, bad = [], []
     for i, f in enumerate(iio.imiter(video)):
@@ -407,8 +433,10 @@ if __name__ == "__main__":
         print("\n".join(add(a[1], files, kind)))
     elif c == "palette":
         n = int(a[a.index("-n") + 1]) if "-n" in a else 5
-        for h, r in palette(a[1], n):
+        for h, r in image_palette(a[1], n):
             print(h, f"{int(r*100)} %")
+    elif c == "css":
+        s = load(sdir(a[1])); print(css(s, [(pp.get("famille"), pp.get("fichier"), pp.get("graisse", 400)) for pp in s["polices"].values() if pp.get("fichier")]), end="")
     elif c == "check":
         sys.exit(0 if check(a[1]) else 1)
     elif c == "apply":

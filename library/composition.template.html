@@ -48,9 +48,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 window.THREE = { ...THREE_CORE, RoundedBoxGeometry, HDRLoader, GLTFLoader };
 MotionLib.pixelRatio = 4;            // netteté des canvas Three.js agrandis ×4
 // ── fin 3D
+MotionLib.applyStyle();              // avant precharger : le logo du style en dépend ; repli si style/style.css manque : window.STYLE_TOKENS
 await MotionLib.precharger();        // toujours : logo du style (presets « Logo & marque »), puis HDRI de studio et modèles 3D (assets/hdri, assets/models, data-modele)
-
-MotionLib.applyStyle();              // repli si style/style.css manque : window.STYLE_TOKENS
 const tl = gsap.timeline({ paused: true });
 MotionLib.mountAll(document, tl);    // chaque [data-preset] au data-start de son .clip
 window.__timelines = window.__timelines || {};

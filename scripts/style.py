@@ -445,39 +445,40 @@ def logo_colors(d, n=10):
     return out
 
 
-def offpalette_pixels(px, hexes, tol=0.12):
-    """Pixels (N×3, 0-255) hors palette. Dans la palette : à moins de `tol` (distance RGB / 441,7) d'une couleur
-    ou d'un segment entre deux couleurs (dégradés, lueurs, flous, fondus sur le fond)."""
+def offpalette_pixels(px, hexes, core=None, tol=0.12, seg_tol=0.06):
+    """Pixels (N×3, 0-255) hors palette. Dans la palette : à moins de `tol` (distance RGB / 441,7) d'une couleur de `hexes`
+    (style + logo), ou à moins de `seg_tol` d'un segment entre deux couleurs de `core` (fond, accent, accent secondaire,
+    texte : dégradés, lueurs, flous, fondus). Les couleurs du logo n'ont que le test de point."""
     import numpy as np
-    pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in hexes], float)
-    px = np.asarray(px, float).reshape(-1, 3); lim = tol * 441.7
+    rgb = lambda hs: np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in hs], float).reshape(-1, 3)
+    pal, cor = rgb(hexes), rgb(core or [])
+    px = np.asarray(px, float).reshape(-1, 3)
     if not len(px) or not len(pal):
         return px[:0]
-    px = px[np.sqrt(((px[:, None, :] - pal[None]) ** 2).sum(-1)).min(1) >= lim]   # hors couleurs seules
-    for i in range(len(pal)):
-        if not len(px):
-            break
-        for j in range(i + 1, len(pal)):
-            ab = pal[j] - pal[i]; n2 = float(ab @ ab)
+    px = px[np.sqrt(((px[:, None, :] - pal[None]) ** 2).sum(-1)).min(1) >= tol * 441.7]   # hors couleurs seules
+    lim = seg_tol * 441.7
+    for i in range(len(cor)):
+        for j in range(i + 1, len(cor)):
+            if not len(px):
+                return px
+            ab = cor[j] - cor[i]; n2 = float(ab @ ab)
             if n2 == 0:
                 continue
-            t = np.clip(((px - pal[i]) @ ab) / n2, 0, 1)
-            px = px[np.sqrt(((px - (pal[i] + t[:, None] * ab)) ** 2).sum(1)) >= lim]   # hors du segment i-j
-            if not len(px):
-                break
+            t = np.clip(((px - cor[i]) @ ab) / n2, 0, 1)
+            px = px[np.sqrt(((px - (cor[i] + t[:, None] * ab)) ** 2).sum(1)) >= lim]   # hors du segment i-j
     return px
 
 
-def offpalette_share(px, hexes, tol=0.12):
+def offpalette_share(px, hexes, core=None, **kw):
     """Part (0-1) des pixels hors palette : voir offpalette_pixels."""
     n = len(px.reshape(-1, 3)) if hasattr(px, 'reshape') else len(px)
-    return len(offpalette_pixels(px, hexes, tol)) / max(1, n)
+    return len(offpalette_pixels(px, hexes, core, **kw)) / max(1, n)
 
 
 def check_video(video, name=None, every=1.0, limit=0.03):
     """Part de l'image hors palette du style (fond compris), et les couleurs fautives. PASS si < 3 %.
-    Palette = couleurs et tokens du style + couleurs du logo du style ; les mélanges de ces couleurs (dégradés, lueurs,
-    flous, fondus) comptent aussi dans la palette (voir offpalette_share)."""
+    Palette = couleurs et tokens du style + couleurs du logo du style (écart < 0,12) ; les mélanges de fond, accent,
+    accent secondaire et texte (dégradés, lueurs, flous, fondus ; écart < 0,06 d'un segment) comptent aussi ; pas ceux du logo."""
     import numpy as np, imageio.v3 as iio
     proj = None
     if not name:
@@ -487,19 +488,20 @@ def check_video(video, name=None, every=1.0, limit=0.03):
     d = sdir(name)
     s = load(d)
     ld = proj / "3-montage" / "style" if proj and (proj / "3-montage" / "style" / "logos").is_dir() else d
-    hexes = palette(s) + [h for h in logo_colors(ld) if h not in palette(s)]
+    pal = palette(s); hexes = pal + [h for h in logo_colors(ld) if h not in pal]
+    tk = tokens(s); core = [norm_hex(tk[k]) for k in ('bg', 'accent', 'accent-2', 'text') if k in tk and hex_ok(tk[k])]
     fps = float(iio.immeta(video).get("fps", 30) or 30); step = max(1, int(fps * every))
     offs, bad = [], []
     for i, f in enumerate(iio.imiter(video)):
         if i % step:
             continue
         px = f[::4, ::4, :3].reshape(-1, 3)
-        o = offpalette_pixels(px, hexes); n = len(px)
+        o = offpalette_pixels(px, hexes, core); n = len(px)
         offs.append(len(o) / n)
         if len(o):
             bad.append(o[:: max(1, len(o) // 2000)])
     m, worst = sum(offs) / max(1, len(offs)), max(offs) if offs else 0
-    print(f"style {name} : {round(m*100, 1)} % de l'image hors palette en moyenne, pire image {round(worst*100, 1)} % ({len(offs)} images ; palette = style + logo, mélanges compris)")
+    print(f"style {name} : {round(m*100, 1)} % de l'image hors palette en moyenne, pire image {round(worst*100, 1)} % ({len(offs)} images ; palette = style + logo, mélanges fond/accent/texte compris)")
     if bad and worst >= limit:
         from collections import Counter
         allb = (np.concatenate(bad) // 24 * 24 + 12).astype(int)

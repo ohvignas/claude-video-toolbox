@@ -210,30 +210,49 @@ class BundledTest(unittest.TestCase):
 
 
 class CheckVideoTest(unittest.TestCase):
-    PAL = ["#07070B", "#E6007E", "#F4F4F4"]
+    @classmethod
+    def setUpClass(cls):
+        d = style.sdir("defaut"); s = style.load(d); tk = style.tokens(s)
+        pal = style.palette(s)
+        cls.hexes = pal + [h for h in style.logo_colors(d) if h not in pal]
+        cls.core = [tk[k] for k in ("bg", "accent", "accent-2", "text")]
+        cls.tk = tk
 
-    def frame(self, fn):
-        import numpy as np
-        h, w = 60, 80; y, x = np.mgrid[0:h, 0:w]; f = np.zeros((h, w, 3), float)
-        return fn(f, x, y, w, h)
+    def share(self, f):
+        return style.offpalette_share(f, self.hexes, self.core)
 
-    def test_gradient_between_palette_colours_passes(self):
+    def half(self, a, b, frac=0.25):
+        """Image 60×80 : `frac` de l'image en `a`, le reste en `b` (hex)."""
         import numpy as np
-        a, b = np.array([0x07, 0x07, 0x0B], float), np.array([0xE6, 0x00, 0x7E], float)
-        f = self.frame(lambda f, x, y, w, h: a + (b - a) * (x / (w - 1))[..., None])
-        self.assertLess(style.offpalette_share(f, self.PAL), 0.03)
+        f = np.zeros((60, 80, 3), float); f[:] = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+        f[:, :int(80 * frac)] = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+        return f
+
+    def test_gradient_bg_to_accent_passes(self):
+        import numpy as np
+        a, b = np.array([int(self.tk["bg"][i:i + 2], 16) for i in (1, 3, 5)], float), np.array([int(self.tk["accent"][i:i + 2], 16) for i in (1, 3, 5)], float)
+        f = np.zeros((60, 80, 3)) + (a + (b - a) * (np.arange(80) / 79)[:, None])[None]
+        self.assertLess(self.share(f), 0.03)
+
+    def test_accent_glow_over_bg_passes(self):
+        import numpy as np
+        y, x = np.mgrid[0:60, 0:80]; g = np.exp(-(((x - 40) / 20.0) ** 2 + ((y - 30) / 15.0) ** 2))[..., None]
+        a, b = [np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) for h in (self.tk["bg"], self.tk["accent"])]
+        self.assertLess(self.share(a + (b - a) * g * .6), 0.03)
+
+    def test_muted_offbrand_block_fails(self):
+        self.assertGreater(self.share(self.half("#6699CC", self.tk["bg"])), 0.03)
+
+    def test_dark_offbrand_block_fails(self):
+        self.assertGreater(self.share(self.half("#0A5A0A", self.tk["bg"])), 0.03)
 
     def test_green_block_fails(self):
-        f = self.frame(lambda f, x, y, w, h: f)
-        f[:, :20] = (0x20, 0xA0, 0x20)   # 25 % de l'image en vert hors palette
-        f[:, 20:] = (0x07, 0x07, 0x0B)
-        self.assertGreater(style.offpalette_share(f, self.PAL), 0.03)
+        self.assertGreater(self.share(self.half("#20A020", self.tk["bg"])), 0.03)
 
-    def test_logo_colour_counts_when_in_palette(self):
-        f = self.frame(lambda f, x, y, w, h: f + (0xFC, 0x6C, 0x54))   # orange du logo seul
-        self.assertGreater(style.offpalette_share(f, self.PAL), 0.03)
-        lc = style.logo_colors(style.sdir("defaut"))
-        self.assertTrue(lc and style.offpalette_share(f, self.PAL + lc) < 0.03, lc)
+    def test_logo_colour_counts_as_point_only(self):
+        f = self.half("#FF6949", self.tk["bg"], 1.0)
+        self.assertGreater(style.offpalette_share(f, style.palette(style.load(style.sdir("defaut"))), self.core), 0.03)
+        self.assertLess(self.share(f), 0.03)
 
 
 if __name__ == "__main__":

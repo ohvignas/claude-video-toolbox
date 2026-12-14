@@ -11,7 +11,7 @@ Les presets sont dans `${CLAUDE_PLUGIN_ROOT}/library/`. Un preset = un fichier `
 Lire `library/CATALOG.md` (généré) : sommaire par catégorie, puis par preset l'id, l'effet en chiffres, l'usage, la durée, les réglages `data-…` et `◆` pour la 3D. Ne jamais citer de preset de mémoire : seuls les ids du catalogue existent.
 
 ## 2. Proposer
-Pour chaque moment du brief (intro, titre, transition, chiffre, bandeau, logo, fin), proposer **2 ou 3 presets** du catalogue avec une phrase de différence chacun (« `x` : arrive d'un coup, 0,6 s ; `y` : lent, lumineux, 1,2 s »). L'utilisateur choisit. Le brief chiffré (`/video-new`) note l'id dans la colonne « preset » du tableau des plans. Pas de répétition : deux plans voisins n'ont pas le même preset ; viser des caractères différents.
+Pour chaque moment du brief (intro, titre, transition, chiffre, bandeau, logo, fin), proposer **2 ou 3 presets** du catalogue avec une phrase de différence chacun (« `x` : arrive d'un coup, 0,6 s ; `y` : lent, lumineux, 1,2 s »). L'utilisateur choisit ; s'il hésite : `scripts/galerie` (§6). Le brief chiffré (`/video-new`) note l'id dans la colonne « preset » du tableau des plans. Pas de répétition : deux plans voisins n'ont pas le même preset ; viser des caractères différents.
 
 ## 3. Monter
 1. `scripts/run style.py apply <style>` (écrit `3-montage/style/` : `style.css`, `style.js`, `design.md`).
@@ -29,7 +29,7 @@ Noter dans `PROJET.md` : « adaptation de `<id>` : ce qui change ». Une adaptat
 
 ## 5. Créer un preset
 Seulement si aucun preset du catalogue ne convient. Règles (vérifiées par le build) :
-- id = nom de fichier, kebab-case ASCII, jamais renommé ensuite ; `cat` parmi les 12 catégories du catalogue (orthographe exacte) ;
+- id = nom de fichier, kebab-case ASCII, jamais renommé ensuite ; `cat` = une des catégories de `library/CATALOG.md` (orthographe exacte) ;
 - aucune couleur en dur (seuls `#fff`, `#000`, `rgba(255,255,255,…)`, `rgba(0,0,0,…)`) : `var(--accent)`, `T('--accent')` ;
 - timeline finie : ni `repeat: -1`, `Date.now`, `performance.now`, `requestAnimationFrame`, `setTimeout`, `Math.random` (hasard seedé) ;
 - entrée → vie → sortie ; entrées, sorties et décalages viennent de `M` ; un ease en dur n'est admis que déclaré dans `signature: { ease, raison }` ;

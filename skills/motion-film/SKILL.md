@@ -45,4 +45,4 @@ Presets : pour titres, transitions, bandeaux, logo, données, fonds, partir du c
 > Fini = la vidéo complète est rendue, chaque contrôle passe avec son chiffre, les notes de version sont écrites. Rendu raté, police manquante, timeout = obstacle ordinaire : corrige et continue. Stop seulement pour un asset que seul l'utilisateur peut fournir.
 
 ## Style guide
-Aucune couleur, police ou easing en dur : `style/style.css` (`var(--couleur-*)`, `var(--police-*)`) et `style/style.js` (`STYLE.mouvement`). Pas de style lié au projet → skill `style-guide` avant de construire.
+Aucune couleur, police ou easing en dur : `style/style.css` (`var(--couleur-*)`, `var(--police-*)`) et `style/style.js` (`STYLE.mouvement`). Pas de style client → `defaut` (livré) ; proposer `/video-style` si la vidéo est pour une marque (skill `style-guide`).

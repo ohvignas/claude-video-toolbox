@@ -18,9 +18,8 @@ Outil : `${CLAUDE_PLUGIN_ROOT}/scripts/run style.py <commande>` (`list`, `new`, 
 
 ## Au début de chaque vidéo (obligatoire)
 1. `style.py current` : le projet a-t-il un style ?
-2. Si non : `style.py list`.
-   - Des styles existent → demande lequel (un mot suffit). Client nouveau → propose d'en créer un, éventuellement à partir d'un proche (`new "X" --from Y`).
-   - Aucun style → « Il n'y a pas encore de style guide. On en crée un en 3 minutes ? Comment on l'appelle (nom du client ou de la marque) ? »
+2. Si non : pas de style lié → `defaut` (livré) ; si la vidéo est pour une marque ou un client, `style.py list` puis demande lequel (un mot suffit), ou propose d'en créer un (`new "X" --from Y` pour partir d'un proche).
+   - Aucun style client → « On en crée un en 3 minutes ? Comment on l'appelle (nom du client ou de la marque) ? »
    - L'utilisateur est pressé → style `rapide` à partir de 3 réponses (couleurs, police, ambiance), marqué brouillon, à compléter plus tard.
 3. `style.py apply <style>` : copie le style dans `3-montage/style/` et note `style:` dans `PROJET.md`.
 

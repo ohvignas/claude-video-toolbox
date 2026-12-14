@@ -17,7 +17,7 @@ MotionLib.register('courbe-a-paliers', ({ span, vie, esc }) => {
           <g class="cb-mk">${N.slice(1).map(() => '<path d="M0 0 V140"/>').join('')}</g>
           <path class="cb-area" clip-path="url(#${id})" fill="url(#${id}g)" d="M10 120 C70 115 90 80 140 75 S220 30 290 12 L290 140 L10 140 Z"/>
           <path class="cb-line" pathLength="1" d="M10 120 C70 115 90 80 140 75 S220 30 290 12"/><circle class="cb-tip" r="5.5"/></svg></div>
-        <div class="cb-names">${N.map(n => `<span>${esc(n)}</span>`).join('')}</div></div></div>`;
+        <div class="cb-names" style="--n:${N.length}">${N.map(n => `<span>${esc(n)}</span>`).join('')}</div></div></div>`;
     },
     build(r, tl, T, p, M) {
       const q = s => r.querySelector(s), D = span(r, tl, 5), line = q('.cb-line'), tip = q('.cb-tip'), clip = q('.cb-clip'), st = q('.cb-st'), val = q('.cb-val'), mk = [...r.querySelectorAll('.cb-mk path')], names = [...r.querySelectorAll('.cb-names span')];

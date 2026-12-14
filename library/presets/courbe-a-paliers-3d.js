@@ -14,7 +14,9 @@ MotionLib.register('courbe-a-paliers-3d', ({ span, threeKit }) => ({
     const W0 = r.clientWidth || 480, H0 = r.clientHeight || 270, por = W0 < H0, D = span(r, tl, 5);
     const PW = por ? 3.8 : 6, PH = por ? 4.6 : 3.2, sx = PW / 6, sy = PH / 3.2;
     const g = new THREE.Group(); scene.add(g);
-    const pm = Object.assign(mats.card(), { roughness: .42, attenuationDistance: .5, envMapIntensity: .3 }); pm.color.multiplyScalar(.6);   // grande plaque : verre plus dépoli et plus teinté
+    // Verre teinté par --surface-2 (palette du style), peu réfléchissant, avec un liseré d'accent derrière
+    const pm = new THREE.MeshPhysicalMaterial({ color: col('--surface-2'), roughness: .22, metalness: 0, clearcoat: .4, clearcoatRoughness: .2, envMapIntensity: .12, emissive: col('--surface-2'), emissiveIntensity: .35 });
+    const rim = slab(PW + .08, PH + .08, .06, .22, mats.glow('--accent')); rim.position.z = -.3; g.add(rim);   // grande plaque : verre plus dépoli et plus teinté
     const plate = slab(PW, PH, .08, .2, pm); plate.position.z = -.25; g.add(plate);
     const curve = new THREE.CatmullRomCurve3([[-2.6, -1.15], [-1.5, -1.05], [-.6, -.55], [.3, -.4], [1.3, .3], [2.6, 1.05]].map(([x, y]) => new THREE.Vector3(x * sx, y * sy - (por ? .4 : 0), 0)));
     const SEG = 240, RAD = 14, geo = new THREE.TubeGeometry(curve, SEG, .065, RAD, false);

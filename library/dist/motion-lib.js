@@ -1534,7 +1534,7 @@ MotionLib.register('curseur-projet', ({ span, vie, esc, CURSOR }) => ({
     return `<div class="ui"><div class="pj-persp"><div class="pj-fl"><div class="ui-g pj-card">
       <div class="pj-top"><span class="ui-ti pj-t">${esc(p.titre)}</span><span class="ui-ti ui-num pj-v"><b class="pj-n">0</b> <span class="pj-u">${esc(p.unite)}</span></span></div>
       <div class="pj-rail"><div class="pj-track"><i class="ui-on pj-fill"></i></div>
-        ${E.map((e, i) => `<i class="pj-dot" style="left:${X(i)}%"></i><span class="pj-e" style="left:${X(i)}%">${esc(e)}</span>`).join('')}
+        ${E.map((e, i) => `<i class="pj-dot" style="left:${X(i)}%"></i><span class="pj-e${i === 0 ? ' f' : i === n - 1 ? ' l' : ''}${i % 2 ? ' o' : ''}" style="left:${X(i)}%;max-width:${(88 / (n - 1)).toFixed(1)}%">${esc(e)}</span>`).join('')}
         <i class="pj-h"><span class="pj-cw">${CURSOR}</span></i></div>
       <i class="ui-sheen pj-sh"></i></div></div></div></div>`;
   },
@@ -1801,7 +1801,7 @@ MotionLib.register('barres-pourcentage', ({ span, vie, esc }) => ({
   desc: 'Rangée de « barres » capsules (34 cqmax au plus de haut, 52 cqmax de large, 84 % du cadre) qui poussent du centre (0,06 s d\'écart, M.easeIn) ; celles au-delà de « valeur » % s\'éteignent à 15 % ; chiffre de 16 cqmax (≥ --titre-min, chiffres tabulaires) qui monte de 0 à « valeur » ; libellé de 3,4 cqmax (≥ --texte-min) ; vague de lumière sur les barres allumées (2,4 s) ; sortie 0,35 s (M.easeOut).',
   params: { valeur: 70, unite: '%', barres: 10, libelle: 'des vues se font sur mobile' },
   html: p => `<div class="ui"><div class="dn-col bp-col2"><div class="dn-bars">${'<i></i>'.repeat(Math.max(2, Math.min(40, Math.round(+p.barres) || 10)))}</div>
-    <div class="dn-val"><b class="ui-ti ui-num dn-n">0</b><span class="dn-u tx-a">${esc(p.unite)}</span></div><div class="dn-lab">${esc(p.libelle)}</div></div></div>`,
+    <div class="dn-val"><b class="ui-ti ui-num dn-n">0</b><span class="dn-u tx-a"> ${esc(p.unite)}</span></div><div class="dn-lab">${esc(p.libelle)}</div></div></div>`,
   build(r, tl, T, p, M) {
     const q = s => r.querySelector(s), D = span(r, tl, 4), bars = [...r.querySelectorAll('.dn-bars i')], n = bars.length, num = q('.dn-n'), V = Math.max(0, Math.min(100, +p.valeur || 0));
     const lit = Math.round(n * V / 100), dOut = Math.min(.35, D / 6), dIn = Math.min(.6, D / 5), t1 = dIn + n * .06 * .5, o = { v: 0 };
@@ -1938,8 +1938,7 @@ MotionLib.register('compteur-de-solde', ({ span, vie, esc }) => ({
     return `<div class="ui"><div class="so-fl"><div class="ui-g so-card">
       <div class="so-l">${esc(p.libelle)}</div><b class="ui-ti ui-num so-num">0 ${esc(p.devise)}</b>
       <svg class="so-spark" viewBox="0 0 100 24"><path class="so-line" pathLength="1" d="${d}"/></svg>
-      <div class="so-adds">${A.map(a => `<span class="so-b">+${esc(a)}</span><i class="so-fly">+${esc(a)}</i>`).join('')}<span class="so-b mx">${esc(p.max)}</span></div>
-      <span class="so-gain">+${nf(M0)} ${esc(p.devise)}</span></div></div></div>`;
+      <div class="so-adds">${A.map(a => `<span class="so-b">+${esc(a)}</span><i class="so-fly">+${esc(a)}</i>`).join('')}<span class="so-b mx">${esc(p.max)}</span><span class="so-gain">+${nf(M0)} ${esc(p.devise)}</span></div></div></div></div>`;
   },
   build(r, tl, T, p, M) {
     const q = s => r.querySelector(s), D = span(r, tl, 6), num = q('.so-num'), line = q('.so-line'), btns = [...r.querySelectorAll('.so-b')], flies = [...r.querySelectorAll('.so-fly')], o = { v: 0 }, M0 = +p.montant || 0;
@@ -1989,7 +1988,7 @@ MotionLib.register('courbe-a-paliers', ({ span, vie, esc }) => {
           <g class="cb-mk">${N.slice(1).map(() => '<path d="M0 0 V140"/>').join('')}</g>
           <path class="cb-area" clip-path="url(#${id})" fill="url(#${id}g)" d="M10 120 C70 115 90 80 140 75 S220 30 290 12 L290 140 L10 140 Z"/>
           <path class="cb-line" pathLength="1" d="M10 120 C70 115 90 80 140 75 S220 30 290 12"/><circle class="cb-tip" r="5.5"/></svg></div>
-        <div class="cb-names">${N.map(n => `<span>${esc(n)}</span>`).join('')}</div></div></div>`;
+        <div class="cb-names" style="--n:${N.length}">${N.map(n => `<span>${esc(n)}</span>`).join('')}</div></div></div>`;
     },
     build(r, tl, T, p, M) {
       const q = s => r.querySelector(s), D = span(r, tl, 5), line = q('.cb-line'), tip = q('.cb-tip'), clip = q('.cb-clip'), st = q('.cb-st'), val = q('.cb-val'), mk = [...r.querySelectorAll('.cb-mk path')], names = [...r.querySelectorAll('.cb-names span')];
@@ -2033,7 +2032,9 @@ MotionLib.register('courbe-a-paliers-3d', ({ span, threeKit }) => ({
     const W0 = r.clientWidth || 480, H0 = r.clientHeight || 270, por = W0 < H0, D = span(r, tl, 5);
     const PW = por ? 3.8 : 6, PH = por ? 4.6 : 3.2, sx = PW / 6, sy = PH / 3.2;
     const g = new THREE.Group(); scene.add(g);
-    const pm = Object.assign(mats.card(), { roughness: .42, attenuationDistance: .5, envMapIntensity: .3 }); pm.color.multiplyScalar(.6);   // grande plaque : verre plus dépoli et plus teinté
+    // Verre teinté par --surface-2 (palette du style), peu réfléchissant, avec un liseré d'accent derrière
+    const pm = new THREE.MeshPhysicalMaterial({ color: col('--surface-2'), roughness: .22, metalness: 0, clearcoat: .4, clearcoatRoughness: .2, envMapIntensity: .12, emissive: col('--surface-2'), emissiveIntensity: .35 });
+    const rim = slab(PW + .08, PH + .08, .06, .22, mats.glow('--accent')); rim.position.z = -.3; g.add(rim);   // grande plaque : verre plus dépoli et plus teinté
     const plate = slab(PW, PH, .08, .2, pm); plate.position.z = -.25; g.add(plate);
     const curve = new THREE.CatmullRomCurve3([[-2.6, -1.15], [-1.5, -1.05], [-.6, -.55], [.3, -.4], [1.3, .3], [2.6, 1.05]].map(([x, y]) => new THREE.Vector3(x * sx, y * sy - (por ? .4 : 0), 0)));
     const SEG = 240, RAD = 14, geo = new THREE.TubeGeometry(curve, SEG, .065, RAD, false);

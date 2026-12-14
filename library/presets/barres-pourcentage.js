@@ -7,7 +7,7 @@ MotionLib.register('barres-pourcentage', ({ span, vie, esc }) => ({
   desc: 'Rangée de « barres » capsules (34 cqmax au plus de haut, 52 cqmax de large, 84 % du cadre) qui poussent du centre (0,06 s d\'écart, M.easeIn) ; celles au-delà de « valeur » % s\'éteignent à 15 % ; chiffre de 16 cqmax (≥ --titre-min, chiffres tabulaires) qui monte de 0 à « valeur » ; libellé de 3,4 cqmax (≥ --texte-min) ; vague de lumière sur les barres allumées (2,4 s) ; sortie 0,35 s (M.easeOut).',
   params: { valeur: 70, unite: '%', barres: 10, libelle: 'des vues se font sur mobile' },
   html: p => `<div class="ui"><div class="dn-col bp-col2"><div class="dn-bars">${'<i></i>'.repeat(Math.max(2, Math.min(40, Math.round(+p.barres) || 10)))}</div>
-    <div class="dn-val"><b class="ui-ti ui-num dn-n">0</b><span class="dn-u tx-a">${esc(p.unite)}</span></div><div class="dn-lab">${esc(p.libelle)}</div></div></div>`,
+    <div class="dn-val"><b class="ui-ti ui-num dn-n">0</b><span class="dn-u tx-a"> ${esc(p.unite)}</span></div><div class="dn-lab">${esc(p.libelle)}</div></div></div>`,
   build(r, tl, T, p, M) {
     const q = s => r.querySelector(s), D = span(r, tl, 4), bars = [...r.querySelectorAll('.dn-bars i')], n = bars.length, num = q('.dn-n'), V = Math.max(0, Math.min(100, +p.valeur || 0));
     const lit = Math.round(n * V / 100), dOut = Math.min(.35, D / 6), dIn = Math.min(.6, D / 5), t1 = dIn + n * .06 * .5, o = { v: 0 };

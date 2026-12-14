@@ -12,7 +12,7 @@ MotionLib.register('curseur-projet', ({ span, vie, esc, CURSOR }) => ({
     return `<div class="ui"><div class="pj-persp"><div class="pj-fl"><div class="ui-g pj-card">
       <div class="pj-top"><span class="ui-ti pj-t">${esc(p.titre)}</span><span class="ui-ti ui-num pj-v"><b class="pj-n">0</b> <span class="pj-u">${esc(p.unite)}</span></span></div>
       <div class="pj-rail"><div class="pj-track"><i class="ui-on pj-fill"></i></div>
-        ${E.map((e, i) => `<i class="pj-dot" style="left:${X(i)}%"></i><span class="pj-e" style="left:${X(i)}%">${esc(e)}</span>`).join('')}
+        ${E.map((e, i) => `<i class="pj-dot" style="left:${X(i)}%"></i><span class="pj-e${i === 0 ? ' f' : i === n - 1 ? ' l' : ''}${i % 2 ? ' o' : ''}" style="left:${X(i)}%;max-width:${(88 / (n - 1)).toFixed(1)}%">${esc(e)}</span>`).join('')}
         <i class="pj-h"><span class="pj-cw">${CURSOR}</span></i></div>
       <i class="ui-sheen pj-sh"></i></div></div></div></div>`;
   },

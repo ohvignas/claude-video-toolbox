@@ -14,8 +14,7 @@ MotionLib.register('compteur-de-solde', ({ span, vie, esc }) => ({
     return `<div class="ui"><div class="so-fl"><div class="ui-g so-card">
       <div class="so-l">${esc(p.libelle)}</div><b class="ui-ti ui-num so-num">0 ${esc(p.devise)}</b>
       <svg class="so-spark" viewBox="0 0 100 24"><path class="so-line" pathLength="1" d="${d}"/></svg>
-      <div class="so-adds">${A.map(a => `<span class="so-b">+${esc(a)}</span><i class="so-fly">+${esc(a)}</i>`).join('')}<span class="so-b mx">${esc(p.max)}</span></div>
-      <span class="so-gain">+${nf(M0)} ${esc(p.devise)}</span></div></div></div>`;
+      <div class="so-adds">${A.map(a => `<span class="so-b">+${esc(a)}</span><i class="so-fly">+${esc(a)}</i>`).join('')}<span class="so-b mx">${esc(p.max)}</span><span class="so-gain">+${nf(M0)} ${esc(p.devise)}</span></div></div></div></div>`;
   },
   build(r, tl, T, p, M) {
     const q = s => r.querySelector(s), D = span(r, tl, 6), num = q('.so-num'), line = q('.so-line'), btns = [...r.querySelectorAll('.so-b')], flies = [...r.querySelectorAll('.so-fly')], o = { v: 0 }, M0 = +p.montant || 0;

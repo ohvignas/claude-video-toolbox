@@ -11,6 +11,8 @@
  *   Toujours entrée → vie → sortie (jamais un plan figé), timeline finie, couleurs en var(--…) / T('--…').
  *   Outils du kit : span(r, tl, d) = durée du clip hôte ; vie(tl, D, fn, { M, fin }) = calque piloté par le temps
  *   avec enveloppe entrée / sortie (fonds, lumières) ; fondClair() ; threeKit(r) / kit3d (3D) ; fr, icon, esc.
+ *   logo : le logo du style (voir plus bas) ; logo.get() = { canvas, ratio, fill, rayon, svg } une fois MotionLib.precharger() attendu,
+ *   logo.into(<canvas>) le dessine (même sans precharger, en différé).
  *
  * Utilisation (galerie ou composition HyperFrames) :
  *   <link rel="stylesheet" href="style/style.css"> <script src="style/style.js"></script>   // tokens + window.STYLE
@@ -237,6 +239,83 @@
     return (.2126 * v[0] + .7152 * v[1] + .0722 * v[2]) / 255 > .5;
   }
 
+  // Logo du style : window.STYLE.logo (fichier, fichier_fond_sombre) dans style/ ; repli assets/logo.png du plugin, puis un monogramme.
+  // Chargé une fois par MotionLib.precharger() (décodé : le rendu image par image ne l'attend jamais), mis dans MotionLib.logo :
+  //   { canvas, ratio (L/H), fill (part du rectangle englobant qui est opaque), rayon (coin arrondi, 0 → 0,5 de min(L, H)), svg (texte si le logo est un .svg) }.
+  // Un PNG à fond blanc opaque (icône d'appli sans transparence) est détouré : fond relié aux bords rendu transparent, liseré adouci.
+  function detourer(cv) {
+    const ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
+    let im; try { im = ctx.getImageData(0, 0, w, h); } catch (e) { return cv; }   // canvas « teinté » (file://) : logo laissé tel quel
+    const d = im.data, blanc = p => d[p * 4 + 3] > 200 && Math.min(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) >= 232;
+    if (![0, w - 1, (h - 1) * w, h * w - 1].every(blanc)) return cv;
+    const vu = new Uint8Array(w * h), pile = [], push = p => { if (!vu[p] && blanc(p)) { vu[p] = 1; pile.push(p); } };
+    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+    while (pile.length) { const p = pile.pop(), x = p % w; if (x > 0) push(p - 1); if (x < w - 1) push(p + 1); if (p >= w) push(p - w); if (p < w * h - w) push(p + w); }
+    const near = (p, m) => { const x = p % w; return (x > 0 && m[p - 1]) || (x < w - 1 && m[p + 1]) || (p >= w && m[p - w]) || (p < w * h - w && m[p + w]); };
+    const r1 = new Uint8Array(w * h), r2 = new Uint8Array(w * h);
+    for (let p = 0; p < w * h; p++) if (!vu[p] && near(p, vu)) r1[p] = 1;
+    for (let p = 0; p < w * h; p++) if (!vu[p] && !r1[p] && near(p, r1)) r2[p] = 1;
+    for (let p = 0; p < w * h; p++) {
+      const i = p * 4;
+      if (vu[p]) { d[i + 3] = 0; continue; }
+      if (!r1[p] && !r2[p]) continue;
+      // Pixel de bord = mélange du logo et du blanc : alpha d'après la blancheur, couleur « dé-mélangée »
+      const a = Math.max(.04, Math.min(1, (255 - Math.min(d[i], d[i + 1], d[i + 2])) / 215));
+      for (let c = 0; c < 3; c++) d[i + c] = Math.max(0, Math.min(255, (d[i + c] - 255 * (1 - a)) / a));
+      d[i + 3] = Math.round(255 * a);
+    }
+    ctx.putImageData(im, 0, 0); return cv;
+  }
+  // Rogne au rectangle englobant des pixels visibles ; mesure remplissage et rayon des coins
+  function rogner(cv) {
+    const w = cv.width, h = cv.height; let d;
+    try { d = cv.getContext('2d').getImageData(0, 0, w, h).data; } catch (e) { return { canvas: cv, ratio: w / h, fill: 1, rayon: 0 }; }
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return { canvas: cv, ratio: w / h, fill: 1, rayon: 0 };
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1, out = document.createElement('canvas'); out.width = bw; out.height = bh;
+    out.getContext('2d').drawImage(cv, x0, y0, bw, bh, 0, 0, bw, bh);
+    let opaque = 0; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (d[(y * w + x) * 4 + 3] > 128) opaque++;
+    // Coin arrondi : le premier pixel opaque sur la diagonale du coin est à r·(1 − 1/√2) de chaque bord
+    let k = 0; while (k < Math.min(bw, bh) / 2 && d[((y0 + k) * w + x0 + k) * 4 + 3] <= 128) k++;
+    return { canvas: out, ratio: bw / bh, fill: opaque / (bw * bh), rayon: Math.min(.5, k / .2929 / Math.min(bw, bh)) };
+  }
+  async function lireLogo(url) {
+    const img = new Image(); let svg = null;
+    if (/\.svg(\?|#|$)/i.test(url)) { svg = await (await fetch(url)).text(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); } else img.src = url;
+    await img.decode();
+    const nw = img.naturalWidth || 512, nh = img.naturalHeight || 512, k = svg ? 1024 / Math.max(nw, nh) : Math.min(1, 1024 / Math.max(nw, nh));
+    const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(nw * k)); cv.height = Math.max(1, Math.round(nh * k));
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    return { ...rogner(detourer(cv)), svg, url };
+  }
+  // Monogramme de secours (aucun logo trouvé) : pastille d'accent portant l'initiale du style
+  function logoRepli() {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 512, 512);
+    g.addColorStop(0, T('--accent-2') || '#888'); g.addColorStop(1, T('--accent') || '#444');
+    c.fillStyle = g; c.beginPath(); c.roundRect(0, 0, 512, 512, 112); c.fill();
+    c.fillStyle = '#fff'; c.font = `900 280px ${T('--font-title') || 'sans-serif'}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(((window.STYLE && window.STYLE.nom) || 'M').trim().charAt(0).toUpperCase(), 256, 280);
+    return { canvas: cv, ratio: 1, fill: 1, rayon: .22, svg: null, url: null, repli: true };
+  }
+  async function chargerLogo(base = '') {
+    const L = (window.STYLE && window.STYLE.logo) || {}, f = (!fondClair() && L.fichier_fond_sombre) || L.fichier;
+    for (const u of [f && 'style/' + f, 'assets/logo.png']) { if (!u) continue; try { return await lireLogo(base + u); } catch (e) { /* fichier absent : suivant */ } }
+    return logoRepli();
+  }
+  const logo = {
+    get: () => window.MotionLib.logo || null,
+    // Dessine le logo dans un <canvas> ; sans precharger, le charge puis le dessine (le rendu n'attend pas : appeler precharger)
+    into(cv) {
+      const paint = l => { cv.width = l.canvas.width; cv.height = l.canvas.height; cv.getContext('2d').drawImage(l.canvas, 0, 0); };
+      const l = window.MotionLib.logo;
+      if (l) { paint(l); return l; }
+      chargerLogo().then(x => { window.MotionLib.logo = window.MotionLib.logo || x; paint(window.MotionLib.logo); });
+      return null;
+    },
+  };
+
   // Kit 2D « fil rouge » : dégradés et lueur partagés (un seul <defs> par page), texte avec mot clé en dégradé.
   //   fr.defs() puis, dans le SVG (viewBox 0 0 480 270) : stroke="url(#ml-grad)", fill="url(#ml-grad-d)", filter="url(#ml-glow)".
   //   fr.rich('Une idée d\'*appli*.', cls) → HTML, le mot entre * en .fr-a (ou cls, ex. 'gv-a'). « / » = retour à la ligne.
@@ -288,7 +367,7 @@
   const icon = (n, cls = '') => `<svg class="ml-ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${(LUCIDE[n] || LUCIDE.sparkles).split('|').map(d => `<path d="${d}"/>`).join('')}</svg>`;
 
   // kit passé à chaque factory : kit.M est relu à chaque accès (window.STYLE peut arriver après le moteur)
-  const kit = { T, ICON_BOLT, CURSOR, threeKit, kit3d, esc, span, vie, fondClair, fr, icon, get M() { return motion(); } };
+  const kit = { T, ICON_BOLT, CURSOR, threeKit, kit3d, esc, span, vie, fondClair, fr, icon, logo, get M() { return motion(); } };
   const registry = new Map();
 
   // Repli quand style.css n'est pas chargé : window.STYLE_TOKENS ({ bg: '#…', accent: '#…' } ou { '--bg': … })
@@ -334,16 +413,18 @@
     register(id, factory) { registry.set(id, { id, ...factory(kit) }); },
     get: id => registry.get(id),
     list: () => [...registry.values()],
-    // À attendre une fois par la page, après window.THREE et avant tout mount : photo de studio HDRI (realiste())
-    // et modèles 3D déclarés par les presets (modeles: ['assets/models/x.glb'], lus par MotionLib.modeles[url]).
-    // base = dossier qui contient assets/ (même dossier que la page par défaut).
+    // À attendre une fois par la page, après window.THREE (si présent) et avant tout mount : photo de studio HDRI (realiste()),
+    // logo du style (MotionLib.logo, lu par les presets « Logo & marque ») et modèles 3D : ceux que déclarent les presets
+    // (modeles: ['assets/models/x.glb'], lus par MotionLib.modeles[url]) et ceux de la page (data-modele="style/modeles/x.glb").
+    // base = dossier qui contient assets/ et style/ (même dossier que la page par défaut).
     async precharger({ base = '', hdri = 'assets/hdri/studio_small_09_1k.hdr' } = {}) {
       const THREE = window.THREE;
-      if (THREE.HDRLoader && hdri) this.hdri = await new THREE.HDRLoader().loadAsync(base + hdri).catch(() => null);
+      if (THREE && THREE.HDRLoader && hdri) this.hdri = await new THREE.HDRLoader().loadAsync(base + hdri).catch(() => null);
+      this.logo = await chargerLogo(base).catch(() => null) || logoRepli();
       this.modeles = this.modeles || {};
-      if (THREE.GLTFLoader) {
+      if (THREE && THREE.GLTFLoader) {
         const gl = new THREE.GLTFLoader();
-        const urls = [...new Set(this.list().flatMap(a => a.modeles || []))].filter(u => !this.modeles[u]);
+        const urls = [...new Set([...this.list().flatMap(a => a.modeles || []), ...[...document.querySelectorAll('[data-modele]')].map(e => e.getAttribute('data-modele'))])].filter(u => u && !this.modeles[u]);
         await Promise.all(urls.map(async u => { this.modeles[u] = await gl.loadAsync(base + u).catch(() => null); }));
       }
     },

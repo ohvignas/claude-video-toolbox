@@ -12,6 +12,8 @@
  *   Toujours entrée → vie → sortie (jamais un plan figé), timeline finie, couleurs en var(--…) / T('--…').
  *   Outils du kit : span(r, tl, d) = durée du clip hôte ; vie(tl, D, fn, { M, fin }) = calque piloté par le temps
  *   avec enveloppe entrée / sortie (fonds, lumières) ; fondClair() ; threeKit(r) / kit3d (3D) ; fr, icon, esc.
+ *   logo : le logo du style (voir plus bas) ; logo.get() = { canvas, ratio, fill, rayon, svg } une fois MotionLib.precharger() attendu,
+ *   logo.into(<canvas>) le dessine (même sans precharger, en différé).
  *
  * Utilisation (galerie ou composition HyperFrames) :
  *   <link rel="stylesheet" href="style/style.css"> <script src="style/style.js"></script>   // tokens + window.STYLE
@@ -238,6 +240,83 @@
     return (.2126 * v[0] + .7152 * v[1] + .0722 * v[2]) / 255 > .5;
   }
 
+  // Logo du style : window.STYLE.logo (fichier, fichier_fond_sombre) dans style/ ; repli assets/logo.png du plugin, puis un monogramme.
+  // Chargé une fois par MotionLib.precharger() (décodé : le rendu image par image ne l'attend jamais), mis dans MotionLib.logo :
+  //   { canvas, ratio (L/H), fill (part du rectangle englobant qui est opaque), rayon (coin arrondi, 0 → 0,5 de min(L, H)), svg (texte si le logo est un .svg) }.
+  // Un PNG à fond blanc opaque (icône d'appli sans transparence) est détouré : fond relié aux bords rendu transparent, liseré adouci.
+  function detourer(cv) {
+    const ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
+    let im; try { im = ctx.getImageData(0, 0, w, h); } catch (e) { return cv; }   // canvas « teinté » (file://) : logo laissé tel quel
+    const d = im.data, blanc = p => d[p * 4 + 3] > 200 && Math.min(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) >= 232;
+    if (![0, w - 1, (h - 1) * w, h * w - 1].every(blanc)) return cv;
+    const vu = new Uint8Array(w * h), pile = [], push = p => { if (!vu[p] && blanc(p)) { vu[p] = 1; pile.push(p); } };
+    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+    while (pile.length) { const p = pile.pop(), x = p % w; if (x > 0) push(p - 1); if (x < w - 1) push(p + 1); if (p >= w) push(p - w); if (p < w * h - w) push(p + w); }
+    const near = (p, m) => { const x = p % w; return (x > 0 && m[p - 1]) || (x < w - 1 && m[p + 1]) || (p >= w && m[p - w]) || (p < w * h - w && m[p + w]); };
+    const r1 = new Uint8Array(w * h), r2 = new Uint8Array(w * h);
+    for (let p = 0; p < w * h; p++) if (!vu[p] && near(p, vu)) r1[p] = 1;
+    for (let p = 0; p < w * h; p++) if (!vu[p] && !r1[p] && near(p, r1)) r2[p] = 1;
+    for (let p = 0; p < w * h; p++) {
+      const i = p * 4;
+      if (vu[p]) { d[i + 3] = 0; continue; }
+      if (!r1[p] && !r2[p]) continue;
+      // Pixel de bord = mélange du logo et du blanc : alpha d'après la blancheur, couleur « dé-mélangée »
+      const a = Math.max(.04, Math.min(1, (255 - Math.min(d[i], d[i + 1], d[i + 2])) / 215));
+      for (let c = 0; c < 3; c++) d[i + c] = Math.max(0, Math.min(255, (d[i + c] - 255 * (1 - a)) / a));
+      d[i + 3] = Math.round(255 * a);
+    }
+    ctx.putImageData(im, 0, 0); return cv;
+  }
+  // Rogne au rectangle englobant des pixels visibles ; mesure remplissage et rayon des coins
+  function rogner(cv) {
+    const w = cv.width, h = cv.height; let d;
+    try { d = cv.getContext('2d').getImageData(0, 0, w, h).data; } catch (e) { return { canvas: cv, ratio: w / h, fill: 1, rayon: 0 }; }
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return { canvas: cv, ratio: w / h, fill: 1, rayon: 0 };
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1, out = document.createElement('canvas'); out.width = bw; out.height = bh;
+    out.getContext('2d').drawImage(cv, x0, y0, bw, bh, 0, 0, bw, bh);
+    let opaque = 0; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (d[(y * w + x) * 4 + 3] > 128) opaque++;
+    // Coin arrondi : le premier pixel opaque sur la diagonale du coin est à r·(1 − 1/√2) de chaque bord
+    let k = 0; while (k < Math.min(bw, bh) / 2 && d[((y0 + k) * w + x0 + k) * 4 + 3] <= 128) k++;
+    return { canvas: out, ratio: bw / bh, fill: opaque / (bw * bh), rayon: Math.min(.5, k / .2929 / Math.min(bw, bh)) };
+  }
+  async function lireLogo(url) {
+    const img = new Image(); let svg = null;
+    if (/\.svg(\?|#|$)/i.test(url)) { svg = await (await fetch(url)).text(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); } else img.src = url;
+    await img.decode();
+    const nw = img.naturalWidth || 512, nh = img.naturalHeight || 512, k = svg ? 1024 / Math.max(nw, nh) : Math.min(1, 1024 / Math.max(nw, nh));
+    const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(nw * k)); cv.height = Math.max(1, Math.round(nh * k));
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    return { ...rogner(detourer(cv)), svg, url };
+  }
+  // Monogramme de secours (aucun logo trouvé) : pastille d'accent portant l'initiale du style
+  function logoRepli() {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 512, 512);
+    g.addColorStop(0, T('--accent-2') || '#888'); g.addColorStop(1, T('--accent') || '#444');
+    c.fillStyle = g; c.beginPath(); c.roundRect(0, 0, 512, 512, 112); c.fill();
+    c.fillStyle = '#fff'; c.font = `900 280px ${T('--font-title') || 'sans-serif'}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(((window.STYLE && window.STYLE.nom) || 'M').trim().charAt(0).toUpperCase(), 256, 280);
+    return { canvas: cv, ratio: 1, fill: 1, rayon: .22, svg: null, url: null, repli: true };
+  }
+  async function chargerLogo(base = '') {
+    const L = (window.STYLE && window.STYLE.logo) || {}, f = (!fondClair() && L.fichier_fond_sombre) || L.fichier;
+    for (const u of [f && 'style/' + f, 'assets/logo.png']) { if (!u) continue; try { return await lireLogo(base + u); } catch (e) { /* fichier absent : suivant */ } }
+    return logoRepli();
+  }
+  const logo = {
+    get: () => window.MotionLib.logo || null,
+    // Dessine le logo dans un <canvas> ; sans precharger, le charge puis le dessine (le rendu n'attend pas : appeler precharger)
+    into(cv) {
+      const paint = l => { cv.width = l.canvas.width; cv.height = l.canvas.height; cv.getContext('2d').drawImage(l.canvas, 0, 0); };
+      const l = window.MotionLib.logo;
+      if (l) { paint(l); return l; }
+      chargerLogo().then(x => { window.MotionLib.logo = window.MotionLib.logo || x; paint(window.MotionLib.logo); });
+      return null;
+    },
+  };
+
   // Kit 2D « fil rouge » : dégradés et lueur partagés (un seul <defs> par page), texte avec mot clé en dégradé.
   //   fr.defs() puis, dans le SVG (viewBox 0 0 480 270) : stroke="url(#ml-grad)", fill="url(#ml-grad-d)", filter="url(#ml-glow)".
   //   fr.rich('Une idée d\'*appli*.', cls) → HTML, le mot entre * en .fr-a (ou cls, ex. 'gv-a'). « / » = retour à la ligne.
@@ -289,7 +368,7 @@
   const icon = (n, cls = '') => `<svg class="ml-ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${(LUCIDE[n] || LUCIDE.sparkles).split('|').map(d => `<path d="${d}"/>`).join('')}</svg>`;
 
   // kit passé à chaque factory : kit.M est relu à chaque accès (window.STYLE peut arriver après le moteur)
-  const kit = { T, ICON_BOLT, CURSOR, threeKit, kit3d, esc, span, vie, fondClair, fr, icon, get M() { return motion(); } };
+  const kit = { T, ICON_BOLT, CURSOR, threeKit, kit3d, esc, span, vie, fondClair, fr, icon, logo, get M() { return motion(); } };
   const registry = new Map();
 
   // Repli quand style.css n'est pas chargé : window.STYLE_TOKENS ({ bg: '#…', accent: '#…' } ou { '--bg': … })
@@ -335,16 +414,18 @@
     register(id, factory) { registry.set(id, { id, ...factory(kit) }); },
     get: id => registry.get(id),
     list: () => [...registry.values()],
-    // À attendre une fois par la page, après window.THREE et avant tout mount : photo de studio HDRI (realiste())
-    // et modèles 3D déclarés par les presets (modeles: ['assets/models/x.glb'], lus par MotionLib.modeles[url]).
-    // base = dossier qui contient assets/ (même dossier que la page par défaut).
+    // À attendre une fois par la page, après window.THREE (si présent) et avant tout mount : photo de studio HDRI (realiste()),
+    // logo du style (MotionLib.logo, lu par les presets « Logo & marque ») et modèles 3D : ceux que déclarent les presets
+    // (modeles: ['assets/models/x.glb'], lus par MotionLib.modeles[url]) et ceux de la page (data-modele="style/modeles/x.glb").
+    // base = dossier qui contient assets/ et style/ (même dossier que la page par défaut).
     async precharger({ base = '', hdri = 'assets/hdri/studio_small_09_1k.hdr' } = {}) {
       const THREE = window.THREE;
-      if (THREE.HDRLoader && hdri) this.hdri = await new THREE.HDRLoader().loadAsync(base + hdri).catch(() => null);
+      if (THREE && THREE.HDRLoader && hdri) this.hdri = await new THREE.HDRLoader().loadAsync(base + hdri).catch(() => null);
+      this.logo = await chargerLogo(base).catch(() => null) || logoRepli();
       this.modeles = this.modeles || {};
-      if (THREE.GLTFLoader) {
+      if (THREE && THREE.GLTFLoader) {
         const gl = new THREE.GLTFLoader();
-        const urls = [...new Set(this.list().flatMap(a => a.modeles || []))].filter(u => !this.modeles[u]);
+        const urls = [...new Set([...this.list().flatMap(a => a.modeles || []), ...[...document.querySelectorAll('[data-modele]')].map(e => e.getAttribute('data-modele'))])].filter(u => u && !this.modeles[u]);
         await Promise.all(urls.map(async u => { this.modeles[u] = await gl.loadAsync(base + u).catch(() => null); }));
       }
     },
@@ -1396,5 +1477,612 @@ MotionLib.register('vignette-respirante', ({ span, fondClair }) => ({
     const o = { t: 0 };
     tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate: () => gsap.set(v, { x: W * .025 * Math.sin(2 * Math.PI * o.t / 11), y: H * .025 * Math.sin(2 * Math.PI * o.t / 7 + 1) }) }, 0);
     tl.to(v, { scale: 1.3, opacity: 0, duration: d, ease: M.easeOut }, D - d);
+  },
+}));
+
+// Logo 3D extrudé : la forme du logo du style est extrudée en volume (tranches empilées), tournée dans un studio réaliste (Three.js).
+// Extrusion : la silhouette (canal alpha du logo, après détourage d'un fond blanc) est empilée en 40 tranches de métal d'accent
+// sur la profondeur choisie, la face avant porte le logo en couleurs : marche pour n'importe quel PNG/SVG, sans lire de vecteur
+// (un .svg est rastérisé à 1024 px). Entrée : le logo tourne d'un tour (M.easeIn, 1,6 s au plus) en grossissant ×0,3 → 1.
+// Vie : balancier ±0,6 rad (période 6 s) qui montre l'épaisseur, léger tangage ±0,08, flottement ±0,04. Sortie : demi-tour et rétrécissement (M.easeOut).
+// 9:16 : caméra reculée pour garder le logo entier dans la largeur.
+MotionLib.register('logo-3d-extrude', ({ span, threeKit, logo }) => ({
+  cat: 'Logo & marque', name: 'Logo 3D extrudé', duree: 4.5,
+  use: 'Intro de marque : le logo en volume, qui tourne et accroche la lumière',
+  desc: 'Silhouette du logo du style extrudée en 40 tranches de métal d\'accent sur 0,5 de profondeur (réglable), face avant en couleurs ; arrive en tournant d\'un tour en ≤ 1,6 s (M.easeIn) et ×0,3 → 1 ; balancier ±0,6 rad (6 s), tangage ±0,08 ; sortie : demi-tour et rétrécissement (M.easeOut). Marche avec tout PNG ou SVG (silhouette par la transparence, fond blanc détouré). Rendu réaliste (HDRI, ombre douce).',
+  params: { profondeur: .5, tours: 1, lumiere: 160 },
+  three: true, html: '<canvas></canvas>',
+  build(r, tl, _T, p, M) {
+    const { THREE, scene, cam, realiste, col, seg } = threeKit(r);
+    const rendu = realiste({ sol: -1.6, tourne: (+p.lumiere || 0) * Math.PI / 180 });
+    const l = logo.get(), W = r.clientWidth || 480, H = r.clientHeight || 270, D = span(r, tl, 4.5);
+    const ratio = l ? l.ratio : 1, LH = Math.min(2.1, 3.3 / ratio), LW = LH * ratio, depth = Math.max(.05, +p.profondeur || .5), N = 40;
+    const tex = c => Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
+    // Silhouette blanche (alpha du logo) pour les tranches
+    const sil = document.createElement('canvas'); sil.width = l ? l.canvas.width : 4; sil.height = l ? l.canvas.height : 4;
+    const sc = sil.getContext('2d'); if (l) { sc.drawImage(l.canvas, 0, 0); sc.globalCompositeOperation = 'source-in'; sc.fillStyle = '#fff'; sc.fillRect(0, 0, sil.width, sil.height); }
+    const side = new THREE.MeshPhysicalMaterial({ color: col('--accent'), metalness: 1, roughness: .28, clearcoat: .6, map: tex(sil), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide });
+    const geo = new THREE.PlaneGeometry(LW, LH), g = new THREE.Group(); scene.add(g);
+    for (let i = 0; i < N; i++) { const m = new THREE.Mesh(geo, side); m.position.z = -depth * i / (N - 1); g.add(m); }
+    const front = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: l ? tex(l.canvas) : null, alphaTest: .35, alphaToCoverage: true, roughness: .35, metalness: .15, side: THREE.DoubleSide }));
+    front.position.z = .004; g.add(front);
+    g.position.z = depth / 2;
+    const camZ = Math.max(6.4, (LW * 1.6) / (2 * Math.tan(20 * Math.PI / 180) * (W / H))), dIn = Math.min(1.6, D * .35), dOut = Math.min(.6, D / 5);
+    const pose = t => {
+      const a = seg(t, 0, dIn, M.easeIn), z = seg(t, D - dOut, dOut, M.easeOut);
+      g.scale.setScalar(Math.max(.001, (.3 + .7 * a) * (1 - z * .85)));
+      g.rotation.y = (1 - a) * Math.PI * 2 * (+p.tours || 1) + Math.sin(2 * Math.PI * t / 6) * .6 * a + z * Math.PI / 2;
+      g.rotation.x = Math.sin(t * 1.1) * .08; g.position.y = Math.sin(t * 1.5) * .04 + .1;
+      cam.position.set(0, .1, camZ); cam.lookAt(0, 0, 0);
+    };
+    const o = { t: 0 };
+    tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate() { rendu.render(pose, o.t); } }, 0);
+    rendu.render(pose, 0);
+  },
+}));
+
+// Logo en lumière : le logo du style sort de l'ombre derrière un reflet blanc qui balaie de gauche à droite.
+// Le balayage est dessiné dans le canvas du logo (reflet limité à sa forme, jamais un rectangle), image par image.
+// Entrée : le front de révélation et le reflet (largeur 34 % du logo, incliné de 20°) traversent le logo en 1,1 s au plus (M.easeIn),
+// le logo s'allume de 35 % à 100 % de luminosité ; une traînée anamorphique (140 % de large, 1 % de haut) s'ouvre à la fin du balayage.
+// Vie : halo d'accent qui respire (période 4 s), lueur du contour, second reflet discret au 3/5 du clip, push-in 1,2 %/s (≤ 4 %).
+// Sortie : le logo s'éteint en flou 8 px (M.easeOut). Fond clair : la lueur est remplacée par une ombre portée d'accent.
+MotionLib.register('logo-lumiere', ({ span, vie, esc, logo, fondClair }) => ({
+  cat: 'Logo & marque', name: 'Logo en lumière', duree: 4.5,
+  use: 'Signature de fin sur fond sombre : le logo « s\'allume » au passage d\'un reflet',
+  desc: 'Reflet blanc incliné 20° (34 % du logo) qui balaie le logo du style en ≤ 1,1 s (M.easeIn) et le révèle derrière lui (luminosité 35 → 100 %) ; traînée anamorphique 140 % × 1 % à la fin du balayage ; halo qui respire (4 s), lueur du contour, second reflet à 60 % du clip, push-in 1,2 %/s (≤ 4 %) ; ligne de texte optionnelle ; sortie : extinction floue 8 px (M.easeOut). Logo : style/logos/, repli du plugin.',
+  params: { texte: '' },
+  html: (p, esc) => `<div class="lg ll"><i class="lg-halo"></i><div class="lg-stage" style="--r:${(logo.get() || { ratio: 1 }).ratio}"><canvas class="lg-c ll-c"></canvas></div><i class="ll-streak"></i>${p.texte ? `<div class="lg-n">${esc(p.texte)}</div>` : ''}</div>`,
+  build(r, tl, _T, p, M) {
+    const $ = s => r.querySelector(s), box = $('.lg'), stage = $('.lg-stage'), cv = $('.ll-c'), halo = $('.lg-halo'), streak = $('.ll-streak'), nm = $('.lg-n');
+    const D = span(r, tl, 4.5), clair = fondClair(), l = logo.get() || (logo.into(cv), null);
+    const dIn = Math.min(M.dur, D / 4), dOut = Math.min(.55, D / 6), sw = Math.min(1.1, D * .25), t0 = .15, eS = gsap.parseEase(M.easeIn);
+    const src = l && l.canvas, W = src ? src.width : 512, H = src ? src.height : 512;
+    cv.width = W; cv.height = H;
+    const c = cv.getContext('2d'), tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const q = tmp.getContext('2d');
+    cv.style.filter = clair ? 'drop-shadow(0 .6cqmin 1.6cqmin color-mix(in srgb, var(--accent) 45%, transparent))' : 'drop-shadow(0 0 2.2cqmin var(--glow))';
+    // Une passe de reflet : bande blanche inclinée de centre u (0 → 1 = bord gauche → bord droit), intensité a
+    const bande = (u, a) => {
+      const bw = W * .34, cx = (u * 1.5 - .25) * W, g = q.createLinearGradient(cx - bw / 2, 0, cx + bw / 2, 0);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${.85 * a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+      q.save(); q.globalCompositeOperation = 'source-atop'; q.translate(cx, H / 2); q.transform(1, 0, -Math.tan(20 * Math.PI / 180), 1, 0, 0); q.translate(-cx, -H / 2);
+      q.fillStyle = g; q.fillRect(cx - bw, -H, bw * 2, H * 3); q.restore();
+    };
+    const dessiner = t => {
+      if (!src) return;
+      const u = Math.max(0, Math.min(1, (t - t0) / sw)), s = eS(u), s2 = Math.max(0, Math.min(1, (t - D * .6) / .9));
+      q.clearRect(0, 0, W, H); q.globalCompositeOperation = 'source-over'; q.filter = `brightness(${(.35 + .65 * s).toFixed(3)})`; q.drawImage(src, 0, 0); q.filter = 'none';
+      // Révélation : tout ce qui est à droite du front est masqué (bord doux de 12 % de la largeur)
+      const fx = (s * 1.5 - .25) * W + W * .08, g = q.createLinearGradient(fx - W * .12, 0, fx, 0);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      q.globalCompositeOperation = 'destination-in'; q.fillStyle = g; q.fillRect(0, 0, W, H);
+      if (u > 0 && u < 1) bande(s, Math.sin(Math.PI * Math.min(1, u * 1.15)));
+      if (s2 > 0 && s2 < 1) bande(s2, .35 * Math.sin(Math.PI * s2));
+      c.clearRect(0, 0, W, H); c.drawImage(tmp, 0, 0);
+    };
+    if (nm) tl.fromTo(nm, { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: dIn, ease: M.easeIn }, t0 + sw);
+    tl.fromTo(streak, { opacity: 0, scaleX: .1 }, { keyframes: [{ opacity: .9, scaleX: 1, duration: .35, ease: M.easeIn }, { opacity: 0, scaleX: 1.15, duration: .6, ease: M.easeOut }] }, t0 + sw * .75)
+      .to([stage, nm].filter(Boolean), { opacity: 0, filter: 'blur(8px)', duration: dOut, ease: M.easeOut }, D - dOut);
+    vie(tl, D, (t, e) => {
+      dessiner(t);
+      gsap.set(halo, { opacity: e * (.75 + .25 * Math.sin(2 * Math.PI * t / 4)) * Math.min(1, Math.max(0, (t - t0) / sw)), scale: .9 + .1 * e });
+      gsap.set(box, { scale: 1 + Math.min(.04, .012 * t) });
+    }, { M });
+  },
+}));
+
+// Logo tracé : un trait lumineux dessine les contours du logo du style, puis le logo se remplit et la lueur s'installe.
+// Le logo vient du style (style/logos/, repli assets/logo.png du plugin ; MotionLib.precharger() le charge et détoure un fond blanc).
+// Contours : calculés sur le logo lui-même (marching squares sur 160 points : silhouette + formes intérieures), donc valables pour
+// n'importe quel PNG ou SVG (un .svg est rastérisé à 1024 px) ; sans lecture possible des pixels, repli : rectangle arrondi aux dimensions du logo.
+// Entrée : le trait s'écrit (au plus 1,4 s, M.easeIn, silhouette puis détails décalés de M.stagger × 2), une étincelle en pointe de trait ;
+// le logo se remplit (floue 8 → 0 px, ×1,04 → 1, M.dur, M.easeIn) et le trait s'efface. Vie : halo d'accent qui respire (période 4 s),
+// push-in 1,5 %/s (au plus 5 %). Sortie : fondu flou 8 px (M.easeOut).
+MotionLib.register('logo-trace', ({ span, vie, esc, logo }) => ({
+  cat: 'Logo & marque', name: 'Logo tracé', duree: 4.5,
+  use: 'Ouverture ou signature de fin : le logo s\'écrit au trait lumineux avant de se remplir',
+  desc: 'Trait d\'accent clair (≈ 1 % de la largeur du logo) qui suit les contours du logo du style (silhouette + formes intérieures, calculés sur 160 points) en ≤ 1,4 s (M.easeIn), étincelle en pointe ; remplissage du logo (flou 8 px → 0, M.dur) puis trait effacé ; halo qui respire (4 s), push-in 1,5 %/s (≤ 5 %), ligne de texte optionnelle (≥ --texte-min) ; sortie floue 8 px (M.easeOut). Logo : style/logos/, repli du plugin ; PNG à fond blanc détouré, SVG rastérisé.',
+  params: { texte: '' },
+  html: (p, esc) => `<div class="lg lt"><i class="lg-halo"></i><div class="lg-stage" style="--r:${(logo.get() || { ratio: 1 }).ratio}"><canvas class="lg-c"></canvas><svg class="lg-svg lt-svg" aria-hidden="true"></svg></div>${p.texte ? `<div class="lg-n">${esc(p.texte)}</div>` : ''}</div>`,
+  build(r, tl, _T, p, M) {
+    const $ = s => r.querySelector(s), box = $('.lg'), stage = $('.lg-stage'), cv = $('.lg-c'), svg = $('.lt-svg'), halo = $('.lg-halo'), nm = $('.lg-n');
+    const D = span(r, tl, 4.5), l = logo.into(cv) || { ratio: 1, rayon: .2, canvas: null };
+    // ── Contours : marching squares sur la grille G (alpha = silhouette, luminance seuillée par Otsu = formes intérieures)
+    const G = 160, gw = l.ratio >= 1 ? G : Math.round(G * l.ratio), gh = l.ratio >= 1 ? Math.round(G / l.ratio) : G, GW = gw + 2, GH = gh + 2;   // grille bordée d'une case vide : la silhouette se ferme
+    const lissage = pts => {   // courbe passant par les milieux des segments (coins légèrement arrondis)
+      const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], f = n => n.toFixed(2), n = pts.length;
+      let d = `M${m(pts[n - 1], pts[0]).map(f).join(' ')}`;
+      pts.forEach((q, i) => { const e = m(q, pts[(i + 1) % n]); d += `Q${f(q[0])} ${f(q[1])} ${f(e[0])} ${f(e[1])}`; });
+      return d + 'Z';
+    };
+    const rdp = (pts, eps) => {   // Douglas-Peucker (polyligne ouverte)
+      if (pts.length < 3) return pts;
+      const [a, b] = [pts[0], pts[pts.length - 1]], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+      let im = 0, dm = 0;
+      for (let i = 1; i < pts.length - 1; i++) { const d = Math.abs(dy * (pts[i][0] - a[0]) - dx * (pts[i][1] - a[1])) / L; if (d > dm) { dm = d; im = i; } }
+      return dm > eps ? rdp(pts.slice(0, im + 1), eps).slice(0, -1).concat(rdp(pts.slice(im), eps)) : [a, b];
+    };
+    function contours(F, ok, iso) {
+      const segs = [], key = (t, x, y) => t + x + ',' + y;
+      const val = (x, y) => F[y * GW + x], pt = (x0, y0, x1, y1) => { const a = val(x0, y0), b = val(x1, y1), t = (iso - a) / ((b - a) || 1e-6); return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]; };
+      for (let y = 0; y < GH - 1; y++) for (let x = 0; x < GW - 1; x++) {
+        if (ok && !(ok[y * GW + x] && ok[y * GW + x + 1] && ok[(y + 1) * GW + x] && ok[(y + 1) * GW + x + 1])) continue;
+        const i = (val(x, y) > iso ? 8 : 0) | (val(x + 1, y) > iso ? 4 : 0) | (val(x + 1, y + 1) > iso ? 2 : 0) | (val(x, y + 1) > iso ? 1 : 0);
+        const E = { T: [key('h', x, y), pt(x, y, x + 1, y)], R: [key('v', x + 1, y), pt(x + 1, y, x + 1, y + 1)], B: [key('h', x, y + 1), pt(x, y + 1, x + 1, y + 1)], L: [key('v', x, y), pt(x, y, x, y + 1)] };
+        const tab = { 1: ['LB'], 2: ['BR'], 3: ['LR'], 4: ['TR'], 5: ['TL', 'BR'], 6: ['TB'], 7: ['TL'], 8: ['TL'], 9: ['TB'], 10: ['TR', 'LB'], 11: ['TR'], 12: ['LR'], 13: ['BR'], 14: ['LB'] }[i] || [];
+        tab.forEach(s => segs.push([E[s[0]], E[s[1]]]));
+      }
+      const by = new Map(); segs.forEach((s, i) => s.forEach(e => { if (!by.has(e[0])) by.set(e[0], []); by.get(e[0]).push(i); }));
+      const used = new Uint8Array(segs.length), out = [];
+      for (let i = 0; i < segs.length; i++) {
+        if (used[i]) continue; used[i] = 1;
+        const line = [segs[i][0][1], segs[i][1][1]]; let end = segs[i][1][0], guard = 0;
+        for (;;) {
+          const nx = (by.get(end) || []).find(j => !used[j]); if (nx == null || guard++ > 20000) break;
+          used[nx] = 1; const s = segs[nx], o = s[0][0] === end ? s[1] : s[0]; line.push(o[1]); end = o[0];
+        }
+        out.push(line);
+      }
+      return out;
+    }
+    const traces = [];   // [{ d, len }]
+    try {
+      if (!l.canvas) throw 0;
+      const tmp = document.createElement('canvas'); tmp.width = GW; tmp.heiGHt = GH;
+      const c = tmp.getContext('2d', { willReadFrequently: true }); c.drawImage(l.canvas, 1, 1, GW - 2, GH - 2);
+      const px = c.getImageData(0, 0, GW, GH).data, A = new Float32Array(GW * GH), Y = new Float32Array(GW * GH), ok = new Uint8Array(GW * GH);
+      for (let i = 0; i < GW * GH; i++) { A[i] = px[i * 4 + 3] / 255; Y[i] = (.2126 * px[i * 4] + .7152 * px[i * 4 + 1] + .0722 * px[i * 4 + 2]) / 255; ok[i] = A[i] > .92 ? 1 : 0; }
+      // Seuil de luminance (Otsu) sur les pixels opaques
+      const hist = new Float32Array(32); let tot = 0; for (let i = 0; i < GW * GH; i++) if (ok[i]) { hist[Math.min(31, Y[i] * 32 | 0)]++; tot++; }
+      let sumAll = 0; hist.forEach((v, i) => sumAll += v * i); let wB = 0, sB = 0, best = 0, bi = -1;
+      for (let i = 0; i < 32; i++) { wB += hist[i]; if (!wB || wB === tot) continue; sB += hist[i] * i; const mB = sB / wB, mF = (sumAll - sB) / (tot - wB), v = wB * (tot - wB) * (mB - mF) ** 2; if (v > best) { best = v; bi = i; } }
+      const sets = [[contours(A, null, .5), 0]];
+      if (bi >= 0 && best / (tot * tot) > .01) sets.push([contours(Y, ok, (bi + 1) / 32), 1]);
+      sets.forEach(([cs, detail]) => cs.forEach(line => {
+        if (line.length < 18) return;
+        // Boucle fermée : coupée au point le plus éloigné du départ, chaque moitié simplifiée
+        let m = 0, dm = 0; line.forEach((q, i) => { const d = Math.hypot(q[0] - line[0][0], q[1] - line[0][1]); if (d > dm) { dm = d; m = i; } });
+        const s = rdp(line.slice(0, m + 1), .35).slice(0, -1).concat(rdp(line.slice(m).concat([line[0]]), .35).slice(0, -1)); if (s.length < 5) return;
+        traces.push({ d: lissage(s), detail });
+      }));
+    } catch (e) { /* pixels illisibles : repli rectangle arrondi */ }
+    if (!traces.length) { const rr = Math.min(GW, GH) * (l.rayon || .2); traces.push({ d: `M${rr} 1H${GW - rr}Q${GW - 1} 1 ${GW - 1} ${rr}V${GH - rr}Q${GW - 1} ${GH - 1} ${GW - rr} ${GH - 1}H${rr}Q1 ${GH - 1} 1 ${GH - rr}V${rr}Q1 1 ${rr} 1Z`, detail: 0 }); }
+    svg.setAttribute('viewBox', `1 1 ${gw} ${gh}`);
+    svg.innerHTML = traces.map(t => `<path d="${t.d}"/>`).join('') + '<circle class="lt-spark" r="1.7" cx="-9" cy="-9"/>';
+    const paths = [...svg.querySelectorAll('path')], spark = svg.querySelector('.lt-spark');
+    // ── Montage
+    const dIn = Math.min(M.dur, D / 4), draw = Math.min(1.4, D * .3), dOut = Math.min(.5, D / 6), st = M.stagger * 2, o = { u: 0 };
+    tl.fromTo(paths, { drawSVG: '0%' }, { drawSVG: '100%', duration: draw, ease: M.easeIn, stagger: i => traces[i].detail ? st : 0 }, .1)
+      .fromTo(o, { u: 0 }, { u: 1, duration: draw, ease: M.easeIn, onUpdate() {   // étincelle en pointe du trait principal
+        const L = paths[0].getTotalLength(), q = paths[0].getPointAtLength(Math.max(0, o.u * L - .01));
+        spark.setAttribute('cx', q.x.toFixed(2)); spark.setAttribute('cy', q.y.toFixed(2)); spark.style.opacity = o.u < .995 ? 1 : 0;
+      } }, .1)
+      .fromTo(cv, { opacity: 0, filter: 'blur(8px)', scale: 1.04 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: dIn, ease: M.easeIn }, .1 + draw * .8)
+      .to(paths, { opacity: 0, duration: dIn, ease: M.easeOut }, .1 + draw * .8 + dIn * .6)
+      .fromTo(svg, { filter: 'drop-shadow(0 0 2px var(--accent))' }, { filter: 'drop-shadow(0 0 5px var(--accent-light))', duration: draw, ease: 'none' }, .1)
+      .to([stage, nm].filter(Boolean), { opacity: 0, filter: 'blur(8px)', duration: dOut, ease: M.easeOut }, D - dOut);
+    if (nm) tl.fromTo(nm, { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: dIn, ease: M.easeIn }, .1 + draw + .1);
+    vie(tl, D, (t, e) => {
+      gsap.set(halo, { opacity: e * (.8 + .2 * Math.sin(2 * Math.PI * t / 4)) * Math.min(1, t / (draw + .2)), scale: .9 + .1 * e });
+      gsap.set(box, { scale: 1 + Math.min(.05, .015 * t) });
+    }, { M });
+  },
+}));
+
+// Signature logo : le logo du style tourne et se pose, un reflet le traverse, le nom s'écrit lettre à lettre dessous.
+// Entrée : logo ×0,4 → 1, rotation −20° → 0, flou 12 → 0 px (0,9 s au plus, ressort back.out(1.6)) ; reflet blanc qui traverse le logo
+// (0,8 s, M.easeIn, limité à sa forme) ; nom lettre à lettre (M.stagger / 2 + 0,01 s par lettre, flou 6 → 0 px, M.easeIn), puis ligne de texte.
+// Vie : le logo flotte (±1,2 % de sa hauteur, période 3,4 s) et sa lueur respire ; push-in 1 %/s (≤ 4 %).
+// Sortie : tout grossit de 6 % en se floutant (10 px) et s'efface (M.easeOut).
+MotionLib.register('signature-logo', ({ span, vie, esc, logo }) => ({
+  cat: 'Logo & marque', name: 'Signature logo', duree: 4,
+  use: 'Intro ou outro de film : logo + nom de la marque',
+  desc: 'Logo du style (≈ 36 % de la largeur, 56 % en 9:16) qui arrive en tournant de −20° et grossit ×0,4 → 1 (≤ 0,9 s, back.out(1.6)), reflet qui le traverse en 0,8 s (M.easeIn), nom (≥ --titre-min en 16:9) écrit lettre à lettre (M.stagger / 2 + 0,01 s) avec ligne de texte optionnelle (≥ --texte-min) ; logo qui flotte de ±1,2 % (3,4 s), push-in 1 %/s (≤ 4 %) ; sortie : ×1,06 et flou 10 px (M.easeOut). Logo : style/logos/, repli du plugin.',
+  params: { nom: 'Votre marque', ligne: '' },
+  signature: { ease: 'back.out(1.6)', raison: 'Le logo se pose comme un objet qui rebondit : un léger dépassement, puis il s\'immobilise.' },
+  html: (p, esc) => `<div class="lg sg"><i class="lg-halo"></i><div class="lg-stage sg-stage" style="--r:${(logo.get() || { ratio: 1 }).ratio}"><canvas class="lg-c"></canvas><canvas class="lg-c sg-gl"></canvas></div><div class="lg-n sg-nm">${esc(p.nom)}</div>${p.ligne ? `<div class="sg-l">${esc(p.ligne)}</div>` : ''}</div>`,
+  build(r, tl, _T, p, M) {
+    const $ = s => r.querySelector(s), box = $('.lg'), stage = $('.sg-stage'), cv = $('.lg-c'), gl = $('.sg-gl'), halo = $('.lg-halo'), nm = $('.sg-nm'), ln = $('.sg-l');
+    const D = span(r, tl, 4), l = logo.into(cv), dIn = Math.min(.9, D / 4), dOut = Math.min(.5, D / 6);
+    const chars = SplitText.create(nm, { type: 'chars' }).chars;
+    // Reflet : bande blanche inclinée, découpée dans la forme du logo (destination-in), jouée par la timeline
+    const W = l ? l.canvas.width : 512, H = l ? l.canvas.height : 512; gl.width = W; gl.height = H;
+    const g = gl.getContext('2d'), o = { u: 0 }, eS = gsap.parseEase(M.easeIn);
+    const reflet = u => {
+      g.clearRect(0, 0, W, H); if (!l || u <= 0 || u >= 1) return;
+      const bw = W * .3, cx = (eS(u) * 1.5 - .25) * W, gr = g.createLinearGradient(cx - bw / 2, 0, cx + bw / 2, 0);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.globalCompositeOperation = 'source-over'; g.save(); g.translate(cx, H / 2); g.transform(1, 0, -.36, 1, 0, 0); g.translate(-cx, -H / 2);
+      g.fillStyle = gr; g.fillRect(cx - bw, -H, bw * 2, H * 3); g.restore();
+      g.globalCompositeOperation = 'destination-in'; g.drawImage(l.canvas, 0, 0);
+    };
+    tl.fromTo(stage, { scale: .4, rotation: -20, opacity: 0, filter: 'blur(12px)' }, { scale: 1, rotation: 0, opacity: 1, filter: 'blur(0px)', duration: dIn, ease: 'back.out(1.6)' }, 0)
+      .fromTo(o, { u: 0 }, { u: 1, duration: .8, ease: 'none', onUpdate: () => reflet(o.u) }, dIn * .7)
+      .fromTo(chars, { opacity: 0, y: 10, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: M.dur / 2, ease: M.easeIn, stagger: Math.min(M.stagger / 2 + .01, D * .3 / Math.max(1, chars.length)) }, dIn * .8)
+      .to([box.querySelector('.lg-stage'), nm, ln].filter(Boolean), { scale: 1.06, opacity: 0, filter: 'blur(10px)', duration: dOut, ease: M.easeOut }, D - dOut);
+    if (ln) tl.fromTo(ln, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: M.dur, ease: M.easeIn }, dIn + .5);
+    vie(tl, D, (t, e) => {
+      gsap.set(halo, { opacity: e * (.7 + .3 * Math.sin(2 * Math.PI * t / 3.4)) * Math.min(1, t / dIn), scale: .9 + .1 * e });
+      gsap.set(cv, { y: `${(1.2 * Math.sin(2 * Math.PI * t / 3.4)).toFixed(3)}%` });
+      gsap.set(box, { scale: 1 + Math.min(.04, .01 * t) });
+    }, { M });
+  },
+}));
+
+// Signature logo 3D : le logo du style devient un objet laqué épais qui arrive en tournant dans un studio (Three.js, rendu réaliste :
+// HDRI, ombre douce, flou de mouvement), cerclé de chrome ; le nom s'écrit lettre à lettre dessous.
+// Entrée : le logo tourne d'un tour (−2π → 0) en grossissant ×0 → 1 (1,2 s au plus, ressort back.out(1.6)) ; l'anneau chrome grandit (M.easeIn) ;
+// le nom s'écrit à 0,045 s par lettre. Vie : les reflets du studio glissent (lacet ±0,35 rad, période 7 s), le logo flotte de ±0,05.
+// Sortie : le logo rétrécit, le nom s'efface en descendant de 0,3 (M.easeOut). Icône sans transparence : le logo est la face d'une tuile
+// chromée ; logo transparent (marque seule) : il est posé sur une tuile de verre. 9:16 : caméra reculée pour tenir dans la largeur.
+MotionLib.register('signature-logo-3d', ({ span, threeKit, logo }) => ({
+  cat: 'Logo & marque', name: 'Signature logo 3D', duree: 4.2,
+  use: 'Fin de vidéo, signature, intro de marque en version premium',
+  desc: 'Logo du style en tuile laquée de 0,34 d\'épaisseur (1,35 de haut ; verre sous une marque transparente, chrome autour d\'une icône) qui arrive en tournant d\'un tour en ≤ 1,2 s (back.out(1.6)), anneau chrome ×0 → 1 (M.easeIn), nom (corps 0,34) écrit à 0,045 s/lettre ; lacet ±0,35 rad (7 s), flottement ±0,05 ; sortie : rétrécissement et nom qui descend de 0,3 (M.easeOut). Rendu réaliste (HDRI, ombre, flou de mouvement).',
+  params: { nom: 'Votre marque', lumiere: 200 },
+  signature: { ease: 'back.out(1.6)', raison: 'Le logo se pose comme un objet qui rebondit : un léger dépassement, puis il s\'immobilise.' },
+  three: true, html: '<canvas></canvas>',
+  build(r, tl, T, p, M) {
+    const { THREE, scene, cam, realiste, mats, slab, face, font, seg } = threeKit(r);
+    const rendu = realiste({ sol: -1.45, tourne: (+p.lumiere || 0) * Math.PI / 180 });
+    const l = logo.get(), W = r.clientWidth || 480, H = r.clientHeight || 270, D = span(r, tl, 4.2), NAME = String(p.nom);
+    const ratio = l ? l.ratio : 1, plein = !l || l.fill > .85, LH = 1.35, LW = Math.min(2.6, LH * ratio);
+    const g = new THREE.Group(); g.position.y = .42; scene.add(g);
+    const pw = plein ? LW : Math.max(1.5, LW * 1.25), ph = plein ? LH : Math.max(1.5, LH * 1.25);
+    g.add(slab(pw, ph, .34, plein ? Math.min(pw, ph) * (l ? l.rayon : .2) : .3, plein ? mats.chrome() : mats.card()));
+    const lg = face(plein ? pw : LW, plein ? ph : LH, c => { if (l) c.drawImage(l.canvas, 0, 0, plein ? pw : LW, plein ? ph : LH); }, 300);
+    lg.position.z = .172; g.add(lg);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(Math.max(pw, ph) * .78, .03, 16, 96), mats.chrome()); ring.position.set(0, .42, -.2); scene.add(ring);
+    const mc = document.createElement('canvas').getContext('2d'); mc.font = font('--font-title', 800, 100);
+    const nameW = mc.measureText(NAME).width / 100 * .34;
+    const nm = face(Math.max(2, nameW + .4), .6, (c, n = 0) => {
+      c.font = font('--font-title', 800, .34); c.textAlign = 'left'; c.textBaseline = 'middle';
+      const w = c.measureText(NAME).width; c.fillStyle = T('--text'); c.fillText(NAME.slice(0, n), (Math.max(2, nameW + .4)) / 2 - w / 2, .3);
+    }, 300);
+    const NY = .42 - Math.max(pw, ph) * .78 - .3; nm.position.y = NY; scene.add(nm);
+    // Caméra : la plus large des deux (logo + anneau, nom) tient dans la largeur visible
+    const need = Math.max(Math.max(pw, ph) * 1.7, nameW + .6), camZ = Math.max(6, need / (2 * Math.tan(20 * Math.PI / 180) * (W / H)));
+    const dIn = Math.min(1.2, D * .3), dOut = Math.min(.5, D / 6), CPS = .045; let last = -1;
+    const pose = t => {
+      const a = seg(t, 0, dIn, 'back.out(1.6)'), z = seg(t, D - dOut, dOut, M.easeOut);
+      const n = Math.max(0, Math.min(NAME.length, Math.floor((t - dIn * .75) / CPS)));
+      if (n !== last) { last = n; nm.userData.update(n); }
+      g.scale.setScalar(Math.max(.001, a * (1 - z)));
+      g.rotation.y = (1 - a) * -Math.PI * 2 + Math.sin(2 * Math.PI * t / 7) * .35; g.rotation.x = Math.sin(t * 1.2) * .08;
+      g.position.y = .42 + Math.sin(t * 1.6) * .05;
+      ring.scale.setScalar(Math.max(.001, seg(t, .3, 1, M.easeIn) * (1 - z))); ring.rotation.set(Math.sin(t * .8) * .25, Math.sin(t * .6) * .3, 0);
+      nm.material.opacity = Math.min(1, seg(t, dIn * .7, .2, M.easeIn)) * (1 - z); nm.position.y = NY - z * .3;
+      cam.position.set(0, 0, camZ); cam.lookAt(0, 0, 0);
+    };
+    const o = { t: 0 };
+    tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate() { rendu.render(pose, o.t); } }, 0);
+    rendu.render(pose, 0);
+  },
+}));
+
+// Easing signature : recadrage sur le plan en dessous, de la vue large vers un point de focale puis retour, sur la courbe de marque
+// cubic-bezier(.87,0,.13,1) (départ retenu, accélération, arrivée douce). Une fiche de la courbe avec un point qui la suit montre le réglage.
+// Caméra : agit sur les plans (.clip) posés sous ce preset ; la fiche de la courbe est sa seule image (`courbe` = non pour la masquer).
+// Entrée : attente de 0,5 s au plus, puis ×1,6 vers (30 %, 40 %) en 0,9 s sur la courbe de marque. Vie : tenue avec avance de 6 %.
+// Sortie : retour à la vue large en 0,9 s sur la même courbe ; la fiche entre et sort en fondu (M.dur, M.easeOut).
+MotionLib.register('easing-signature', ({ span, esc }) => { const SIG = 'cubic-bezier(.87,0,.13,1)'; return ({
+  cat: 'Caméra', name: 'Easing signature', duree: 5,
+  use: 'Référence de tous les recadrages : vue large → détail → retour',
+  desc: 'Recadrage ×1,6 (`zoom`) vers le point (30 %, 40 %) (`x`, `y`) en 0,9 s sur cubic-bezier(.87,0,.13,1), tenue avec avance de 6 %, retour en 0,9 s ; fiche de la courbe (carré 17 % de la largeur, 30 % en 9:16) avec un point qui la parcourt et ses quatre valeurs. Agit sur les plans du dessous ; carte de démonstration si rien dessous.',
+  params: { zoom: 1.6, x: 30, y: 40, courbe: true },
+  signature: { ease: SIG, raison: 'La courbe de marque : tous les recadrages du film partent et arrivent de la même façon.' },
+  html: (p, esc) => `<div class="cm-demo" data-layout-allow-occlusion data-layout-allow-overlap><div class="cm-d-t">Vue <b>large</b></div></div>${p.courbe ? `<div class="cmw" data-layout-allow-occlusion data-layout-allow-overlap><div class="es" data-layout-allow-occlusion data-layout-allow-overlap><svg viewBox="0 0 100 100" aria-hidden="true"><path class="es-g" d="M0 100H100M0 0V100"/><path class="es-c" d=""/><circle class="es-d" r="3.4" cx="0" cy="100"/></svg><div class="es-f" data-layout-allow-occlusion data-layout-allow-overlap>(.87, 0, .13, 1)</div></div></div>` : ''}`,
+  build(r, tl, _T, p, M) {
+    const clip = r.closest('.clip'), D = span(r, tl, 5), demo = r.querySelector('.cm-demo'), fiche = r.querySelector('.es');
+    const host = clip && clip.parentElement, s = clip ? +clip.dataset.start || 0 : 0, e = s + D, ti = clip ? +clip.dataset.trackIndex || 0 : 0;
+    let cibles = host ? [...host.children].filter(c => c !== clip && c.classList.contains('clip') && (+c.dataset.trackIndex || 0) < ti && (+c.dataset.start || 0) < e && (+c.dataset.start || 0) + (+c.dataset.duration || 1e9) > s) : [];
+    if (!cibles.length) cibles = [demo]; else demo.style.display = 'none';
+    const sig = window.CustomEase ? CustomEase.create('ml-sig', SIG.slice(13, -1)) : M.easeIn, f = gsap.parseEase(sig);
+    const mv = .9, t0 = Math.min(.5, D * .1), tR = D - mv - .1, z = +p.zoom || 1.6, o = { u: 0 };
+    tl.fromTo(cibles, { scale: 1, transformOrigin: `${+p.x}% ${+p.y}%` }, { scale: z, duration: mv, ease: sig }, t0)
+      .to(cibles, { scale: z * 1.06, duration: Math.max(.1, tR - t0 - mv), ease: 'none' }, t0 + mv)
+      .to(cibles, { scale: 1, duration: mv, ease: sig }, tR);
+    if (fiche) {
+      const c = fiche.querySelector('.es-c'), dot = fiche.querySelector('.es-d');
+      c.setAttribute('d', 'M' + Array.from({ length: 41 }, (_, i) => `${(i * 2.5).toFixed(1)} ${(100 - 100 * f(i / 40)).toFixed(2)}`).join('L'));
+      const place = u => { dot.setAttribute('cx', (100 * u).toFixed(2)); dot.setAttribute('cy', (100 - 100 * f(u)).toFixed(2)); };
+      place(0);
+      tl.fromTo(fiche, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: M.dur, ease: M.easeIn }, 0)
+        .fromTo(o, { u: 0 }, { u: 1, duration: mv, ease: 'none', onUpdate: () => place(o.u) }, t0)
+        .fromTo(o, { u: 0 }, { u: 1, duration: mv, ease: 'none', onUpdate: () => place(o.u) }, tR)
+        .to(fiche, { opacity: 0, duration: Math.min(.4, D / 8), ease: M.easeOut }, D - Math.min(.4, D / 8));
+    }
+  },
+}); });
+
+// Écran partagé : le plein écran se divise. Le plan du dessous (face cam) glisse dans la moitié basse, un panneau de motion entre en haut ; puis tout revient.
+// Caméra : agit sur les plans (.clip) posés sous ce preset ; le panneau du haut et le filet lumineux sont ses seules images.
+// Entrée : attente de 0,5 s au plus ; en 0,8 s sur la courbe de marque cubic-bezier(.87,0,.13,1) le plan descend de 25 % de la hauteur et est rogné
+// (25 % en haut et en bas : le sujet reste centré dans la moitié basse, sans déformation), le panneau descend du haut (−100 % → 0), le filet s'étire (0 → 100 %).
+// Vie : le contenu du panneau (titre, ligne, points) entre en cascade (M.dur, M.stagger), le plan avance de 4 % pendant la tenue. Sortie : le trajet inverse en 0,8 s.
+MotionLib.register('ecran-partage', ({ span, esc }) => { const SIG = 'cubic-bezier(.87,0,.13,1)'; return ({
+  cat: 'Caméra', name: 'Écran partagé', duree: 5,
+  use: 'Face cam en bas, motion, schéma ou titre en haut',
+  desc: 'Moitié haute : panneau (surface, titre ≥ --titre-min, ligne ≥ --texte-min, points d\'accent) qui descend en 0,8 s sur cubic-bezier(.87,0,.13,1) ; moitié basse : le plan du dessous décalé de 25 % et rogné sans déformation, sujet centré ; filet lumineux de 2 px à la jonction ; cascade du contenu (M.dur, M.stagger), avance de 4 % pendant la tenue ; retour en 0,8 s. Agit sur les plans du dessous ; carte de démonstration si rien dessous.',
+  params: { titre: 'Le *motion*', ligne: 'Ce qui s\'affiche en même temps' },
+  signature: { ease: SIG, raison: 'Courbe de marque : les deux moitiés se séparent avec un départ retenu et se posent sans rebond.' },
+  html: (p, esc) => `<div class="cm-demo" data-layout-allow-occlusion data-layout-allow-overlap><div class="face"></div></div><div class="sp" data-layout-allow-occlusion data-layout-allow-overlap><div class="sp-top"><i class="sp-dots"></i><div class="sp-t" data-layout-allow-occlusion data-layout-allow-overlap>${esc(p.titre).replace(/\*([^*]+)\*/g, '<span class="cm-a">$1</span>')}</div>${p.ligne ? `<div class="sp-s" data-layout-allow-occlusion data-layout-allow-overlap>${esc(p.ligne)}</div>` : ''}</div><i class="sp-line"></i></div>`,
+  build(r, tl, _T, p, M) {
+    const clip = r.closest('.clip'), D = span(r, tl, 5), demo = r.querySelector('.cm-demo'), top = r.querySelector('.sp-top'), line = r.querySelector('.sp-line');
+    const kids = [r.querySelector('.sp-t'), r.querySelector('.sp-s')].filter(Boolean), dots = r.querySelector('.sp-dots');
+    const host = clip && clip.parentElement, s = clip ? +clip.dataset.start || 0 : 0, e = s + D, ti = clip ? +clip.dataset.trackIndex || 0 : 0;
+    let cibles = host ? [...host.children].filter(c => c !== clip && c.classList.contains('clip') && (+c.dataset.trackIndex || 0) < ti && (+c.dataset.start || 0) < e && (+c.dataset.start || 0) + (+c.dataset.duration || 1e9) > s) : [];
+    if (!cibles.length) cibles = [demo]; else demo.style.display = 'none';
+    const sig = window.CustomEase ? CustomEase.create('ml-sig', SIG.slice(13, -1)) : M.easeIn;
+    const t0 = Math.min(.5, D * .12), mv = .8, tR = D - mv - .1;
+    tl.set(top, { yPercent: -100 }, 0).set(line, { scaleX: 0, transformOrigin: '0 50%' }, 0)
+      .fromTo(cibles, { yPercent: 0, clipPath: 'inset(0% 0% 0% 0%)' }, { yPercent: 25, clipPath: 'inset(25% 0% 25% 0%)', duration: mv, ease: sig }, t0)
+      .to(top, { yPercent: 0, duration: mv, ease: sig }, t0)
+      .to(line, { scaleX: 1, duration: mv, ease: sig }, t0)
+      .fromTo(kids, { opacity: 0, y: 14, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: M.dur, ease: M.easeIn, stagger: M.stagger * 2 }, t0 + mv * .6)
+      .fromTo(dots, { opacity: 0 }, { opacity: 1, duration: M.dur, ease: M.easeIn }, t0 + mv * .6)
+      .to(cibles, { scale: 1.04, duration: Math.max(.1, tR - t0 - mv), ease: 'none' }, t0 + mv)
+      .to(kids, { opacity: 0, duration: .25, ease: M.easeOut }, tR - .05)
+      .to(cibles, { yPercent: 0, scale: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: mv, ease: sig }, tR)
+      .to(top, { yPercent: -100, duration: mv, ease: sig }, tR)
+      .to(line, { scaleX: 0, transformOrigin: '100% 50%', duration: mv, ease: sig }, tR);
+  },
+}); });
+
+// Punch-in face cam : recadrage sec sur le plan en dessous pour insister sur une phrase, avec une légère secousse à l'impact et une légende.
+// Caméra : agit sur les plans (.clip) posés sous ce preset, pendant son clip ; la légende et le flash d'impact sont ses seules images.
+// Seul (rien dessous) : il recadre une carte de démonstration.
+// Entrée : attente de 0,6 s au plus, puis zoom ×1,35 en 0,3 s sur la courbe de marque cubic-bezier(.87,0,.13,1) autour du point de focale
+// (50 % de la largeur, 38 % de la hauteur : un visage) ; à l'impact, secousse amortie (±0,3 % en x, ±0,3° en rotation, plus forte si le style amortit peu, 0,3 s)
+// et flash blanc de 18 % qui retombe en 0,15 s ; légende qui monte de 20 px et se précise (M.dur, M.easeIn). Vie : le cadre continue d'avancer de 3 % pendant la tenue.
+// Sortie : retour à ×1 en 0,5 s sur la courbe de marque, légende effacée (M.easeOut).
+MotionLib.register('punch-in-face-cam', ({ span, esc }) => { const SIG = 'cubic-bezier(.87,0,.13,1)'; return ({
+  cat: 'Caméra', name: 'Punch-in face cam', duree: 3.6,
+  use: 'Insister sur un mot ou une phrase d\'une face cam',
+  desc: 'Recadrage sec ×1,35 (`zoom`) en 0,3 s sur cubic-bezier(.87,0,.13,1) autour d\'un visage (`focale` = 38 % depuis le haut), secousse amortie ±0,3 % / ±0,3° (0,3 s) et flash 18 % à l\'impact, légende (corps ≥ --texte-min, mot clé en accent clair, entre * *) qui monte de 20 px (M.dur), tenue avec avance de 3 %, retour en 0,5 s. Agit sur les plans du dessous ; carte de démonstration si rien dessous.',
+  params: { legende: 'C\'est *ça* le secret', zoom: 1.35, focale: 38, attente: .6 },
+  signature: { ease: SIG, raison: 'Courbe de marque : départ retenu, accélération franche, arrivée douce. Un recadrage qui claque sans rebondir.' },
+  html: (p, esc) => `<div class="cm-demo" data-layout-allow-occlusion data-layout-allow-overlap><div class="face"></div></div><div class="cmw" data-layout-allow-occlusion data-layout-allow-overlap><i class="cm-flash"></i><div class="cm-cap" data-layout-allow-occlusion data-layout-allow-overlap>${esc(p.legende).replace(/\*([^*]+)\*/g, '<span class="cm-a">$1</span>')}</div></div>`,
+  build(r, tl, _T, p, M) {
+    const clip = r.closest('.clip'), D = span(r, tl, 3.6), demo = r.querySelector('.cm-demo'), cap = r.querySelector('.cm-cap'), flash = r.querySelector('.cm-flash');
+    const host = clip && clip.parentElement, s = clip ? +clip.dataset.start || 0 : 0, e = s + D, ti = clip ? +clip.dataset.trackIndex || 0 : 0;
+    let cibles = host ? [...host.children].filter(c => c !== clip && c.classList.contains('clip') && (+c.dataset.trackIndex || 0) < ti && (+c.dataset.start || 0) < e && (+c.dataset.start || 0) + (+c.dataset.duration || 1e9) > s) : [];
+    if (!cibles.length) cibles = [demo]; else demo.style.display = 'none';
+    const sig = window.CustomEase ? CustomEase.create('ml-sig', SIG.slice(13, -1)) : M.easeIn;
+    const z = +p.zoom || 1.35, t0 = Math.min(+p.attente, D * .2), ret = Math.min(.5, D / 6), tR = D - ret - .05, amp = .3 + (1 - M.amort) * 1.2;
+    tl.set(cibles, { transformOrigin: `50% ${+p.focale}%` }, 0)
+      .fromTo(cibles, { scale: 1 }, { scale: z, duration: .3, ease: sig }, t0)
+      .fromTo(cibles, { xPercent: 0, rotation: 0 }, { keyframes: [{ xPercent: amp, rotation: amp, duration: .06 }, { xPercent: -amp * .7, rotation: -amp * .6, duration: .07 }, { xPercent: amp * .35, rotation: amp * .3, duration: .08 }, { xPercent: 0, rotation: 0, duration: .09 }] }, t0 + .3)
+      .to(cibles, { scale: z * 1.03, duration: Math.max(.1, tR - t0 - .3), ease: 'none' }, t0 + .3)
+      .to(cibles, { scale: 1, duration: ret, ease: sig }, tR)
+      .fromTo(flash, { opacity: .18 }, { opacity: 0, duration: .15, ease: M.easeOut }, t0 + .3)
+      .fromTo(cap, { opacity: 0, y: 20, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: M.dur, ease: M.easeIn }, t0 + .3)
+      .to(cap, { opacity: 0, filter: 'blur(6px)', duration: ret, ease: M.easeOut }, tR);
+  },
+}); });
+
+// Push-in lent : travelling avant continu sur le plan en dessous, pour qu'un plan fixe ne soit jamais figé.
+// Caméra : agit sur les plans (.clip) posés sous ce preset dans la composition, pendant la durée de son clip ; il n'ajoute aucune image.
+// Seul (galerie, rien dessous) : il fait avancer une carte de démonstration.
+// Entrée : le mouvement part tout de suite, sans à-coup (échelle 1 → 1,15, linéaire : une vitesse constante se lit comme un vrai travelling).
+// Vie : dérive latérale de 1 % de la largeur sur toute la durée, vers le côté opposé au point de focale. Sortie : le plan se termine au zoom final
+// (la coupe suivante repart de 1). Pour un retour en douceur, enchaîner avec punch-in-face-cam ou easing-signature.
+MotionLib.register('push-in-lent', ({ span, esc }) => ({
+  cat: 'Caméra', name: 'Push-in lent', duree: 5,
+  use: 'Face cam, plan fixe, titre statique : jamais un plan figé',
+  desc: 'Zoom continu linéaire de 1 à 1,15 (`zoom`) sur les plans du dessous pendant tout le clip, autour du point de focale `origine` (50 % 45 % par défaut), dérive latérale de 1 % (`derive`). Rien à l\'écran à part la démonstration quand il n\'y a rien dessous. Fonctionne sur n\'importe quel plan HyperFrames de piste inférieure (vidéo, titre, fond).',
+  params: { zoom: 1.15, derive: 1, origine: '50% 45%', cible: 'dessous' },
+  html: (p, esc) => '<div class="cm-demo" data-layout-allow-occlusion><div class="cm-d-t">Plan <b>vivant</b></div></div>',
+  build(r, tl, _T, p) {
+    const clip = r.closest('.clip'), D = span(r, tl, 5), demo = r.querySelector('.cm-demo');
+    const host = clip && clip.parentElement, s = clip ? +clip.dataset.start || 0 : 0, e = s + D, ti = clip ? +clip.dataset.trackIndex || 0 : 0;
+    // Plans visés : les autres .clip de la composition, sur une piste plus basse (ou tous avec cible=tout), qui se recouvrent avec celui-ci
+    let cibles = host ? [...host.children].filter(c => c !== clip && c.classList.contains('clip') && (p.cible === 'tout' || (+c.dataset.trackIndex || 0) < ti) && (+c.dataset.start || 0) < e && (+c.dataset.start || 0) + (+c.dataset.duration || 1e9) > s) : [];
+    if (!cibles.length) cibles = [demo]; else demo.style.display = 'none';
+    const z = +p.zoom || 1.15, dx = -(+p.derive || 0);
+    tl.fromTo(cibles, { scale: 1, xPercent: 0, transformOrigin: String(p.origine) }, { scale: z, xPercent: dx, duration: D, ease: 'none' }, 0);
+  },
+}));
+
+// Carte en verre orbitale : une carte de verre fumé portant un écran d'appli généré (titre, chiffre clé, courbe, lignes) flotte devant
+// des formes laquées floues ; la caméra tourne autour d'elle puis se pose de face (Three.js, rendu réaliste : HDRI, ombre douce, flou de mouvement).
+// Entrée : orbite de 1,4 rad → 0 et hauteur de caméra 1,5 → 0,15 (au plus 2 s, M.easeIn). Vie : la carte flotte (±0,05, période 3 s) et se balance
+// (±0,06 rad), les formes laquées derrière dérivent, la caméra respire (±0,15). Sortie : la carte bascule de 0,5 rad et file vers le haut (+2,2, M.easeOut).
+// 9:16 : caméra reculée pour tenir la carte (3,4 de large) dans la largeur ; capture d'écran réelle : voir `image`.
+MotionLib.register('carte-en-verre-orbitale', ({ span, threeKit }) => ({
+  cat: 'Objets 3D', name: 'Carte en verre orbitale', duree: 5,
+  use: 'Présenter un écran d\'appli, un chiffre clé, un tableau de bord',
+  desc: 'Carte de verre fumé 3,4 × 2,1 × 0,12 (coins 0,18) avec écran généré (titre ≥ corps 0,1, chiffre clé 0,62 en accent clair, courbe, trois lignes), liseré lumineux de la couleur choisie ; la caméra orbite de 1,4 rad → 0 en ≤ 2 s (M.easeIn) puis se pose de face ; carte qui flotte ±0,05 et se balance ±0,06 rad ; formes laquées floues derrière ; sortie : bascule 0,5 rad et envol de 2,2 (M.easeOut). Rendu réaliste.',
+  params: { titre: 'Ventes du mois', chiffre: '+68%', couleur: 'accent', orbite: 1.4, lumiere: 160 },
+  three: true, html: '<canvas></canvas>',
+  build(r, tl, T, p, M) {
+    const { THREE, scene, cam, realiste, mats, slab, face, font, blobs, seg } = threeKit(r);
+    const rendu = realiste({ sol: -1.5, ombre: .35, tourne: (+p.lumiere || 0) * Math.PI / 180 });
+    const W = r.clientWidth || 480, H = r.clientHeight || 270, D = span(r, tl, 5), CW = 3.4, CH = 2.1, col = '--' + p.couleur;
+    const g = new THREE.Group(); scene.add(g);
+    // Formes laquées derrière la carte : leur flou à travers le verre fait le glassmorphisme
+    const halo = blobs({ spread: W < H ? .85 : 1.25, size: W < H ? .6 : .8, z: -1.3 });
+    g.add(slab(CW + .06, CH + .06, .1, .2, new THREE.MeshBasicMaterial({ color: T(col), toneMapped: false })));
+    g.children[0].position.z = -.05;
+    g.add(slab(CW, CH, .12, .18, mats.card()));
+    const ecran = face(CW - .3, CH - .3, c => {
+      const w = CW - .3, h = CH - .3;
+      c.fillStyle = T('--' + p.couleur); c.beginPath(); c.roundRect(0, 0, .22, .22, .06); c.fill();
+      c.font = font('--font-body', 600, .12); c.fillStyle = T('--muted'); c.textBaseline = 'middle'; c.fillText(p.titre, .34, .11);
+      c.font = font('--font-title', 800, .62); c.fillStyle = T('--accent-light'); c.textBaseline = 'alphabetic'; c.fillText(p.chiffre, 0, .98);
+      // Courbe : sparkline en pente douce, aire dégradée dessous
+      const pts = [.9, .78, .84, .62, .7, .46, .5, .3, .34, .12], x0 = w * .52, xw = w * .48, y0 = .3, yh = .78;
+      c.strokeStyle = T('--' + p.couleur); c.lineWidth = .045; c.lineCap = c.lineJoin = 'round'; c.beginPath();
+      pts.forEach((v, i) => c[i ? 'lineTo' : 'moveTo'](x0 + xw * i / 9, y0 + yh * v * .9)); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.16)';
+      [1.2, 1.46, 1.72].forEach((y, i) => { c.beginPath(); c.roundRect(0, y, w * (.82 - i * .22), .1, .05); c.fill(); });
+    }, 300);
+    ecran.position.set(0, 0, .063); g.add(ecran);
+    const camZ = Math.max(6, (CW * 1.3) / (2 * Math.tan(20 * Math.PI / 180) * (W / H))), dIn = Math.min(2, D * .4), dOut = Math.min(.6, D / 6);
+    const pose = t => {
+      const e = seg(t, 0, dIn, M.easeIn), z = seg(t, D - dOut, dOut, M.easeOut), a = (1 - e) * (+p.orbite || 0);
+      cam.position.set(Math.sin(a) * camZ + Math.sin(t * .5) * .15, (1 - e) * 1.5 + .15 + Math.sin(t * .7) * .05, Math.cos(a) * camZ); cam.lookAt(0, 0, 0);
+      halo(t);
+      g.position.y = Math.sin(2 * Math.PI * t / 3) * .05 + z * 2.2; g.rotation.x = -z * .5 + Math.sin(t * .8) * .03; g.rotation.y = Math.sin(t * .6) * .06;
+      g.scale.setScalar(Math.max(.001, e * .15 + .85 - z * .3));
+    };
+    const o = { t: 0 };
+    tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate() { rendu.render(pose, o.t); } }, 0);
+    rendu.render(pose, 0);
+  },
+}));
+
+// Icônes flottantes 3D : tuiles laquées épaisses portant un pictogramme (Three.js, rendu réaliste : HDRI, ombre douce, flou de mouvement).
+// Pictogrammes : Lucide 0.460.0 (ISC, lucide.dev) ; un tracé par élément SVG, séparés par « | ».
+// Entrée : chaque tuile jaillit de la profondeur (z −3 → posée, −0,6 en hauteur) en tournant (0,75 s, ressort back.out(1.6)), décalée de 0,12 s.
+// Vie : flottement ±0,06 (1,3 rad/s), les tuiles pivotent de ±0,1 rad pour que les reflets du studio glissent, caméra qui dérive ±0,2.
+// Sortie : les tuiles repartent vers l'extérieur (+2,5 en x, +0,8 en y, +1,5 en z) en rétrécissant de 70 % (0,55 s, M.easeOut).
+// Fusion (option, `fusion` = instant en s) : les tuiles glissent au centre, se fondent en une seule (`iconefin`, `labelfin`) : « une équipe → vous ».
+// Dispositions : `autour` = tuiles aux coins (centre libre pour un titre ; `zone` = droite : côté droit seulement) ; `ligne` = en rang avec légendes.
+MotionLib.register('icones-flottantes-3d', ({ span, threeKit }) => ({
+  cat: 'Objets 3D', name: 'Icônes flottantes 3D', duree: 3.5,
+  use: 'Habiller un titre (tuiles autour du texte), présenter des rôles ou des métiers (tuiles en ligne avec légende), puis les réunir en une seule',
+  desc: '9:16 : caméra reculée, emplacements resserrés en x et étirés en y. Tuiles laquées 0,9 × 0,9 × 0,3 (verre fumé, ou accent pour la tuile mise en avant `rose`) portant un pictogramme Lucide ; jaillissent de la profondeur en tournant (0,75 s, back.out(1.6), 0,12 s d\'écart), flottent ±0,06, pivotent ±0,1 rad, caméra ±0,2 ; sortie vers l\'extérieur en rétrécissant de 70 % (0,55 s, M.easeOut). `ligne` : rang centré avec légendes (corps 0,16) ; `autour` : coins, centre libre ; `fusion` : toutes se réunissent en une tuile. 32 pictogrammes (liste dans icones). Rendu réaliste.',
+  params: { icones: 'smartphone,lightbulb,sparkles,layers', labels: '', disposition: 'autour', rose: 1, fusion: 0, iconefin: 'user', labelfin: '', y: -0.5, zone: 'tout', lumiere: 160 },
+  signature: { ease: 'back.out(1.6)', raison: 'Les tuiles se posent comme des objets lancés : un léger dépassement, puis elles se stabilisent.' },
+  three: true, html: '<canvas></canvas>',
+  build(r, tl, T, p, M) {
+    const ICONS = {
+      'smartphone': 'M7.0 2.0h10.0a2.0 2.0 0 0 1 2.0 2.0v16.0a2.0 2.0 0 0 1 -2.0 2.0h-10.0a2.0 2.0 0 0 1 -2.0 -2.0v-16.0a2.0 2.0 0 0 1 2.0 -2.0z|M12 18h.01',
+      'lightbulb': 'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5|M9 18h6|M10 22h4',
+      'sparkles': 'M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z|M20 3v4|M22 5h-4|M4 17v2|M5 18H3',
+      'briefcase': 'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16|M4.0 6.0h16.0a2.0 2.0 0 0 1 2.0 2.0v10.0a2.0 2.0 0 0 1 -2.0 2.0h-16.0a2.0 2.0 0 0 1 -2.0 -2.0v-10.0a2.0 2.0 0 0 1 2.0 -2.0z',
+      'store': 'm2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7|M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8|M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4|M2 7h20|M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7',
+      'trending-up': 'M22 7 L13.5 15.5 L8.5 10.5 L2 17|M16 7 L22 7 L22 13',
+      'graduation-cap': 'M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z|M22 10v6|M6 12.5V16a6 3 0 0 0 12 0v-3.5',
+      'compass': 'm16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z|M2.0 12.0a10.0 10.0 0 1 0 20.0 0a10.0 10.0 0 1 0 -20.0 0',
+      'heart': 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z',
+      'palette': 'M13.0 6.5a0.5 0.5 0 1 0 1.0 0a0.5 0.5 0 1 0 -1.0 0|M17.0 10.5a0.5 0.5 0 1 0 1.0 0a0.5 0.5 0 1 0 -1.0 0|M8.0 7.5a0.5 0.5 0 1 0 1.0 0a0.5 0.5 0 1 0 -1.0 0|M6.0 12.5a0.5 0.5 0 1 0 1.0 0a0.5 0.5 0 1 0 -1.0 0|M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z',
+      'code': 'M16 18 L22 12 L16 6|M8 6 L2 12 L8 18',
+      'clapperboard': 'M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z|m6.2 5.3 3.1 3.9|m12.4 3.4 3.1 4|M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
+      'megaphone': 'm3 11 18-5v12L3 14v-3z|M11.6 16.8a3 3 0 1 1-5.8-1.6',
+      'user': 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2|M8.0 7.0a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0',
+      'users': 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2|M5.0 7.0a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0|M22 21v-2a4 4 0 0 0-3-3.87|M16 3.13a4 4 0 0 1 0 7.75',
+      'globe': 'M2.0 12.0a10.0 10.0 0 1 0 20.0 0a10.0 10.0 0 1 0 -20.0 0|M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20|M2 12h20',
+      'calendar': 'M8 2v4|M16 2v4|M5.0 4.0h14.0a2.0 2.0 0 0 1 2.0 2.0v14.0a2.0 2.0 0 0 1 -2.0 2.0h-14.0a2.0 2.0 0 0 1 -2.0 -2.0v-14.0a2.0 2.0 0 0 1 2.0 -2.0z|M3 10h18',
+      'message-circle': 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z',
+      'award': 'm15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526|M6.0 8.0a6.0 6.0 0 1 0 12.0 0a6.0 6.0 0 1 0 -12.0 0',
+      'badge-check': 'M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z|m9 12 2 2 4-4',
+      'clock': 'M2.0 12.0a10.0 10.0 0 1 0 20.0 0a10.0 10.0 0 1 0 -20.0 0|M12 6 L12 12 L16 14',
+      'map-pin': 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0|M9.0 10.0a3.0 3.0 0 1 0 6.0 0a3.0 3.0 0 1 0 -6.0 0',
+      'wand-sparkles': 'm21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72|m14 7 3 3|M5 6v4|M19 14v4|M10 2v2|M7 8H3|M21 16h-4|M11 3H9',
+      'mouse-pointer-click': 'M14 4.1 12 6|m5.1 8-2.9-.8|m6 12-1.9 2|M7.2 2.2 8 5.1|M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z',
+      'layers': 'm12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z|m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65|m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65',
+      'rocket': 'M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z|m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z|M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0|M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5',
+      'hammer': 'm15 12-8.373 8.373a1 1 0 1 1-3-3L12 9|m18 15 4-4|m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5',
+      'target': 'M2.0 12.0a10.0 10.0 0 1 0 20.0 0a10.0 10.0 0 1 0 -20.0 0|M6.0 12.0a6.0 6.0 0 1 0 12.0 0a6.0 6.0 0 1 0 -12.0 0|M10.0 12.0a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0',
+    };
+    const { THREE, scene, cam, realiste, mats, slab, face, font, seg } = threeKit(r);
+    const ligne = p.disposition === 'ligne', W = r.clientWidth || 480, H = r.clientHeight || 270, asp = W / H;
+    const R = realiste({ sol: ligne ? +p.y - 1.05 : -2.1, ombre: ligne ? .28 : .12, tourne: (+p.lumiere || 0) * Math.PI / 180 });
+    const D = span(r, tl, 3.5), list = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+    const ids = list(p.icones), labels = list(p.labels), n = ids.length, A = +p.rose - 1, tF = +p.fusion;
+    // Vertical (9:16) : caméra reculée (z 6 → 10,7) et emplacements resserrés en x (×0,5), étirés en y (×1,7) pour occuper la hauteur
+    const por = asp < 1, camZ = por ? 6 / Math.sqrt(asp / (16 / 9)) : 6, kx = por ? .5 : 1, ky = por ? 1.7 : 1, visW = 2 * Math.tan(20 * Math.PI / 180) * camZ * asp;
+    // Emplacements « autour » : coins et bords, le centre (bande du titre) reste libre
+    const SLOTS = [[-2.75, .95, .2, 1.05], [2.7, -.95, 0, 1.1], [2.55, 1.15, -.5, .88], [-2.55, -1.1, -.3, .92], [-1.05, 1.6, -.9, .7], [1.1, -1.65, -.7, .72]];
+    if (p.zone === 'droite') SLOTS.splice(0, 6, [2.75, 1.2, .1, 1], [2.95, -.15, -.4, .85], [2.6, -1.35, 0, .95], [1.55, 1.65, -.8, .7], [1.7, -1.75, -.7, .68], [3.1, .55, -1.2, .6]);
+    const step = Math.min(1.8, visW * .88 / Math.max(n, 1));
+    const icon = (id, fg) => (c, w) => {
+      c.save(); const s = w * .58 / 24; c.translate(w * .21, w * .21); c.scale(s, s);
+      c.strokeStyle = fg; c.lineWidth = 2.1; c.lineCap = 'round'; c.lineJoin = 'round';
+      (ICONS[id] || ICONS.sparkles).split('|').forEach(d => c.stroke(new Path2D(d))); c.restore();
+    };
+    const tile = (id, rose, size) => {
+      const g = new THREE.Group(), Wd = .9, Dp = .3;
+      g.add(slab(Wd, Wd, Dp, .22, rose ? mats.accent() : mats.card()));
+      const pic = face(Wd, Wd, c => icon(id, rose ? '#fff' : T('--accent'))(c, Wd), 300);
+      pic.position.z = Dp / 2 + .002; g.add(pic);
+      g.scale.setScalar(size); scene.add(g);
+      return g;
+    };
+    const items = ids.map((id, i) => {
+      const g = tile(id, i === A, ligne ? .85 : SLOTS[i % 6][3]), it = { g };
+      it.home = ligne ? [(i - (n - 1) / 2) * step, +p.y, 0] : [SLOTS[i % 6][0] * kx, SLOTS[i % 6][1] * ky, SLOTS[i % 6][2]];
+      it.t0 = .1 + i * .12; it.base = g.scale.x; it.i = i; it.sens = it.home[0] < 0 ? -1 : 1;
+      if (ligne && labels[i]) {
+        it.lab = face(1.8, .32, c => { c.font = font('--font-body', 500, .16); c.fillStyle = T('--text'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(labels[i], .9, .16); }, 320);
+        scene.add(it.lab);
+      }
+      return it;
+    });
+    let fus = null, fusLab = null;
+    if (tF) {
+      fus = { g: tile(p.iconefin, true, 1.25) };
+      if (p.labelfin) { fusLab = face(2, .4, c => { c.font = font('--font-title', 800, .26); c.fillStyle = T('--accent'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.labelfin, 1, .2); }, 320); scene.add(fusLab); }
+    }
+    const pose = t => {
+      const out = seg(t, D - .55, .55, M.easeOut), f = tF ? seg(t, tF, .8, M.easeIn) : 0;
+      items.forEach(it => {
+        const [hx, hy, hz] = it.home, a = seg(t, it.t0, .75, 'back.out(1.6)'), a2 = seg(t, it.t0, .6, M.easeIn);
+        let x = hx * (1 + (1 - a2) * .35), y = hy + (1 - a2) * -.6 + Math.sin(t * 1.3 + it.i * 1.7) * .06, z = hz - (1 - a2) * 3;
+        x += out * it.sens * 2.5; y += out * (hy >= 0 ? 1 : -1) * .8; z += out * 1.5;
+        x = x * (1 - f); y = y + (+p.y - y) * f;
+        it.g.position.set(x, y, z);
+        it.g.rotation.set(.18 + Math.sin(t * .9 + it.i) * .07, -it.sens * .38 * (1 - f) + Math.sin(t * .7 + it.i * 2) * .1, (1 - a) * it.sens * 1.4);
+        it.g.scale.setScalar(Math.max(.001, it.base * a * (1 - out * .7) * (1 - f)));
+        if (it.lab) { it.lab.position.set(x, y - .7, z + .3); it.lab.material.opacity = seg(t, it.t0 + .25, .4, M.easeIn) * (1 - out) * (1 - f); }
+      });
+      if (fus) {
+        const b = seg(t, tF + .55, .8, 'back.out(1.6)');
+        fus.g.position.set(0, +p.y + Math.sin(t * 1.3) * .05 + (fusLab ? .15 : 0), 0);
+        fus.g.rotation.set(.12, Math.sin(t * .8) * .2 + (1 - b) * 2.4, 0);
+        fus.g.scale.setScalar(Math.max(.001, 1.25 * b * (1 - out)));
+        if (fusLab) { fusLab.position.set(0, +p.y - .72, .2); fusLab.material.opacity = seg(t, tF + .8, .4, M.easeIn) * (1 - out); }
+      }
+      cam.position.set(Math.sin(t * .35) * .2, .1 + Math.sin(t * .5) * .05, camZ); cam.lookAt(0, 0, 0);
+    };
+    const o = { t: 0 };
+    tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate() { R.render(pose, o.t); } }, 0);
+    R.render(pose, 0);
+  },
+}));
+
+// Objet 3D tournant : un modèle GLB (ou, sans modèle, une forme générée) pivote sur une platine dans un studio réaliste
+// (Three.js : HDRI, ombre douce, flou de mouvement). Le modèle se donne par data-modele="style/modeles/objet.glb" (chemin relatif à la
+// composition ; style.py add <style> objet.glb range un .glb dans style/modeles/) ; MotionLib.precharger() le charge avant le rendu
+// (il lit les data-modele de la page), car HyperFrames rend image par image : rien ne se charge en cours de route.
+// Le modèle est centré, mis à l'échelle (plus grande dimension = 2,3) et posé sur le sol du studio ; ses animations GLB sont jouées par
+// le temps du clip (AnimationMixer.setTime, reproductible). Repli sans modèle (ou introuvable) : nœud torique laqué d'accent et anneau chrome.
+// Entrée : le modèle grossit de ×0,6 → 1 en tournant d'un demi-tour de plus (M.easeIn, 1,2 s au plus). Vie : rotation continue d'un tour
+// (`tours`) par clip, léger flottement ±0,04, caméra ±0,2 qui dérive. Sortie : le modèle rétrécit en montant de 0,5 (M.easeOut).
+MotionLib.register('objet-3d-tournant', ({ span, threeKit }) => ({
+  cat: 'Objets 3D', name: 'Objet 3D tournant', duree: 5,
+  use: 'Présenter un produit, une mascotte ou un objet 3D (GLB) sur platine',
+  desc: 'Modèle GLB de `modele` (data-modele, ex. style/modeles/objet.glb) centré et mis à l\'échelle (2,3 de plus grande dimension), posé sur un sol de studio ; platine : `tours` tour(s) par clip, entrée ×0,6 → 1 avec demi-tour supplémentaire (≤ 1,2 s, M.easeIn), flottement ±0,04, caméra ±0,2 ; animations du GLB jouées par le temps du clip ; sortie : rétrécissement et montée de 0,5 (M.easeOut). Sans modèle : nœud torique d\'accent et anneau chrome. Rendu réaliste (HDRI, ombre, flou de mouvement).',
+  params: { modele: '', tours: 1, lumiere: 160 },
+  three: true, html: '<canvas></canvas>',
+  build(r, tl, _T, p, M) {
+    const { THREE, scene, cam, realiste, mats, seg } = threeKit(r);
+    const W = r.clientWidth || 480, H = r.clientHeight || 270, D = span(r, tl, 5), gltf = p.modele && window.MotionLib.modeles && window.MotionLib.modeles[p.modele];
+    const pivot = new THREE.Group(), turn = new THREE.Group(); pivot.add(turn); scene.add(pivot);
+    let mixer = null, haut = 2.3;
+    if (gltf) {
+      const obj = gltf.scene.clone(true), box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+      const k = 2.3 / (Math.max(size.x, size.y, size.z) || 1);
+      obj.position.sub(ctr); const wrap = new THREE.Group(); wrap.add(obj); wrap.scale.setScalar(k); turn.add(wrap); haut = size.y * k;
+      if (gltf.animations && gltf.animations.length) { mixer = new THREE.AnimationMixer(obj); gltf.animations.forEach(a => mixer.clipAction(a).play()); }
+    } else {
+      // Repli : nœud torique laqué + anneau chrome qui l'entoure
+      const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(.7, .24, 220, 36, 2, 3), mats.accent()), ring = new THREE.Mesh(new THREE.TorusGeometry(1.25, .035, 16, 120), mats.chrome());
+      ring.rotation.x = Math.PI / 2.4; turn.add(knot, ring); haut = 2.2;
+    }
+    const rendu = realiste({ sol: -haut / 2 - .12, tourne: (+p.lumiere || 0) * Math.PI / 180 });
+    const camZ = Math.max(6.2, 3.6 / (2 * Math.tan(20 * Math.PI / 180) * (W / H))), dIn = Math.min(1.2, D * .3), dOut = Math.min(.55, D / 6);
+    const pose = t => {
+      const a = seg(t, 0, dIn, M.easeIn), z = seg(t, D - dOut, dOut, M.easeOut);
+      if (mixer) mixer.setTime(t);
+      turn.rotation.y = (t / D) * Math.PI * 2 * (+p.tours || 1) + (1 - a) * Math.PI;
+      pivot.scale.setScalar(Math.max(.001, (.6 + .4 * a) * (1 - z))); pivot.position.y = Math.sin(t * 1.5) * .04 + z * .5;
+      cam.position.set(Math.sin(t * .4) * .2, .55 + Math.sin(t * .6) * .05, camZ); cam.lookAt(0, 0, 0);
+    };
+    const o = { t: 0 };
+    tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate() { rendu.render(pose, o.t); } }, 0);
+    rendu.render(pose, 0);
   },
 }));

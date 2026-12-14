@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="assets/logo.png" alt="Logo video-toolbox" width="140">
+</p>
+
+<p align="center">
   <img src="assets/hero.svg" alt="video-toolbox : toute la salle de montage vidéo dans Claude Code" width="100%">
 </p>
 

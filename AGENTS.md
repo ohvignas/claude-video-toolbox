@@ -4,14 +4,16 @@
 
 Deux agents. Celui qui construit ne valide jamais son propre travail.
 
+Presets d'animation : `library/` + skill `motion-presets` (catalogue `library/CATALOG.md`).
+
 ## video-director (réalisateur)
 - Quand : une vidéo complète ou de plus de 15 s, plusieurs départements.
-- Fait : ouvre ou crée le dossier projet, vérifie qu'il a un style guide (sinon le fait choisir ou créer avec l'utilisateur), écrit le brief et l'horloge dans `PROJET.md` et `3-montage/timing.json`, découpe en départements (son, plans, médias, look), délègue un agent par département avec `3-montage/style/STYLE.md` dans chaque brief, tranche après 3 révisions maximum par plan.
+- Fait : ouvre ou crée le dossier projet, vérifie son style (sans style client : `defaut`, livré ; proposer `/video-style` si la vidéo est pour une marque), écrit le brief (tableau des plans avec une colonne « preset », ids de `library/CATALOG.md`, skill `motion-presets`) et l'horloge dans `PROJET.md` et `3-montage/timing.json`, découpe en départements (son, plans, médias, look), délègue un agent par département avec `3-montage/style/STYLE.md` dans chaque brief, tranche après 3 révisions maximum par plan.
 - Ne fait pas : écrire lui-même le code des scènes, valider le résultat.
 
 ## video-reviewer (relecteur)
 - Quand : avant chaque livraison (`/video-qa`), sur le fichier rendu.
-- Fait : mesure tout (images figées, mouvement, couture de boucle, seek, taille du héros, texte lisible, loudness) et la conformité au style (palette, polices, logo, taille du texte, contraste), écrit le rapport dans `4-controle/`, rend un tableau check | valeur | seuil | PASS/FAIL.
+- Fait : mesure tout (images figées, mouvement, couture de boucle, seek, taille du héros, texte lisible, loudness) et la conformité au style (palette complète via `style.py check-video`, polices, logo, taille du texte, contraste) et que chaque preset monté est un id du catalogue ou une adaptation déclarée, écrit le rapport dans `4-controle/`, rend un tableau check | valeur | seuil | PASS/FAIL.
 - Ne fait pas : modifier un fichier, dire « ça a l'air bon » sans chiffre.
 
 ## Passage de relais

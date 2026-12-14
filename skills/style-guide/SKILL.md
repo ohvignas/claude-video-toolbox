@@ -41,7 +41,7 @@ Logo, police, couleur, jingle, voix, capture de référence = **style**, pas pro
 Couleur ou règle dite à l'oral (« jamais de rouge », « toujours tutoyer ») → l'écrire dans `STYLE.md` (À éviter / Textes) et `style.json` si chiffrable, ajouter une ligne à l'historique.
 
 ## Appliquer le style partout
-- HyperFrames : `<link rel="stylesheet" href="style/style.css">` et `<script src="style/style.js">` ; couleurs `var(--couleur-*)`, polices `var(--police-titre)`, easings `STYLE.mouvement.ease_entree`, amortissement `STYLE.mouvement.amortissement`. Aucune couleur ni police en dur.
+- HyperFrames : `<link rel="stylesheet" href="style/style.css">` et `<script src="style/style.js">` ; couleurs `var(--couleur-*)`, polices `var(--police-titre)`, easings `STYLE.mouvement.ease_entree`, amortissement `STYLE.mouvement.amortissement`. Aucune couleur ni police en dur. Un ease signature déclaré par un preset (`signature: { ease, raison }`, voir `motion-presets`) n'est pas un écart au style ; tout le reste du mouvement vient de `STYLE.mouvement` via `M`.
 - Logo : `STYLE.logo` (fichier, position, largeur, marge, apparition).
 - Sous-titres : `STYLE.sous_titres` ; noms propres : `3-montage/glossaire.txt` (`captions.py --glossary`).
 - Voix et musique : `STYLE.son` (voice_id ElevenLabs, musique, volume, LUFS).

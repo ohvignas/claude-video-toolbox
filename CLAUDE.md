@@ -4,7 +4,7 @@ Tout le montage vidéo se fait dans Claude Code. Un outil par métier, HyperFram
 
 ## 0. Toujours un style guide
 Un style guide = la charte d'un client ou d'une marque (couleurs, polices, logo, mouvement, montage, sous-titres, voix, musique, prompts IA, ton, formats, interdits). Dossier : `<Projets video>/Styles/<nom>/` (`STYLE.md` + `style.json` + logos, polices, sons, références).
-- Au début de chaque session vidéo : `style.py current`. Pas de style → `style.py list` : faire choisir, ou créer avec l'utilisateur (`/video-style`, skill `style-guide`). Jamais de montage sans style.
+- Au début de chaque session vidéo : `style.py current`. Pas de style client → `defaut` (livré) ; proposer `/video-style` si la vidéo est pour une marque.
 - Logo, police, couleur, jingle, voix donnés par l'utilisateur → `style.py add <style> <fichier>` (pas `1-sources/`).
 - `style.py apply <style>` copie le style dans `3-montage/style/` : tout s'en sert, rien en dur.
 
@@ -29,6 +29,7 @@ Projet courant : `projet.py current`. Les scripts écrivent seuls au bon endroit
 | Métier | Outil |
 |---|---|
 | Créer, animer, monter, titrer | HyperFrames (plugin officiel, skills `hyperframes:*`) + GSAP + règles `motion-film` |
+| Presets d'animation | `library/` + skill `motion-presets` |
 | Dérush, sous-titres | auto-editor + faster-whisper (`captions.py --glossary`) |
 | Générer des plans | OpenRouter (Higgsfield en option), avatar HeyGen |
 | Son | ElevenLabs ; rythme : `beats.py` |

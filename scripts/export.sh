@@ -5,7 +5,13 @@ IN="$1"; T="${2:-x}"; B="${IN%.*}"
 R="$(cd "$(dirname "$IN")" && pwd)"; while [ "$R" != "/" ] && [ ! -f "$R/PROJET.md" ]; do R="$(dirname "$R")"; done
 if [ -f "$R/PROJET.md" ]; then mkdir -p "$R/5-exports"; N="$(basename "$R")"; B="$R/5-exports/${N#????-??-??-}"; fi
 # Son normalisé à -14 LUFS (réseaux), crête -1 dBTP. LUFS=-16 pour changer (ex. valeur du style).
-AF="loudnorm=I=${LUFS:--14}:TP=-1:LRA=11"
+# Deux passes : mesure, puis correction linéaire (une seule passe = gain dynamique, le son « pompe »).
+I="${LUFS:--14}"; AF="anull"
+if ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$IN" | grep -q .; then
+  M=$(ffmpeg -hide_banner -nostats -i "$IN" -vn -af "loudnorm=I=$I:TP=-1:LRA=11:print_format=json" -f null - 2>&1 | sed -n '/^{/,/^}/p')
+  g(){ printf '%s' "$M" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
+  AF="loudnorm=I=$I:TP=-1:LRA=11:measured_I=$(g input_i):measured_TP=$(g input_tp):measured_LRA=$(g input_lra):measured_thresh=$(g input_thresh):offset=$(g target_offset):linear=true"
+fi
 case "$T" in reels|tiktok|shorts|9x16) T=vertical;; yt) T=youtube;; esac
 case "$T" in
   x) ffmpeg -y -i "$IN" -c:v libx264 -profile:v high -pix_fmt yuv420p -r 60 -crf 18 -af "$AF" -ar 48000 -c:a aac -b:a 192k -movflags +faststart "${B}_x.mp4"; OUT="${B}_x.mp4";;

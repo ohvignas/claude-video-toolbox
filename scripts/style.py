@@ -343,14 +343,31 @@ def check(name):
     if HEX.match(c.get("accent", "")) and HEX.match(c.get("fond", "")):
         r = contrast(c["accent"], c["fond"]); print(f"contraste accent/fond = {r}:1 {'PASS' if r >= 3 else 'FAIL (< 3)'}")
     for role, p in s["polices"].items():
-        if p.get("famille") and not p.get("fichier") and p["famille"].lower() != "inter":
-            print(f"ATTENTION police {role} '{p['famille']}' sans fichier : le rendu peut la remplacer en silence (par Inter). "
-                  f"Ajouter le .ttf/.otf/.woff2 : style.py add {d.name} <fichier> --as police")
+        if p.get("famille") and not p.get("fichier") and not tokens(s).get("fonts-url") and p["famille"].lower() not in GENERIC_FONTS:
+            print(f"note police {role} '{p['famille']}' sans fichier : chargée depuis Google Fonts au rendu (réseau requis). "
+                  f"Hors Google Fonts ou hors ligne : style.py add {d.name} <fichier> --as police")
     if miss:
         print("manque : " + ", ".join(miss))
     if empty:
         print(f"STYLE.md : {len(empty)} lignes vides (ex. {', '.join(empty[:4])})")
     return not miss
+
+
+def gfonts_url(s, fonts):
+    """URL Google Fonts pour les polices nommées sans fichier ni design.fonts-url (sinon le rendu prend la police système)."""
+    have = {fam for fam, _, _ in fonts}
+    fams = {}
+    for p in (s.get("polices") or {}).values():
+        fam = p.get("famille")
+        if fam and not p.get("fichier") and fam not in have and fam.lower() not in GENERIC_FONTS:
+            fams.setdefault(fam, set()).add(int(p.get("graisse") or 400))
+    if not fams:
+        return ""
+    parts = [f"family={f.replace(' ', '+')}:wght@{';'.join(str(w) for w in sorted(ws | {400, 600, 700}))}" for f, ws in fams.items()]
+    return "https://fonts.googleapis.com/css2?" + "&".join(parts) + "&display=swap"
+
+
+GENERIC_FONTS = {"system-ui", "sans-serif", "serif", "monospace", "-apple-system", "helvetica", "arial", "helvetica neue", "sf pro", "sf pro display"}
 
 
 def css(s, fonts):
@@ -361,7 +378,7 @@ def css(s, fonts):
     # Une valeur avec « ; » (ex. design.fonts-url, une URL Google Fonts) casserait le bloc : écrite en chaîne CSS
     v += [f"  --{k}: {json.dumps(x, ensure_ascii=False) if ';' in str(x) else x};" for k, x in tokens(s).items()]
     ff = "".join(f"@font-face {{ font-family: '{fam}'; src: url('{rel}'); font-weight: {w}; }}\n" for fam, rel, w in fonts)
-    url = tokens(s).get("fonts-url")
+    url = tokens(s).get("fonts-url") or gfonts_url(s, fonts)
     imp = f'@import url("{url}");\n' if url else ""
     return f"{imp}/* Généré par style.py depuis {s['nom']} v{s['version']} : ne pas éditer, modifier le style guide. */\n{ff}:root {{\n" + "\n".join(v) + "\n}\n"
 

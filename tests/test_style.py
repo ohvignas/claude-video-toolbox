@@ -103,7 +103,17 @@ class CssDesignTest(unittest.TestCase):
         s.setdefault("design", {})["fonts-url"] = "https://f.test/css2?family=A:wght@600;700&display=swap"
         self.assertTrue(style.css(s, []).startswith('@import url("https://f.test/css2?family=A:wght@600;700&display=swap");\n'))
         s["design"].pop("fonts-url")
-        self.assertNotIn("@import", style.css(s, []))
+        s["polices"] = {"titre": {"famille": "Inter", "fichier": "polices/Inter.ttf", "graisse": 700}}
+        self.assertNotIn("@import", style.css(s, [("Inter", "polices/Inter.ttf", 700)]))
+
+    def test_css_loads_named_font_without_file_from_google(self):
+        s = json.load(open(TPL_JSON)); s["nom"] = "t"; s["version"] = 1; s.pop("design", None)
+        s["polices"] = {"titre": {"famille": "Source Serif 4", "fichier": "polices/s.ttf", "graisse": 600},
+                        "texte": {"famille": "Inter", "fichier": "", "graisse": 400},
+                        "code": {"famille": "system-ui", "fichier": ""}}
+        c = style.css(s, [("Source Serif 4", "polices/s.ttf", 600)])
+        self.assertTrue(c.startswith('@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");\n'))
+        self.assertNotIn("Source+Serif", c); self.assertNotIn("system-ui:wght", c)
 
     def test_design_md_roundtrip(self):
         md = style.design_md({"nom": "t", "couleurs": {"accent": "#27E1C1"}, "polices": {}})

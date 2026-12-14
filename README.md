@@ -54,11 +54,21 @@ Une seule fois au départ : installer, brancher tes comptes (`/mcp`), remplir ta
 
 Copie un prompt, colle-le dans ton agent, regarde-le faire chaque étape.
 
+<p align="center">
+  <img src="examples/rendus/01-saas-motion/demo.gif" alt="Démo Orbit : motion design SaaS monté avec les presets" width="49%">
+  <img src="examples/rendus/02-institutionnel/demo.gif" alt="Démo Helio Énergie : film institutionnel avec plans IA et presets" width="49%">
+</p>
+<p align="center">
+  <img src="examples/rendus/03-short-avatar/demo.gif" alt="Démo short 9:16 avec avatar HeyGen et presets" width="220">
+</p>
+
 | Démo | Format | Ce que ça montre | Coût typique |
 |---|---|---|---|
-| [SaaS IA en motion design](examples/01-saas-motion.md) | 20 s · 16:9 | 100 % motion design, voix, musique, QA | 0 à 0,50 € |
-| [Film institutionnel](examples/02-institutionnel.md) | 60 s · 16:9 | plans vidéo IA (OpenRouter) + titrages + infographies | 2 à 8 € |
-| [Short avec ton clone HeyGen](examples/03-short-avatar-actu-ia.md) | 35 s · 9:16 | veille IA sourcée, avatar, sous-titres dynamiques | crédits HeyGen |
+| [SaaS IA en motion design](examples/01-saas-motion.md) | 20 s · 16:9 | 100 % motion design : 11 presets, voix, QA | 0 à 0,50 € |
+| [Film institutionnel](examples/02-institutionnel.md) | 60 s · 16:9 | plans vidéo IA (OpenRouter) + 15 presets : titres, bandeaux, chiffres, 3D | 2 à 8 € |
+| [Short avec ton clone HeyGen](examples/03-short-avatar-actu-ia.md) | 35 s · 9:16 | veille IA sourcée, avatar, 12 presets, sous-titres mot à mot | crédits HeyGen |
+
+Les 3 démos sont montées avec la bibliothèque de presets et le style de chaque client (`orbit`, `helio`, `ma-chaine`), puis validées par un relecteur indépendant (chiffres dans chaque `DEMO.md`).
 
 Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGen, Higgsfield, OpenRouter…), te montre les modèles avec leurs prix, et c'est toi qui choisis. Ça marche avec Claude Code, et aussi avec Codex, Gemini CLI ou Cursor ([INSTALL.md](INSTALL.md#autre-agent-codex-gemini-cli-cursor)).
 

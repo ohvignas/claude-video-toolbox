@@ -46,7 +46,8 @@ CLI HyperFrames : toujours `scripts/hf <commande>` (lanceur du plugin officiel, 
 - Génération payante : montrer modèles, prix, classement ; l'utilisateur choisit.
 - Publication : récapitulatif, un « oui » par plateforme, privé par défaut.
 - Jamais de clé dans le chat ou un fichier : connecteurs par compte (`/mcp`), sinon `/video-keys` (trousseau).
-- Sandbox Bash de Claude Code : `say`, ffmpeg et les écritures dans `~/.video-toolbox` ou le dossier projets peuvent échouer avec des messages trompeurs (« No space left on device », « Operation not permitted ») : relancer la commande hors sandbox.
+- Connecteurs : ceux du plugin (`plugin:video-toolbox:*`) OU ceux du compte claude.ai (« Openrouter MCP », « ElevenLabs », « Heygen MCP »). Chercher les outils par nom (`generate-video`, `list_avatars`…) avant de dire qu'un accès manque.
+- Sandbox Bash : `say`, ffmpeg, écritures dans `~/.video-toolbox` ou les projets échouent parfois avec des messages trompeurs (« No space left », « Operation not permitted ») : relancer hors sandbox.
 - Mémoire : `~/.video-toolbox/MEMORY.md` (profil, formats, budget, liste des styles). La relire, la tenir à jour.
 
 ## 5. Commandes

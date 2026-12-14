@@ -5,6 +5,8 @@ description: Choisir le meilleur modèle IA (vidéo, image, voix, avatar) à cha
 
 # Sélection de modèle (à chaque génération)
 
+> Connecteur : celui du plugin OU celui du compte claude.ai (« Openrouter MCP », « ElevenLabs », « Heygen MCP ») : chercher ses outils par nom avant de conclure qu'il manque. Une connexion `/mcp` ne s'applique qu'aux sessions ouvertes après.
+
 Ne jamais choisir un modèle de mémoire ni par défaut silencieux : les modèles et prix changent chaque semaine.
 
 ## 1. Lire le contexte

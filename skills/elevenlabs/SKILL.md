@@ -5,6 +5,8 @@ description: Voix off, musique, bruitages, transcription, isolation de voix et d
 
 # ElevenLabs
 
+> Connecteur : celui du plugin OU celui du compte claude.ai (« Openrouter MCP », « ElevenLabs », « Heygen MCP ») : chercher ses outils par nom avant de conclure qu'il manque. Une connexion `/mcp` ne s'applique qu'aux sessions ouvertes après.
+
 Connecteur officiel distant `https://api.elevenlabs.io/v1/mcp`, déclaré par le plugin. Première fois : `/mcp` → elevenlabs → Authenticate. Aucune clé à coller.
 Skills officiels inclus : `elevenlabs-text-to-speech`, `-speech-to-text`, `-music`, `-sound-effects`, `-voice-changer`, `-voice-isolator`, `-dubbing`.
 

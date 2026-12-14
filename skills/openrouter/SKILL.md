@@ -5,6 +5,8 @@ description: Accès unifié à des centaines de modèles (texte, image, vidéo, 
 
 # OpenRouter
 
+> Connecteur : celui du plugin OU celui du compte claude.ai (« Openrouter MCP », « ElevenLabs », « Heygen MCP ») : chercher ses outils par nom avant de conclure qu'il manque. Une connexion `/mcp` ne s'applique qu'aux sessions ouvertes après.
+
 ## Connecteur MCP (inclus dans le plugin)
 Serveur distant officiel `https://mcp.openrouter.ai/mcp`. Première fois : `/mcp` → openrouter → se connecter (OAuth), ou `claude mcp login openrouter`.
 Outils : `list-models`, `generate-video`, `get-video`, images, voix, transcription, crédits.

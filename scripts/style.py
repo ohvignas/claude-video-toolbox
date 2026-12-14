@@ -39,7 +39,8 @@ def sdir(name):
         return styles_root() / slug
     if (BUNDLED / slug / "style.json").exists():
         return BUNDLED / slug
-    cands = [p for p in all_styles() if slug in p.name]
+    user = [p for p in all_styles() if slug in p.name and not is_bundled(p)]
+    cands = user or [p for p in all_styles() if slug in p.name]
     if len(cands) == 1:
         return cands[0]
     sys.exit(f"style introuvable : {name}. Styles : {', '.join(p.name for p in all_styles()) or 'aucun'}")
@@ -322,7 +323,12 @@ def check(name):
     for role, p in s["polices"].items():
         (ok if p.get("famille") else miss).append(f"police {role}")
     (ok if s["logo"].get("fichier") and (d / s["logo"].get("fichier")).exists() else miss).append("logo")
-    (ok if s["son"]["voix_elevenlabs"] else miss).append("voix ElevenLabs (si voix off)")
+    if s["son"]["voix_elevenlabs"]:
+        ok.append("voix ElevenLabs")
+    elif is_bundled(d):
+        print("note : style livré sans voix, elle se choisit par projet (ElevenLabs)")
+    else:
+        miss.append("voix ElevenLabs (si voix off)")
     (ok if s["generation"]["suffixe_prompt"] else miss).append("suffixe de prompt IA (si génération)")
     md = (d / "STYLE.md").read_text(encoding="utf-8")
     empty = [m.group(1) for m in re.finditer(r"^- ([^:\n]+) :\s*$", md, re.M)]

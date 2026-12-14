@@ -1,5 +1,5 @@
 """Tests de style.py (stdlib unittest) : python3 -m unittest tests/test_style.py"""
-import json, os, pathlib, shutil, subprocess, sys, tempfile, unittest
+import json, os, re, pathlib, shutil, subprocess, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 import style
@@ -144,6 +144,17 @@ class BundledTest(unittest.TestCase):
         self.assertFalse(style.is_bundled(style.sdir("defaut")))
         self.assertEqual([p.parent.name for p in style.all_styles() if p.name == "defaut"], ["Styles"])
 
+    def test_substring_fallback_prefers_user_styles(self):
+        (self.root / "Styles" / "ma-chaine").mkdir(parents=True); shutil.copy(TPL_JSON, self.root / "Styles" / "ma-chaine" / "style.json")
+        self.assertEqual(style.sdir("ma").name, "ma-chaine")   # "minimal" contient aussi "ma"
+        self.assertEqual(style.sdir("mini").name, "minimal")   # aucun style utilisateur : repli sur le livré
+
+    def test_bundled_voice_empty_and_check_notes(self):
+        for n in ("defaut", "clair", "minimal"):
+            self.assertEqual(style.load(style.sdir(n))["son"]["voix_elevenlabs"], "")
+        d = style.new("Client V"); r = self.run_py("style.py", "check", "client-v"); self.assertEqual(r.returncode, 1)
+        self.assertIn("voix ElevenLabs", r.stdout)
+
     def test_add_to_bundled_refuses(self):
         with self.assertRaises(SystemExit) as e:
             style.add("defaut", [str(LOGO)])
@@ -164,7 +175,7 @@ class BundledTest(unittest.TestCase):
     def test_current_falls_back(self):
         r = self.run_py("projet.py", "new", "essai", "--style", "minimal"); self.assertEqual(r.returncode, 0, r.stderr)
         p = next(self.root.glob("*-essai")); pm = p / "PROJET.md"
-        pm.write_text(__import__("re").sub(r"^style:.*$", "style: aucun", pm.read_text(encoding="utf-8"), flags=__import__("re").M), encoding="utf-8")
+        pm.write_text(re.sub(r"^style:.*$", "style: aucun", pm.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
         self.assertEqual(style.current(str(p))[1], "defaut")
         c = self.run_py("style.py", "current", str(p)); self.assertEqual(c.returncode, 0); self.assertIn("par défaut", c.stdout)
 

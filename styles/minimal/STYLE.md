@@ -21,7 +21,10 @@ Valeurs exactes : `style.json`. Les tokens CSS (`--bg`, `--accent`, `--font-titl
 ## 5. Logo
 - Logo de la boîte à outils (`logos/logo.png`), en bas à droite, 160 px, marge 48 px, à la fin du film. À remplacer par celui du client dans la copie.
 
-## 6. Utiliser ou dupliquer
+## 6. Voix
+- Aucune voix imposée : elle se choisit par projet (ElevenLabs), avec l'utilisateur.
+
+## 7. Utiliser ou dupliquer
 - Utiliser tel quel : `projet.py new "Mon film"` (c'est le style par défaut) ou `--style minimal`.
 - Faire celui d'un client : `style.py new "Mon client" --from minimal`, puis `style.py add "Mon client" <logo, police, son>` et modifier `couleurs` / `design` dans son `style.json`.
 - Ce dossier n'est jamais modifié : `style.py add` le refuse.

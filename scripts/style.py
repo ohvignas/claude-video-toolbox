@@ -111,7 +111,7 @@ def add(name, files, kind=None):
         shutil.copy2(f, dest)
         notes.append(f"{f.name} → {dest.relative_to(d)}")
         if k == "logo":
-            key = "fichier" if not s["logo"]["fichier"] else ("fichier_fond_sombre" if not s["logo"]["fichier_fond_sombre"] and ("dark" in f.name.lower() or "sombre" in f.name.lower() or "blanc" in f.name.lower()) else None)
+            key = "fichier" if not s["logo"].get("fichier") else ("fichier_fond_sombre" if not s["logo"].get("fichier_fond_sombre") and ("dark" in f.name.lower() or "sombre" in f.name.lower() or "blanc" in f.name.lower()) else None)
             if key:
                 s["logo"][key] = f"logos/{f.name}"
             if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
@@ -125,7 +125,7 @@ def add(name, files, kind=None):
         if k == "police":
             fam = re.sub(r"[-_ ]?(Regular|Bold|Medium|Light|Black|Italic|SemiBold|ExtraBold|Variable).*$", "", f.stem, flags=re.I)
             for role in ("titre", "texte"):
-                if not s["polices"][role]["fichier"]:
+                if not s["polices"][role].get("fichier"):
                     s["polices"][role].update({"famille": fam, "fichier": f"polices/{f.name}"}); notes.append(f"police {role} = {fam}"); break
         if k == "son" and not s["son"]["musique"]:
             s["son"]["musique"] = f"sons/{f.name}"
@@ -152,8 +152,8 @@ def check(name):
     for k, v in s["couleurs"].items():
         (ok if HEX.match(v or "") else miss).append(f"couleur {k}")
     for role, p in s["polices"].items():
-        (ok if p["famille"] else miss).append(f"police {role}")
-    (ok if s["logo"]["fichier"] and (d / s["logo"]["fichier"]).exists() else miss).append("logo")
+        (ok if p.get("famille") else miss).append(f"police {role}")
+    (ok if s["logo"].get("fichier") and (d / s["logo"].get("fichier")).exists() else miss).append("logo")
     (ok if s["son"]["voix_elevenlabs"] else miss).append("voix ElevenLabs (si voix off)")
     (ok if s["generation"]["suffixe_prompt"] else miss).append("suffixe de prompt IA (si génération)")
     md = (d / "STYLE.md").read_text(encoding="utf-8")
@@ -166,7 +166,7 @@ def check(name):
     if HEX.match(c.get("accent", "")) and HEX.match(c.get("fond", "")):
         r = contrast(c["accent"], c["fond"]); print(f"contraste accent/fond = {r}:1 {'PASS' if r >= 3 else 'FAIL (< 3)'}")
     for role, p in s["polices"].items():
-        if p["famille"] and not p["fichier"] and p["famille"].lower() != "inter":
+        if p.get("famille") and not p.get("fichier") and p["famille"].lower() != "inter":
             print(f"ATTENTION police {role} '{p['famille']}' sans fichier : le rendu peut la remplacer en silence (par Inter). "
                   f"Ajouter le .ttf/.otf/.woff2 : style.py add {d.name} <fichier> --as police")
     if miss:
@@ -178,7 +178,7 @@ def check(name):
 
 def css(s, fonts):
     v = [f"  --couleur-{k}: {x};" for k, x in s["couleurs"].items() if x]
-    v += [f"  --police-{r}: '{p['famille']}', system-ui, sans-serif;" for r, p in s["polices"].items() if p["famille"]]
+    v += [f"  --police-{r}: '{p['famille']}', system-ui, sans-serif;" for r, p in s["polices"].items() if p.get("famille")]
     v += [f"  --titre-min: {s['texte']['titre_min_px']}px;", f"  --texte-min: {s['texte']['texte_min_px']}px;",
           f"  --logo-largeur: {s['logo']['largeur_px']}px;", f"  --logo-marge: {s['logo']['marge_px']}px;"]
     ff = "".join(f"@font-face {{ font-family: '{fam}'; src: url('{rel}'); font-weight: {w}; }}\n" for fam, rel, w in fonts)
@@ -197,7 +197,7 @@ def apply(name, proj=None):
     for sub in ("logos", "polices", "sons", "modeles"):
         if (d / sub).exists() and any((d / sub).iterdir()):
             shutil.copytree(d / sub, dst / sub)
-    fonts = [(pp["famille"], pp["fichier"], pp.get("graisse", 400)) for pp in s["polices"].values() if pp["fichier"]]
+    fonts = [(pp.get("famille"), pp.get("fichier"), pp.get("graisse", 400)) for pp in s["polices"].values() if pp.get("fichier")]
     (dst / "style.css").write_text(css(s, fonts), encoding="utf-8")
     (dst / "style.js").write_text("window.STYLE = " + json.dumps(s, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
     (dst / "style.json").write_text(json.dumps(s, ensure_ascii=False, indent=2), encoding="utf-8")

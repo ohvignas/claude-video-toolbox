@@ -46,7 +46,7 @@ Ensuite, lance l'agent dans `~/video-toolbox` : il lit `AGENTS.md` (Codex, Curso
 ## 4. Fin
 Dis à l'utilisateur, en 4 lignes :
 1. Redémarre Claude Code.
-2. Tape `/mcp` puis **Authenticate** sur ElevenLabs, HeyGen, OpenRouter et treg (et Higgsfield si tu as l'offre). Connexion avec ton compte, aucune clé à copier.
+2. Tape `/mcp` puis **Authenticate** sur ElevenLabs, HeyGen, OpenRouter et treg (et Higgsfield si tu as l'offre). Connexion avec ton compte, aucune clé à copier. Si ces connecteurs sont déjà branchés sur ton compte claude.ai (Réglages > Connecteurs), rien à faire : le plugin les utilise. Une connexion ne compte que pour les sessions ouvertes après.
 3. Tape `/video-setup` (5 min) pour que Claude connaisse ton style.
 4. Ensuite : `/video-new`, `/video-edit` ou `/video-generate`, et décris ta vidéo.
 

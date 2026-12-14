@@ -478,7 +478,7 @@ MotionLib.register('fond-halo-trame', ({ span, vie, fondClair }) => ({
     const halo = r.querySelector('.fd-halo'), dots = r.querySelector('.fd-dots'), D = span(r, tl, 8), W = r.clientWidth || 480;
     // Force du halo : --halo-strength du style, jamais sous « halo » % (sinon un style à 0 % ne laisse qu'une trame presque blanche)
     const hs = Math.max(parseFloat(T('--halo-strength')) || 0, Math.max(0, +p.halo || 0)), clair = fondClair();
-    halo.style.background = `radial-gradient(closest-side,color-mix(in srgb,var(--accent) ${hs}%,transparent),transparent)`;
+    halo.style.setProperty('--hs', hs + '%');   // force lue par la règle .fd-halo de motion.css (une seule définition du halo)
     // Fond clair : points couleur texte à 22 %, opacité 0,8 (--dot clair est presque la couleur du fond)
     if (clair) dots.style.backgroundImage = 'radial-gradient(color-mix(in srgb,var(--text) 22%,transparent) .8px,transparent 1.1px)';
     const DO = clair ? .8 : .5;
@@ -564,13 +564,15 @@ MotionLib.register('fond-studio-3d', ({ threeKit, span, vie, fondClair }) => ({
     const key = spot(0xffffff, clair ? .42 : .3, .85, 0, 8, 1.2, 0, -1.6, .9);
     const back = spot(col('--' + p.accent), .5, 1, 0, -1.4, 4.5, 0, .2, -2);
     // Style sombre : clair-obscur (mur dans la pénombre, flaque, coins au noir du style) ; style clair : high-key (mur blanc, HDRI, flaque douce)
-    const L = clair ? { wash: 1.1, key: 1.2, back: .9, env: .18 } : { wash: 3, key: 4, back: 2.4, env: .05 };
-    r.querySelector('.st-vg').style.setProperty('--vgk', clair ? '.2' : '.45');
+    const L = clair ? { wash: 1.1, key: 1.2, back: .9, env: .18, hemi: 1.1 } : { wash: 3, key: 4, back: 2.4, env: .05, hemi: 0 };
+    // Style clair : lumière de ciel blanche (le sol près de la caméra, hors des projecteurs, ne tombe pas au gris) et vignette légère
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 0); scene.add(hemi);
+    r.querySelector('.st-vg').style.setProperty('--vgk', clair ? '.1' : '.45');
     // Vertical (9:16) : caméra reculée (÷ √aspect, 7,5 → 10 en 9:16) pour garder mur, arrondi et sol dans le cadre étroit
     const D = span(r, tl, 8), dolly = Math.min(.9, .15 * D), z0 = 7.5 / Math.sqrt(Math.min(1, cam.aspect));
     vie(tl, D, (t, e) => {
       scene.environmentIntensity = L.env * e;
-      wash.intensity = L.wash * Math.PI * e; key.intensity = L.key * Math.PI * e; back.intensity = L.back * Math.PI * e;
+      wash.intensity = L.wash * Math.PI * e; hemi.intensity = L.hemi * e; key.intensity = L.key * Math.PI * e; back.intensity = L.back * Math.PI * e;
       // La flaque de lumière glisse de ±0,8 (période 9 s), le halo de ±0,7 (7 s), le lavage du mur de ±0,9 (8 s) : le studio vit même caméra presque immobile
       key.target.position.x = .8 * Math.sin(2 * Math.PI * t / 9); wash.target.position.x = .9 * Math.sin(2 * Math.PI * t / 8 + 2); back.target.position.x = -.7 * Math.sin(2 * Math.PI * t / 7 + 1);
       cam.position.set(.4 * Math.sin(2 * Math.PI * t / 12), .6 + .3 * (1 - Math.min(1, e + (t > D / 2 ? 1 : 0))), z0 - dolly * t / D);
@@ -713,6 +715,602 @@ MotionLib.register('fond-vivant', ({ span, vie, fondClair }) => ({
       gsap.set(b, { x: x + W * .03, y: y - H * .03, scale: s * 1.05, opacity: I * e * (.7 + .3 * br) * mix * 1.4 });
       gsap.set(dots, { y: 8 * t % 8, opacity: .5 * (.3 + .7 * e) });
     }, { M, fin: .35 });
+  },
+}));
+
+// Cadre de titre tracé : un trait lumineux arrive du coin bas gauche du cadre et dessine un cadre arrondi autour du titre ;
+// une pastille se déroule, le titre sort du flou mot par mot, des traits d'impact jaillissent des coins quand le cadre se ferme.
+// Entrée : tracé du cadre (power2.inOut, 0,9 s au plus) ; pastille déroulée de gauche à droite (M.dur, M.easeIn) ; mots du titre flou 12 → 0 px,
+// ×1,15 → 1 (M.dur, M.easeIn, décalage M.stagger + 0,01 s) ; six traits d'impact de 0,35 em aux coins (0,25 s, M.easeIn), puis effacés.
+// Vie : le halo d'accent derrière grandit et respire (×0,7 → 1,1), la lueur du trait bat (période 1,6 s), push-in 1,5 %/s (au plus 5 %).
+// Sortie : le trait se rembobine vers le titre, la pastille et le titre se floutent (10 px) et s'effacent (M.easeOut).
+// Le cadre est mesuré à chaque image autour du bloc titre : il suit le retour à la ligne en 9:16.
+MotionLib.register('cadre-titre-trace', ({ span, vie, fr, esc }) => ({
+  cat: 'Texte & titres', name: 'Cadre de titre tracé', duree: 3.5,
+  use: 'Titre d\'épisode, de chapitre ou de produit présenté comme un événement',
+  desc: 'Trait lumineux en dégradé d\'accent qui part du coin bas gauche et dessine un cadre arrondi (rayon 0,45 em) autour d\'une pastille (≥ --texte-min) et d\'un titre de 34 px (réf. 480×270, ≥ --titre-min, passe à la ligne en 9:16) ; tracé power2.inOut (≤ 0,9 s) ; pastille déroulée et mots sortant d\'un flou de 12 px (M.dur, M.easeIn) ; six traits d\'impact aux coins ; halo qui respire, push-in 1,5 %/s ; sortie : trait rembobiné, flou 10 px (M.easeOut).',
+  params: { badge: 'ÉPISODE 12', titre: 'Le guide du *montage*' },
+  signature: { ease: 'power2.inOut', raison: 'Un trait tracé à la main part doucement, file, puis ralentit pour fermer le cadre avec précision.' },
+  html: p => (fr.defs(), `<div class="tx"><i class="ct-halo"></i>
+    <svg class="tx-svg" aria-hidden="true"><path class="fr-trait ct-c" d=""/>${'<path class="fr-trait ct-k" d=""/>'.repeat(6)}</svg>
+    <div class="tx-col ct"><div class="ct-pill">${esc(p.badge)}</div><div class="tx-t ct-t">${fr.rich(p.titre, 'tx-a')}</div></div></div>`),
+  build(r, tl, _T, p, M) {
+    const box = r.querySelector('.tx'), blk = r.querySelector('.ct'), path = r.querySelector('.ct-c'), ticks = [...r.querySelectorAll('.ct-k')];
+    const pill = r.querySelector('.ct-pill'), title = r.querySelector('.ct-t'), halo = r.querySelector('.ct-halo'), D = span(r, tl, 3.5);
+    const words = SplitText.create(title, { type: 'words' }).words, E = gsap.parseEase('power2.inOut'), eIn = gsap.parseEase(M.easeIn), eOut = gsap.parseEase(M.easeOut);
+    const draw = Math.min(.9, D / 4), d = Math.min(M.dur, D / 4), dOut = Math.min(.45, D / 6), st = Math.min(M.stagger + .01, D * .15 / Math.max(1, words.length));
+    const seg = (el, a, b, L) => { el.style.strokeDasharray = `${Math.max(0, b - a).toFixed(2)} ${(L + 10).toFixed(2)}`; el.style.strokeDashoffset = (-a).toFixed(2); };
+    tl.fromTo(pill, { clipPath: 'inset(0 100% 0 0 round 99px)' }, { clipPath: 'inset(0 0% 0 0 round 99px)', duration: d, ease: M.easeIn }, draw * .35)
+      .fromTo(words, { opacity: 0, filter: 'blur(12px)', scale: 1.15 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: d, ease: M.easeIn, stagger: st }, draw * .5)
+      .fromTo(halo, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1.1, duration: D - draw, ease: 'none' }, draw * .6)
+      .to([pill, title], { opacity: 0, filter: 'blur(10px)', duration: dOut, ease: M.easeOut }, D - dOut)
+      .to(halo, { opacity: 0, duration: dOut, ease: M.easeOut }, D - dOut);
+    vie(tl, D, s => {
+      // Cadre autour du bloc (mesuré : police et retour à la ligne peuvent changer), départ hors cadre en bas à gauche
+      const W = box.clientWidth, H = box.clientHeight, fs = parseFloat(getComputedStyle(title).fontSize) || 34, rad = .45 * fs;
+      const x0 = blk.offsetLeft, y0 = blk.offsetTop, x1 = x0 + blk.offsetWidth, y1 = y0 + blk.offsetHeight;
+      const sx = Math.max(4, x0 - .14 * W), f = n => n.toFixed(1);
+      path.setAttribute('d', `M${f(sx)} ${f(H + 4)} C${f(sx + .02 * W)} ${f(y1 + .5 * (H - y1))} ${f(x0 - .02 * W)} ${f(y1)} ${f(x0 + rad)} ${f(y1)}`
+        + ` L${f(x1 - rad)} ${f(y1)} Q${f(x1)} ${f(y1)} ${f(x1)} ${f(y1 - rad)} L${f(x1)} ${f(y0 + rad)} Q${f(x1)} ${f(y0)} ${f(x1 - rad)} ${f(y0)}`
+        + ` L${f(x0 + rad)} ${f(y0)} Q${f(x0)} ${f(y0)} ${f(x0)} ${f(y0 + rad)} L${f(x0)} ${f(y1 - rad)} Q${f(x0)} ${f(y1)} ${f(x0 + rad)} ${f(y1)}`);
+      const L = path.getTotalLength(), pin = E(Math.min(1, s / draw)), pout = eOut(Math.max(0, Math.min(1, (s - D + dOut) / dOut)));
+      seg(path, L * pout * .985, L * pin, L);
+      path.style.opacity = (.85 + .15 * Math.sin(2 * Math.PI * s / 1.6)).toFixed(3);
+      // Traits d'impact : deux par coin (haut gauche, haut droit, bas droit), tirés vers l'extérieur à la fermeture du cadre
+      const k = .35 * fs, g = .12 * fs, tk = eIn(Math.max(0, Math.min(1, (s - draw * .92) / .25))), fade = 1 - Math.max(0, Math.min(1, (s - draw * .92 - .3) / .4));
+      [[x0, y0, -1, -1], [x1, y0, 1, -1], [x1, y1, 1, 1]].forEach(([cx, cy, ux, uy], i) => {
+        [[ux, 0], [0, uy]].forEach(([vx, vy], j) => {
+          const el = ticks[i * 2 + j], ax = cx + ux * g + vx * g * .5, ay = cy + uy * g + vy * g * .5;
+          el.setAttribute('d', `M${f(ax)} ${f(ay)} L${f(ax + (vx + ux * .4) * k)} ${f(ay + (vy + uy * .4) * k)}`);
+          seg(el, 0, k * 1.1 * tk, k * 1.1); el.style.opacity = tk > 0 ? fade.toFixed(3) : 0;   // trait vide : sinon le bout rond laisse un point
+        });
+      });
+      gsap.set(box, { scale: 1 + Math.min(.05, .015 * s) });
+    }, { M });
+  },
+}));
+
+// Mise au point de titre : le titre sort du flou comme un objectif qui fait le point, encadré par des coins d'autofocus.
+// Entrée : flou 16 → 0 px, échelle 1,12 → 1 (M.dur × 1,6, M.easeIn ; interlettrage fixe : il ferait changer le retour à la ligne) ; les quatre coins
+// d'autofocus se resserrent de 130 % à 100 % autour du titre et passent du gris à l'accent quand le point est fait.
+// Vie : push-in lent (1,5 %/s, au plus 4 %, linéaire) ; le point « respire » (flou 0 → 0,6 px → 0, période 1,8 s) et les coins battent (±3 %).
+// Sortie : flou 0 → 16 px, échelle → 0,96, coins qui s'écartent à 120 % (M.easeOut).
+MotionLib.register('mise-au-point-de-titre', ({ span, vie, fr }) => ({
+  cat: 'Texte & titres', name: 'Mise au point de titre', duree: 3,
+  use: 'Ouverture, titre de chapitre, révélation d\'un nom de produit',
+  desc: 'Titre de 36 px (78 % de large au plus, coins compris dans le cadre) (réf. 480×270, ≥ --titre-min) qui sort d\'un flou de 16 px, échelle 1,12 → 1 (M.dur × 1,6, M.easeIn) ; quatre coins d\'autofocus qui se resserrent de 130 → 100 % et virent à l\'accent au point ; vie : push-in 1,5 %/s (≤ 4 %), flou qui respire (0 → 0,6 px, 1,8 s), coins qui battent ±3 % ; sortie : flou 16 px et coins à 120 % (M.easeOut).',
+  params: { texte: 'Faites la *mise au point*' },
+  html: p => `<div class="tx"><div class="tx-t mf-t" style="--fs:7.4cqmax;--fw:11cqw;max-width:78cqw">${fr.rich(p.texte, 'tx-a')}<div class="mf-af" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>`,
+  build(r, tl, T, p, M) {
+    const t = r.querySelector('.mf-t'), af = r.querySelector('.mf-af'), corners = af.children, D = span(r, tl, 3);
+    const dIn = Math.min(M.dur * 1.6, D * .4), dOut = Math.min(M.dur, D / 4);
+    tl.fromTo(t, { opacity: 0, filter: 'blur(16px)', scale: 1.12 },
+      { opacity: 1, filter: 'blur(0px)', scale: 1, duration: dIn, ease: M.easeIn }, 0)
+      .fromTo(af, { scale: 1.3, opacity: 0 }, { scale: 1, opacity: 1, duration: dIn * .8, ease: M.easeIn }, dIn * .15)
+      .fromTo(corners, { borderColor: T('--muted') }, { borderColor: T('--accent-light'), duration: .12, ease: 'none' }, dIn * .85)
+      .to(t, { opacity: 0, filter: 'blur(16px)', scale: .96, duration: dOut, ease: M.easeOut }, D - dOut)
+      .to(af, { scale: 1.2, duration: dOut, ease: M.easeOut }, D - dOut);
+    // Vie : push-in sur un conteneur parent (le titre porte déjà l'échelle d'entrée), point qui respire, coins qui battent
+    const box = r.querySelector('.tx');
+    vie(tl, D, (s, e) => {
+      const life = Math.max(0, Math.min(1, (s - dIn) / .3)) * (s < D - dOut ? 1 : 0);
+      gsap.set(box, { scale: 1 + Math.min(.04, .015 * s) });
+      if (life > 0) {
+        t.style.filter = `blur(${((.3 - .3 * Math.cos(2 * Math.PI * (s - dIn) / 1.8)) * life).toFixed(3)}px)`;
+        gsap.set(af, { scale: 1 + .03 * Math.sin(2 * Math.PI * (s - dIn) / 1.1) * life });
+      }
+    }, { M });
+  },
+}));
+
+// Mot en vague : les lettres sortent du flou une à une puis ondulent ; sous le mot, un trait lumineux devient une onde qui vibre avec elles.
+// Entrée : lettres flou 8 → 0 px, opacité 0 → 1 (M.dur / 2 chacune, M.easeIn), 0,02 s d'écart ; le trait se dessine de gauche à droite (M.dur).
+// Vie : vague sinusoïdale continue (amplitude 0,12 em, 9 rad/s, la phase court de gauche à droite de 0,55 rad par lettre),
+// onde de même phase sous le mot (amplitude 0,17 em, nulle aux extrémités) ; halo d'accent derrière.
+// Sortie : le tout s'efface dans un flou de 10 px (M.easeOut) pendant que la vague retombe.
+MotionLib.register('mot-en-vague', ({ span, vie, fr }) => ({
+  cat: 'Texte & titres', name: 'Mot en vague', duree: 3,
+  use: 'Un mot d\'ambiance qui vibre : rythme, musique, flow, énergie',
+  desc: 'Mot ou phrase courte de 46 px (réf. 480×270, ≥ --titre-min, passe à la ligne en 9:16) ; lettres qui sortent d\'un flou de 8 px, 0,02 s d\'écart (M.dur / 2, M.easeIn) ; vague de 0,12 em à 9 rad/s, déphasée de 0,55 rad par lettre ; onde lumineuse en dégradé d\'accent sous le mot (0,17 em, nulle aux bouts) qui se dessine en M.dur ; sortie floue 10 px (M.easeOut).',
+  params: { texte: 'Trouvez le *bon rythme*' },
+  html: p => (fr.defs(), `<div class="tx"><i class="fr-halo mv-h" style="left:30%;top:25%;width:40%;height:50%"></i>
+    <svg class="tx-svg" aria-hidden="true"><path class="fr-trait mv-o" d=""/></svg>
+    <div class="tx-t mv-t" style="--fs:9.6cqmax;--fw:13cqw">${fr.rich(p.texte, 'tx-a')}</div></div>`),
+  build(r, tl, _T, p, M) {
+    const box = r.querySelector('.tx'), t = r.querySelector('.mv-t'), o = r.querySelector('.mv-o'), D = span(r, tl, 3);
+    const ch = SplitText.create(t, { type: 'words,chars' }).chars, d = Math.min(M.dur, D / 3), dOut = Math.min(M.dur, D / 4);
+    const st = Math.min(.02, D * .2 / Math.max(1, ch.length));
+    tl.fromTo(ch, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: d / 2, ease: M.easeIn, stagger: st }, 0)
+      .fromTo(r.querySelector('.mv-h'), { opacity: 0, scale: .7 }, { opacity: .8, scale: 1, duration: d * 2, ease: M.easeIn }, 0)
+      .to(box, { opacity: 0, filter: 'blur(10px)', duration: dOut, ease: M.easeOut }, D - dOut);
+    vie(tl, D, (s, e) => {
+      const fs = parseFloat(getComputedStyle(t).fontSize) || 40, A = .12 * fs * Math.min(1, s / .4) * e;
+      ch.forEach((c, i) => gsap.set(c, { y: Math.sin(s * 9 - i * .55) * A }));
+      // Onde sous le texte (mesurée à chaque image : la police peut arriver après le montage)
+      const x0 = t.offsetLeft + .04 * t.offsetWidth, x1 = t.offsetLeft + .96 * t.offsetWidth, y = t.offsetTop + t.offsetHeight + .22 * fs;
+      const L = x1 - x0, draw = Math.min(1, s / d);
+      let path = `M${x0.toFixed(1)} ${y.toFixed(1)}`;
+      for (let k = 1; k <= 60 * draw; k++) {
+        const x = x0 + L * k / 60;
+        path += ` L${x.toFixed(1)} ${(y + Math.sin(s * 9 - (x - x0) / (.55 * fs) * .55 * 1.8) * A * 1.4 * Math.sin(Math.PI * k / 60)).toFixed(1)}`;
+      }
+      o.setAttribute('d', path);
+    }, { M });
+  },
+}));
+
+// Mot par mot : la phrase arrive un mot après l'autre, chacun monte en sortant du flou.
+// Entrée : chaque mot monte de 0,5 em (≈ 17 px à 34 px de corps), flou 6 → 0 px, opacité 0 → 1, en M.dur, M.easeIn, décalé de M.stagger.
+// Vie : push-in lent (1,2 %/s, au plus 5 %, linéaire) ; le mot clé (*…*) garde un halo d'accent qui respire (0,35 ± 0,15 em, souffles de 2,1 et 1,3 s).
+// Sortie : les mots remontent de 0,3 em et s'effacent dans le flou (M.easeOut), décalés de M.stagger / 2, finis à la fin du clip.
+// Texte : *mot* = mot clé en accent, « / » = retour à la ligne. Taille : 7 % du grand côté, jamais sous --titre-min ; en 9:16 la phrase passe à la ligne.
+MotionLib.register('mot-par-mot', ({ span, vie, fr }) => ({
+  cat: 'Texte & titres', name: 'Mot par mot', duree: 3,
+  use: 'Accroche, phrase clé, sous-titre dynamique, titre de plan',
+  desc: 'Phrase centrée de 34 px (réf. 480×270, ≥ --titre-min, retour à la ligne équilibré en 9:16) ; chaque mot monte de 0,5 em avec un flou 6 → 0 px (M.dur, M.easeIn, décalage M.stagger) ; push-in 1,2 %/s (≤ 5 %) et halo du mot clé qui respire (0,35 ± 0,15 em) ; sortie : mots qui remontent de 0,3 em dans le flou (M.easeOut, décalage M.stagger / 2).',
+  params: { texte: 'Montez une vidéo en *dix minutes*' },
+  html: p => `<div class="tx"><div class="tx-t mp-t">${fr.rich(p.texte, 'tx-a')}</div></div>`,
+  build(r, tl, _T, p, M) {
+    const t = r.querySelector('.mp-t'), D = span(r, tl, 3), w = SplitText.create(t, { type: 'words' }).words;
+    const acc = [...t.querySelectorAll('.tx-a')], n = w.length, em = parseFloat(getComputedStyle(t).fontSize) || 34;
+    // Entrée et sortie tiennent dans le clip même court : décalage réduit si la phrase est longue
+    const st = Math.min(M.stagger, D * .25 / Math.max(1, n - 1)), d = Math.min(M.dur, D / 3), dOut = Math.min(M.dur * .7, D / 5);
+    tl.fromTo(w, { y: .5 * em, opacity: 0, filter: 'blur(6px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: d, ease: M.easeIn, stagger: st }, 0)
+      .fromTo(t, { scale: 1 }, { scale: 1 + Math.min(.05, .012 * D), duration: D, ease: 'none' }, 0)
+      .to(w, { y: -.3 * em, opacity: 0, filter: 'blur(6px)', duration: dOut, ease: M.easeOut, stagger: st / 2 }, D - dOut - st / 2 * (n - 1));
+    vie(tl, D, (s, e) => {
+      const h = (.35 + .1 * Math.sin(2 * Math.PI * s / 2.1) + .05 * Math.sin(2 * Math.PI * s / 1.3 + 1)) * e;
+      acc.forEach(a => { a.style.textShadow = `0 0 ${h.toFixed(3)}em var(--glow)`; });
+    }, { M });
+  },
+}));
+
+// Phrase en travelling : une phrase longue sur une seule ligne ; la caméra suit le mot qui arrive, les mots déjà lus passent en gris.
+// Entrée : chaque mot apparaît (opacité 0 → 1, monte de 0,3 em, M.dur / 2, M.easeIn) et la ligne glisse pour le poser à 62 % de la largeur
+// (0,4 s, M.easeIn) ; le pictogramme en pastille se pose avec un rebond (back.out, rotation -30° → 0).
+// Au dernier mot, la caméra centre la fin de phrase qui tient dans 70 % de la largeur.
+// Vie : la ligne continue de dériver lentement vers la gauche (1,5 % de la largeur par seconde) ; les mots lus deux crans plus tôt virent au gris.
+// Bords du cadre en fondu (14 % à gauche, 8 % à droite) : les mots lus s'y dissolvent au lieu d'être coupés net.
+// Sortie : la ligne s'efface en glissant de 6 % vers la gauche (M.easeOut).
+MotionLib.register('phrase-en-travelling', ({ span, vie, fr, icon }) => ({
+  cat: 'Texte & titres', name: 'Phrase en travelling', duree: 3.5,
+  use: 'Phrase longue sur une ligne, énumération d\'étapes, slogan qui se lit en défilant',
+  desc: 'Ligne unique de 36 px (réf. 480×270, ≥ --titre-min ; 30 px en 9:16) ; chaque mot apparaît (0,3 em, M.dur / 2, M.easeIn) et la caméra glisse pour le poser à 62 % de la largeur (0,4 s, M.easeIn) ; fin de phrase centrée au dernier mot (les mots qui précèdent s\'effacent) ; mots lus en gris (--muted) qui se dissolvent dans le bord gauche en fondu (14 %) ; pictogramme en pastille d\'accent posé avec rebond (back.out(2.5), -30° → 0) ; dérive 1,5 %/s ; sortie : glisse de 6 % et s\'efface (M.easeOut).',
+  params: { texte: 'Écrivez, filmez, montez et *publiez* votre vidéo', icone: 'clapperboard', apres: 99 },
+  signature: { ease: 'back.out(2.5)', raison: 'Le pictogramme se pose comme une pastille aimantée : un léger dépassement le fait claquer.' },
+  html: (p, esc) => {
+    // Pictogramme inséré après le « apres »-ième mot (0 = pas de pictogramme, au-delà du dernier mot = en fin de phrase)
+    const words = String(p.texte).split(' '), k = Math.max(0, Math.round(+p.apres) || 0);
+    const ico = p.icone && k > 0 ? ` <span class="pt-ico">${icon(esc(p.icone))}</span> ` : '';
+    return `<div class="pt"><div class="pt-l" data-layout-allow-overflow>${fr.rich(words.slice(0, k || words.length).join(' '), 'tx-a')}${ico}${fr.rich(words.slice(k || words.length).join(' '), 'tx-a')}</div></div>`;
+  },
+  build(r, tl, _T, p, M) {
+    const box = r.querySelector('.pt'), line = r.querySelector('.pt-l'), ico = r.querySelector('.pt-ico'), D = span(r, tl, 3.5);
+    const words = SplitText.create(line, { type: 'words' }).words, items = [];
+    // Ordre de lecture : mots et pictogramme mêlés, dans l'ordre du texte
+    line.querySelectorAll('.pt-ico, div').forEach(el => { if (el === ico || words.includes(el)) items.push(el); });
+    const n = items.length, dOut = Math.min(M.dur, D / 5), step = Math.min(.22, D * .5 / n), W = () => box.clientWidth;
+    gsap.set(line, { yPercent: -50 });
+    // Position de caméra pour l'élément i : son bord droit à 62 % ; un mot plus large que 54 % garde son bord gauche à 8 %
+    // Premier élément de la fin de phrase qui tient dans 70 % de la largeur
+    const debut = () => { const last = items[n - 1], right = last.offsetLeft + last.offsetWidth; let j = n - 1; while (j > 0 && right - items[j - 1].offsetLeft <= .7 * W()) j--; return j; };
+    // Dernier élément : la fin de phrase qui tient dans 70 % de la largeur est centrée (aucun mot coupé ni pris dans le fondu au repos)
+    const camX = i => {
+      const el = items[i], w = W();
+      if (i === n - 1) { const j = debut(); return w / 2 - (items[j].offsetLeft + el.offsetLeft + el.offsetWidth) / 2; }
+      return -el.offsetLeft + Math.max(.08 * w, .62 * w - el.offsetWidth);
+    };
+    gsap.set(items, { opacity: 0 });
+    const o = { x: 0 }, cam = { x: 0 };
+    items.forEach((el, i) => {
+      const at = i * step;
+      if (el === ico) tl.fromTo(el, { opacity: 0, scale: 0, rotation: -30 }, { opacity: 1, scale: 1, rotation: 0, duration: Math.min(.5, D / 5), ease: 'back.out(2.5)' }, at);
+      else tl.fromTo(el, { opacity: 0, y: .3 * (parseFloat(getComputedStyle(line).fontSize) || 34) }, { opacity: 1, y: 0, duration: Math.min(M.dur / 2, D / 6), ease: M.easeIn }, at);
+      tl.fromTo(o, { x: i ? i - 1 : 0 }, { x: i, duration: .4, ease: M.easeIn, immediateRender: false }, at);
+      if (i > 1) tl.to(items[i - 2], { color: 'var(--muted)', duration: .3, ease: 'none' }, at);
+    });
+    // Caméra : interpolée entre les positions mesurées à chaque image (la police peut arriver après le montage), plus la dérive
+    const end = (n - 1) * step + .4;
+    vie(tl, D, s => {
+      const i = Math.min(n - 1, Math.floor(o.x)), f = o.x - i, a = camX(i), b = camX(Math.min(n - 1, i + 1));
+      cam.x = a + (b - a) * f - .015 * W() * Math.max(0, s - end);
+      gsap.set(line, { x: cam.x });
+      // Pendant le recadrage final, les mots qui précèdent la fin de phrase centrée s'effacent (aucun mot coupé au repos)
+      const g = Math.max(0, Math.min(1, o.x - (n - 2))), j = debut();
+      items.forEach((el, k) => { if (k < j && s > (n - 1) * step) el.style.opacity = (1 - g).toFixed(3); });
+    }, { M });
+    tl.to(line, { opacity: 0, xPercent: -6, duration: dOut, ease: M.easeOut }, D - dOut);
+  },
+}));
+
+// Phrase tapée : une barre de saisie en verre, la phrase s'y tape lettre par lettre, puis on appuie sur « envoyer ».
+// Entrée : la barre sort du flou (échelle 0,92 → 1, flou 8 → 0 px, M.dur, M.easeIn).
+// Vie : frappe régulière (au plus 0,045 s par lettre, toute la phrase tient dans 45 % du clip), curseur d'accent qui suit la dernière lettre
+// et clignote (période 0,8 s) une fois la frappe finie ; le bouton d'envoi s'enfonce (×0,9) et lance une onde (anneau ×1 → 1,25) ;
+// push-in lent de la barre (1,5 %/s, au plus 5 %). Sortie : la barre monte de 0,4 em et s'efface (M.easeOut).
+MotionLib.register('phrase-tapee', ({ span, vie, fr, icon }) => ({
+  cat: 'Texte & titres', name: 'Phrase tapée', duree: 3.5,
+  use: 'Prompt d\'IA, recherche, message de chat, « je demande à l\'outil… »',
+  desc: 'Barre de saisie en verre (88 % de large au plus, coins --radius-sm) ; texte de 16 px (réf. 480×270, ≥ --texte-min, 20 px et deux lignes équilibrées en 9:16) tapé à 0,045 s/lettre au plus (≤ 45 % du clip), mot clé en accent ; curseur qui suit la frappe puis clignote (0,8 s) ; bouton d\'envoi enfoncé ×0,9 avec onde ×1,25 ; push-in 1,5 %/s ; entrée flou 8 px (M.dur, M.easeIn), sortie 0,4 em vers le haut (M.easeOut).',
+  params: { texte: 'Monte-moi une vidéo de *30 secondes*', bouton: true },
+  html: p => `<div class="tx"><div class="glass ty"><div class="ty-txt">${fr.rich(p.texte, 'tx-a')}<i class="ty-car"></i></div>${p.bouton ? `<div class="ty-go" style="position:relative">${icon('send')}<i class="ty-ring"></i></div>` : ''}</div></div>`,
+  build(r, tl, _T, p, M) {
+    const bar = r.querySelector('.ty'), txt = r.querySelector('.ty-txt'), car = r.querySelector('.ty-car'), go = r.querySelector('.ty-go'), D = span(r, tl, 3.5);
+    car.remove();   // retiré pendant le découpage (SplitText ne doit pas le compter comme une lettre)
+    const ch = SplitText.create(txt, { type: 'words,chars' }).chars, n = ch.length;
+    txt.appendChild(car);
+    const d = Math.min(M.dur, D / 4), dOut = Math.min(M.dur, D / 5), cps = Math.min(.045, D * .45 / n), t0 = d * .7, tEnd = t0 + n * cps;
+    gsap.set(ch, { visibility: 'hidden' });
+    tl.fromTo(bar, { scale: .92, opacity: 0, filter: 'blur(8px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: d, ease: M.easeIn }, 0);
+    let shown = 0;
+    vie(tl, D, s => {
+      // Frappe : lettres visibles jusqu'à k (déterministe, reprend juste en cas de retour en arrière)
+      const k = Math.max(0, Math.min(n, Math.floor((s - t0) / cps)));
+      if (k !== shown) { ch.forEach((c, i) => { c.style.visibility = i < k ? 'visible' : 'hidden'; }); shown = k; }
+      const last = ch[Math.max(0, k - 1)], fs = parseFloat(getComputedStyle(txt).fontSize) || 20;
+      const x = k ? last.offsetLeft + last.offsetWidth + (last.parentNode.offsetLeft || 0) : 0, y = k ? last.offsetTop + (last.parentNode.offsetTop || 0) : 0;
+      gsap.set(car, { x: x + .04 * fs, y: y + .02 * fs, opacity: s < tEnd + .1 ? 1 : (Math.floor((s - tEnd) / .4) % 2 ? 0 : 1) });
+      gsap.set(bar.parentNode, { scale: 1 + Math.min(.05, .015 * s) });
+    }, { M });
+    if (go) {
+      const at = Math.min(tEnd + .3, D - dOut - .5);
+      tl.to(go, { scale: .9, duration: .1, ease: M.easeOut }, at).to(go, { scale: 1, duration: .35, ease: M.easeIn }, at + .1)
+        .fromTo(go.querySelector('.ty-ring'), { opacity: .9, scale: 1 }, { opacity: 0, scale: 1.25, duration: .5, ease: M.easeIn }, at + .1);
+    }
+    tl.to(bar, { y: -.4 * (parseFloat(getComputedStyle(txt).fontSize) || 20), opacity: 0, duration: dOut, ease: M.easeOut }, D - dOut);
+  },
+}));
+
+// Phrase tapée 3D : barre de saisie en verre laqué qui flotte dans un studio (Three.js, rendu réaliste avec ombre et flou de mouvement).
+// Entrée : la barre monte (-1,2 → 0), bascule de 0,7 rad à plat et grandit ×0,7 → 1 (0,7 s au plus, M.easeIn).
+// Vie : la phrase se tape lettre par lettre (au plus 0,045 s par lettre, ≤ 45 % du clip, mot clé en accent clair), curseur qui clignote
+// (période 0,77 s) ; le bouton d'envoi laqué s'enfonce (M.easeIn) puis remonte avec un rebond (back.out(3)) ; la barre flotte
+// (±0,05 en hauteur, ±0,14 rad en lacet) et la caméra dérive (±0,25). Sortie : la barre s'envole (+2,6) en basculant (M.easeOut).
+// 9:16 : barre plus étroite (2,9 au lieu de 4,8), caméra reculée pour la garder entière dans le cadre. Phrase longue : deux lignes, barre plus haute.
+MotionLib.register('phrase-tapee-3d', ({ span, threeKit }) => ({
+  cat: 'Texte & titres', name: 'Phrase tapée 3D', duree: 4,
+  use: 'Prompt d\'IA, recherche, « je demande à l\'outil… » en version premium',
+  desc: 'Barre en verre laqué 4,8 × 0,82 (2,9 de large en 9:16 ; 1,15 de haut et deux lignes si la phrase est longue), texte de corps 0,24 (≥ --texte-min) qui entre en basculant de 0,7 rad (≤ 0,7 s, M.easeIn) ; frappe ≤ 0,045 s/lettre (≤ 45 % du clip), mot clé en accent clair, curseur 0,77 s ; bouton d\'envoi laqué enfoncé puis relâché (back.out(3)) ; flottement ±0,05 et lacet ±0,14 rad, caméra qui dérive ±0,25 ; sortie : envol de 2,6 (M.easeOut). Rendu réaliste (HDRI, ombre douce, flou de mouvement).',
+  params: { texte: 'Monte-moi une vidéo de *30 secondes*', lumiere: 200 },
+  signature: { ease: 'back.out(3)', raison: 'Le bouton relâché remonte comme une touche à ressort : un dépassement net, puis il se pose.' },
+  three: true, html: '<canvas></canvas>',
+  build(r, tl, T, p, M) {
+    const { THREE, scene, cam, realiste, mats, slab, face, font, seg } = threeKit(r);
+    const rendu = realiste({ tourne: (+p.lumiere || 0) * Math.PI / 180 });   // lumiere = angle du studio en degrés
+    const m = String(p.texte).match(/^([^*]*)\*([^*]+)\*(.*)$/) || [0, String(p.texte), '', ''];
+    const A = m[1], ACC = m[2], B = m[3], FULL = A + ACC + B, D = span(r, tl, 4);
+    const W = r.clientWidth || 480, H = r.clientHeight || 270, por = W < H;
+    // Barre : 16:9 large (4,8), 9:16 étroite (2,9) ; deux lignes (retour au mot) si la phrase ne tient pas sur une ligne au corps de base
+    const fs0 = por ? .2 : .24, BW = por ? 2.9 : 4.8, TW = BW - 1.05;
+    const mc = document.createElement('canvas').getContext('2d'); mc.font = font('--font-title', 700, fs0 * 100);
+    const deux = mc.measureText(FULL).width / 100 > TW - .2;
+    const BH = deux ? Math.max(1.15, fs0 * 2.6 + .5) : .82, TH = BH - .14;
+    const g = new THREE.Group(); scene.add(g);
+    g.add(slab(BW, BH, .26, .3, mats.card()));
+    // Lignes [début, fin[ dans FULL : une en 16:9 ; en 9:16, coupure au dernier espace qui tient dans la largeur (deux lignes au plus)
+    const lignes = (c, maxW) => {
+      if (!deux || c.measureText(FULL).width <= maxW) return [[0, FULL.length]];
+      let cut = null; const re = /\s+/g; let mm;
+      while ((mm = re.exec(FULL))) { if (c.measureText(FULL.slice(0, mm.index)).width <= maxW) cut = [mm.index, mm.index + mm[0].length]; else break; }
+      return cut ? [[0, cut[0]], [cut[1], FULL.length]] : [[0, FULL.length]];
+    };
+    const txt = face(TW, TH, (c, n = 0, caret = true) => {
+      // Corps .24 (16:9) ou .2 (9:16), réduit si la phrase est trop longue pour tenir (sur deux lignes au plus)
+      let fs = fs0; c.font = font('--font-title', 700, fs);
+      const room = deux ? (TW - .2) * 1.85 : TW - .2, w0 = c.measureText(FULL).width;
+      if (w0 > room) { fs *= room / w0; c.font = font('--font-title', 700, fs); }
+      c.textBaseline = 'middle';
+      const ls = lignes(c, TW - .2), lh = fs * 1.3, y0 = TH / 2 - (ls.length - 1) * lh / 2;
+      let cx = .1, cy = y0;
+      ls.forEach(([a, b], li) => {
+        let x = .1; const y = y0 + li * lh;
+        if (n < a) return;
+        for (let i = a; i < b && i < n; i++) {
+          c.fillStyle = i >= A.length && i < A.length + ACC.length ? T('--accent-light') : T('--text');
+          c.fillText(FULL[i], x, y); x += c.measureText(FULL[i]).width;
+        }
+        cx = x; cy = y;
+      });
+      if (caret) { c.fillStyle = T('--accent-light'); c.fillRect(cx + .02, cy - fs * .6, .022, fs * 1.2); }
+    });
+    txt.position.set(-BW / 2 + .1 + TW / 2, 0, .135); g.add(txt);
+    const btn = new THREE.Group(); btn.position.set(BW / 2 - .5, 0, .13); g.add(btn);
+    btn.add(slab(.58, .58, .22, .2, mats.accent()));
+    const arrow = face(.58, .58, c => {
+      c.strokeStyle = '#fff'; c.lineWidth = .05; c.lineCap = c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(.29, .42); c.lineTo(.29, .17); c.moveTo(.18, .27); c.lineTo(.29, .16); c.lineTo(.4, .27); c.stroke();
+    });
+    arrow.position.z = .112; btn.add(arrow);
+    // Caméra : la barre (plus 0,8 de marge) tient dans la largeur visible, fov vertical 40°
+    const camZ = Math.max(4.4, (BW + .8) / (2 * Math.tan(20 * Math.PI / 180) * (W / H)));
+    const dIn = Math.min(.7, D / 5), dOut = Math.min(.55, D / 6), CPS = Math.min(.045, D * .45 / Math.max(1, FULL.length));
+    const T0 = dIn * .8, Tend = T0 + FULL.length * CPS, Tpress = Math.min(Tend + .35, D - dOut - .5);
+    let lastKey = '';
+    const pose = t => {
+      const a = seg(t, 0, dIn, M.easeIn), z = seg(t, D - dOut, dOut, M.easeOut);
+      const n = Math.max(0, Math.min(FULL.length, Math.floor((t - T0) / CPS)));
+      const caret = t < Tend + .05 || Math.floor(t * 2.6) % 2 === 0;
+      const key = n + '|' + caret; if (key !== lastKey) { txt.userData.update(n, caret); lastKey = key; }
+      const pr = seg(t, Tpress, .12, M.easeIn) * (1 - seg(t, Tpress + .12, .35, 'back.out(3)'));
+      btn.position.z = .13 - pr * .1; btn.scale.setScalar(1 - pr * .08);
+      g.scale.setScalar(Math.max(.001, .7 + .3 * a));
+      g.position.y = (1 - a) * -1.2 + z * 2.6 + Math.sin(t * 1.6) * .05;
+      g.rotation.x = (1 - a) * .7 - .1 + Math.sin(t * .9) * .04 - z * .4;
+      g.rotation.y = Math.sin(t * .6) * .14 - .06;
+      cam.position.set(Math.sin(t * .4) * .25, .15, camZ); cam.lookAt(0, 0, 0);
+    };
+    const o = { t: 0 };
+    tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate() { rendu.render(pose, o.t); } }, 0);
+    rendu.render(pose, 0);
+  },
+}));
+
+// Révélation avec traînée : une bande de lumière d'accent balaie le cadre et révèle un mot géant, étiré puis rendu à sa forme,
+// suivi de deux copies fantômes au trait qui rattrapent le mot.
+// Entrée : la bande traverse de -120 % à 380 % de sa largeur (power4.inOut, 1,1 s au plus) ; le mot part étiré ×1,5 en largeur, décalé de -12 %
+// et revient à ×1 (M.dur × 1,4, M.easeIn), les fantômes (contour accent, opacité 0,6) le suivent avec 0,06 s de retard puis s'effacent.
+// Vie : l'interlettrage s'ouvre lentement (style → +0,04 em, linéaire) et le mot avance (push-in 1 %/s).
+// Sortie : le mot s'écrase à ×0,6 en largeur vers la droite dans un flou de 8 px, les fantômes ressortent derrière lui (M.easeOut).
+MotionLib.register('revelation-avec-trainee', ({ span, esc }) => ({
+  cat: 'Texte & titres', name: 'Révélation avec traînée', duree: 3,
+  use: 'Un mot qui claque : titre d\'un chiffre, d\'un concept, d\'une marque, plan d\'impact',
+  desc: 'Mot unique géant (≈ 80 px réf. 480×270, ≈ 65 px en 9:16, ajusté pour tenir dans 88 % de la largeur, 80 % en 9:16, ≥ --titre-min) révélé par une bande d\'accent inclinée de 14° (power4.inOut, ≤ 1,1 s) ; étirement ×1,5 → 1 et glissé de 12 % (M.dur × 1,4, M.easeIn), deux fantômes au trait accent qui suivent à 0,06 s ; vie : interlettrage +0,04 em et push-in 1 %/s ; sortie : écrasé ×0,6 vers la droite, flou 8 px (M.easeOut).',
+  params: { mot: 'Impact' },
+  signature: { ease: 'power4.inOut', raison: 'La bande de lumière est un coup de balai : départ lent, traversée fulgurante, freinage sec.' },
+  html: p => { const m = esc(p.mot); return `<div class="tx"><div class="rv-w tx-t" style="--fs:16.5cqmax;--fw:24cqw;max-width:none"><span class="rv-g">${m}</span><span class="rv-g">${m}</span><span class="rv-m">${m}</span></div><i class="rv-band"></i></div>`; },
+  build(r, tl, T, p, M) {
+    const box = r.querySelector('.tx'), w = r.querySelector('.rv-w'), main = r.querySelector('.rv-m'), gh = r.querySelectorAll('.rv-g'), band = r.querySelector('.rv-band'), D = span(r, tl, 3);
+    // Un seul mot ne peut pas passer à la ligne : corps réduit pour tenir dans 88 % de la largeur
+    const fit = () => { const max = (box.clientWidth < box.clientHeight ? .8 : .88) * box.clientWidth, cur = w.scrollWidth; if (cur > max) w.style.fontSize = parseFloat(getComputedStyle(w).fontSize) * max / cur + 'px'; };
+    fit(); document.fonts && document.fonts.ready.then(fit);
+    const dIn = Math.min(M.dur * 1.4, D / 3), dOut = Math.min(M.dur, D / 4), sw = Math.min(1.1, D / 3), ls = parseFloat(T('--title-tracking')) || 0;
+    tl.fromTo(band, { xPercent: -120, opacity: 1 }, { xPercent: 380, duration: sw, ease: 'power4.inOut' }, 0)
+      .fromTo(main, { scaleX: 1.5, xPercent: -12, opacity: 0 }, { scaleX: 1, xPercent: 0, opacity: 1, duration: dIn, ease: M.easeIn }, sw * .3)
+      .fromTo(gh, { scaleX: 1.5, xPercent: -12, opacity: .6 }, { scaleX: 1, xPercent: 0, opacity: 0, duration: dIn, ease: M.easeIn, stagger: .06 }, sw * .3 + .06)
+      .fromTo(w, { letterSpacing: ls + 'em' }, { letterSpacing: ls + .04 + 'em', duration: D, ease: 'none' }, 0)
+      .fromTo(box, { scale: 1 }, { scale: 1 + .01 * D, duration: D, ease: 'none' }, 0)
+      .to(main, { scaleX: .6, xPercent: 14, opacity: 0, filter: 'blur(8px)', duration: dOut, ease: M.easeOut }, D - dOut)
+      .fromTo(gh, { scaleX: 1, xPercent: 0, opacity: .5 }, { scaleX: .7, xPercent: 20, opacity: 0, duration: dOut, ease: M.easeOut, stagger: .05, immediateRender: false }, D - dOut);
+  },
+}));
+
+// Roulette de mots → accent : comme une machine à sous, un rouleau fait défiler des mots et s'arrête sur le mot clé en accent.
+// Entrée : la phrase monte de 0,3 em et apparaît (M.dur, M.easeIn).
+// Vie : le rouleau défile (power3.inOut, 38 % du clip au plus 1,5 s) avec un flou vertical proportionnel à sa vitesse (filtre SVG, 0 → 0,12 em),
+// la case se resserre à la largeur du mot clé à l'arrêt (0,3 s, M.easeIn), le mot clé grossit ×1,12 → 1 et un trait d'accent se tire dessous ;
+// ensuite push-in lent (1,2 %/s, au plus 4 %) et halo du mot clé qui respire. Sortie : la phrase monte de 0,3 em et s'efface (M.easeOut).
+// En 9:16, la case passe sous le début de la phrase si la ligne ne tient pas.
+MotionLib.register('roulette-de-mots-accent', ({ span, vie, esc }) => {
+  let n = 0;   // un filtre SVG par montage (identifiant unique dans la page)
+  return {
+    cat: 'Texte & titres', name: 'Roulette de mots → accent', duree: 3.5,
+    use: 'Lister des outils, des options ou des idées et atterrir sur le bon',
+    desc: 'Phrase de 34 px (réf. 480×270, ≥ --titre-min) dont la fin est un rouleau de mots masqué en haut et en bas ; défilement power3.inOut (≤ 38 % du clip, ≤ 1,5 s) avec flou vertical proportionnel à la vitesse (≤ 0,12 em) ; arrêt sur le mot clé en accent (×1,12 → 1, M.easeIn), case resserrée à sa largeur et trait d\'accent qui se tire dessous ; push-in 1,2 %/s ; entrée et sortie de 0,3 em (M.easeIn / M.easeOut). Case sous la phrase en 9:16 si besoin.',
+    params: { texte: 'Montez avec', mots: 'Premiere, DaVinci, CapCut, After Effects', accent: 'Claude' },
+    signature: { ease: 'power3.inOut', raison: 'Un rouleau de machine à sous démarre, file puis freine : l\'accélération et le freinage doivent se voir.' },
+    html: p => {
+      const id = 'ro-f' + (++n), mots = String(p.mots).split(',').map(m => m.trim()).filter(Boolean);
+      return `<div class="tx"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="${id}" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="0 0"/></filter></svg>
+        <div class="tx-t ro"><span class="ro-pre">${esc(p.texte)}</span><span class="ro-k"><span class="ro-slot"><span class="ro-reel" style="filter:url(#${id})">${mots.map(m => `<span>${esc(m)}</span>`).join('')}<span class="tx-a ro-acc">${esc(p.accent)}</span></span></span><i class="ro-bar"></i></span></div></div>`;
+    },
+    build(r, tl, _T, p, M) {
+      const box = r.querySelector('.tx'), t = r.querySelector('.ro'), slot = r.querySelector('.ro-slot'), reel = r.querySelector('.ro-reel'), acc = r.querySelector('.ro-acc');
+      const bar = r.querySelector('.ro-bar'), blur = r.querySelector('feGaussianBlur'), D = span(r, tl, 3.5), k = reel.children.length;
+      const em = () => parseFloat(getComputedStyle(t).fontSize) || 34, E = gsap.parseEase('power3.inOut');
+      const d = Math.min(M.dur, D / 4), dOut = Math.min(M.dur, D / 5), t0 = d * .5, spin = Math.min(1.5, D * .38), land = t0 + spin;
+      gsap.set(r.querySelector('.ro-k'), { display: 'inline-flex', flexDirection: 'column' });
+      tl.fromTo(t, { y: () => .3 * em(), opacity: 0 }, { y: 0, opacity: 1, duration: d, ease: M.easeIn }, 0)
+        .fromTo(acc, { scale: 1.12 }, { scale: 1, duration: Math.min(.5, D / 6), ease: M.easeIn }, land)
+        .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: Math.min(.45, D / 6), ease: M.easeIn }, land + .05)
+        .to(t, { y: () => -.3 * em(), opacity: 0, duration: dOut, ease: M.easeOut }, D - dOut);
+      vie(tl, D, (s, e) => {
+        const u = Math.max(0, Math.min(1, (s - t0) / spin)), v = (E(Math.min(1, u + .01)) - E(Math.max(0, u - .01))) / .02;   // vitesse relative du rouleau
+        gsap.set(reel, { yPercent: -100 * (k - 1) / k * E(u) });
+        blur.setAttribute('stdDeviation', `0 ${(Math.min(.12, .04 * v) * em()).toFixed(2)}`);
+        // Case : largeur du mot le plus large pendant le défilement, resserrée sur le mot clé à l'arrêt (0,3 s)
+        const wMax = Math.max(...[...reel.children].map(c => c.offsetWidth)), wAcc = acc.offsetWidth, f = Math.max(0, Math.min(1, (s - land + .15) / .3));
+        slot.style.width = (wMax + (wAcc - wMax) * gsap.parseEase(M.easeIn)(f)).toFixed(1) + 'px';
+        gsap.set(box, { scale: 1 + Math.min(.04, .012 * s) });
+        acc.style.textShadow = s > land ? `0 0 ${((.35 + .12 * Math.sin(2 * Math.PI * s / 1.7)) * e).toFixed(3)}em var(--glow)` : 'none';
+      }, { M });
+    },
+  };
+});
+
+// Texte fantôme : la phrase arrive de la droite en sortant du flou, suivie de deux échos d'accent qui la rattrapent et s'y fondent ;
+// elle tient en dérivant, puis repart vers la gauche dans le flou, les échos traînant derrière elle.
+// Entrée : glisse de 60 % de sa largeur, flou 10 → 0 px (M.dur × 1,5, M.easeIn) ; échos (opacité 0,4 et 0,2) en retard de 0,08 et 0,16 s.
+// Vie : dérive lente de +2 % à -2 % de sa largeur (linéaire) ; les échos restent fondus dans la phrase.
+// Sortie : glisse de -60 %, flou 0 → 10 px (M.dur × 1,2, M.easeOut) ; les échos réapparaissent et suivent avec le même retard.
+MotionLib.register('texte-fantome', ({ span, fr }) => ({
+  cat: 'Texte & titres', name: 'Texte fantôme', duree: 3,
+  use: 'Transition entre deux idées, phrase de passage, « puis… », « ensuite… »',
+  desc: 'Phrase de 34 px (réf. 480×270, ≥ --titre-min, passe à la ligne en 9:16) qui entre de 60 % de sa largeur par la droite, flou 10 → 0 px (M.dur × 1,5, M.easeIn), suivie de deux échos d\'accent (0,4 et 0,2, retards 0,08 et 0,16 s) ; dérive +2 → -2 % ; sortie vers la gauche dans le flou, échos qui traînent (M.easeOut).',
+  params: { texte: 'Puis on *automatise*' },
+  html: p => { const h = fr.rich(p.texte, 'tx-a'); return `<div class="tx"><div class="tx-t fa"><span class="fa-e" aria-hidden="true">${h}</span><span class="fa-e" aria-hidden="true">${h}</span><span class="fa-m">${h}</span></div></div>`; },
+  build(r, tl, _T, p, M) {
+    const [e2, e1, m] = r.querySelector('.fa').children, D = span(r, tl, 3);
+    const dIn = Math.min(M.dur * 1.5, D / 3), dOut = Math.min(M.dur * 1.2, D / 4);
+    const layers = [[m, 1, 0], [e1, .4, .08], [e2, .2, .16]];
+    layers.forEach(([el, a, lag]) => {
+      tl.fromTo(el, { xPercent: 60, opacity: 0, filter: 'blur(10px)' }, { xPercent: 2, opacity: a, filter: 'blur(0px)', duration: dIn, ease: M.easeIn }, lag);
+      if (el !== m) tl.to(el, { opacity: 0, duration: .25, ease: M.easeOut }, lag + dIn);
+      else tl.fromTo(el, { xPercent: 2 }, { xPercent: -2, duration: D - dIn - dOut, ease: 'none', immediateRender: false }, dIn);
+      tl.fromTo(el, { xPercent: -2, opacity: el === m ? 1 : a }, { xPercent: -60, opacity: 0, filter: 'blur(10px)', duration: dOut - lag, ease: M.easeOut, immediateRender: false }, D - dOut + lag);
+    });
+  },
+}));
+
+// Titre au faisceau : petite ligne d'introduction puis titre mot par mot, posé sur un faisceau de lumière d'accent qui s'ouvre depuis le centre.
+// Entrée : la petite ligne sort du flou (10 → 0 px, monte de 6 px, M.dur, M.easeIn) ; les mots du titre sortent du flou (14 → 0 px, ×1,1 → 1,
+// M.dur, M.easeIn, décalage M.stagger + 0,02 s) ; les deux faisceaux s'ouvrent (scaleX 0 → 1, M.dur × 1,5, M.easeIn, 0,12 s d'écart).
+// Vie : un reflet traverse les lettres (power1.inOut, 0,9 s) ; la nappe de lumière respire (×1 → 1,1, opacité 0,8 → 1, période 2,4 s) ;
+// les faisceaux scintillent (largeur ±3 %) ; push-in 1,2 %/s. Sortie : le tout se floute (12 px) et s'efface (M.easeOut).
+// Fond clair : le reflet prend la couleur d'accent (un reflet blanc effacerait les lettres).
+MotionLib.register('titre-faisceau', ({ span, vie, fr, fondClair }) => ({
+  cat: 'Texte & titres', name: 'Titre au faisceau', duree: 3.5,
+  use: 'Présenter un produit, une série, un chapitre : petite ligne d\'introduction puis titre',
+  desc: 'Petite ligne de 14 px (≥ --texte-min) puis titre de 36 px (réf. 480×270, ≥ --titre-min, sur deux lignes en 9:16) mot par mot (flou 14 → 0 px, ×1,1 → 1, M.dur, M.easeIn) ; faisceau d\'accent de 70 % de large + second faisceau de 44 % qui s\'ouvrent du centre (M.dur × 1,5) ; reflet qui traverse les lettres (power1.inOut, 0,9 s) ; nappe d\'accent qui respire (2,4 s) ; push-in 1,2 %/s ; sortie floue 12 px (M.easeOut).',
+  params: { intro: 'Nouveau sur la chaîne', titre: 'Le montage *automatique*' },
+  signature: { ease: 'power1.inOut', raison: 'Le reflet glisse sur les lettres comme sur une surface laquée : doux au départ et à l\'arrivée.' },
+  html: p => `<div class="tx"><i class="fb-nappe"></i><div class="tx-col fb">
+    <div class="tx-s fb-i">${fr.rich(p.intro)}</div>
+    <div class="tx-t fb-tt" style="--fs:7.6cqmax;--fw:12.4cqw"><span class="fb-m">${fr.rich(p.titre, 'tx-a')}</span><span class="fb-sh" aria-hidden="true" data-layout-allow-occlusion>${fr.rich(p.titre, 'fb-no')}</span></div>
+    <i class="fb-beam"></i><i class="fb-beam b2"></i></div></div>`,
+  build(r, tl, _T, p, M) {
+    const box = r.querySelector('.tx'), col = r.querySelector('.fb'), nappe = r.querySelector('.fb-nappe'), beams = r.querySelectorAll('.fb-beam');
+    const sh = r.querySelector('.fb-sh'), D = span(r, tl, 3.5), words = SplitText.create(r.querySelector('.fb-m'), { type: 'words' }).words;
+    if (fondClair()) box.style.setProperty('--rqc', 'color-mix(in srgb,var(--accent) 85%,#fff)');
+    const d = Math.min(M.dur, D / 4), dOut = Math.min(M.dur * .7, D / 5), st = Math.min(M.stagger + .02, D * .2 / Math.max(1, words.length));
+    const tShine = Math.min(d * 2 + st * words.length, D - dOut - .95);
+    tl.fromTo(r.querySelector('.fb-i'), { opacity: 0, filter: 'blur(10px)', y: 6 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: d, ease: M.easeIn }, 0)
+      .fromTo(words, { opacity: 0, filter: 'blur(14px)', scale: 1.1 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: d, ease: M.easeIn, stagger: st }, d * .5)
+      .fromTo(beams, { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: (i) => i ? .6 : 1, duration: Math.min(M.dur * 1.5, D / 3), ease: M.easeIn, stagger: .12 }, d * .7)
+      .fromTo(sh, { backgroundPosition: '130% 0' }, { backgroundPosition: '-30% 0', duration: .9, ease: 'power1.inOut' }, tShine)
+      .to(col, { opacity: 0, filter: 'blur(12px)', duration: dOut, ease: M.easeOut }, D - dOut)
+      .to(nappe, { opacity: 0, duration: dOut, ease: M.easeOut }, D - dOut);
+    vie(tl, D, (s, e) => {
+      const b = .5 - .5 * Math.cos(2 * Math.PI * s / 2.4);
+      if (s < D - dOut) gsap.set(nappe, { scale: (.6 + .4 * e) * (1 + .1 * b), opacity: e * (.8 + .2 * b) });
+      gsap.set(beams[0], { scaleY: 1 + .3 * Math.sin(2 * Math.PI * s / .9) * e });
+      gsap.set(col, { scale: 1 + Math.min(.05, .012 * s) });
+      beams[0].style.width = (70 * (1 + .03 * Math.sin(2 * Math.PI * s / 1.3))).toFixed(2) + 'cqw';
+    }, { M });
+  },
+}));
+
+// Titre géant → phrase : les premiers mots arrivent en géant au centre du cadre, puis rétrécissent et glissent à leur place
+// pour devenir le début d'une phrase dont la suite arrive mot par mot.
+// Entrée : le titre géant (jusqu'à ×2,4, 86 % de la largeur au plus, 78 % en 9:16) monte de 0,6 de sa hauteur en sortant d'un flou de 10 px (M.dur, M.easeIn), tient 25 % du clip ;
+// puis glisse et rétrécit jusqu'à sa place dans la phrase (power3.inOut, 0,8 s au plus) ; la suite arrive mot par mot (monte de 0,4 em, flou 6 → 0 px,
+// M.dur, M.easeIn, décalage M.stagger + 0,01 s). Vie : push-in 1,2 %/s, halo du mot clé qui respire. Sortie : flou 12 px et fondu (M.easeOut).
+// Les positions sont mesurées à chaque image : marche en 16:9 comme en 9:16 (où la phrase passe à la ligne).
+MotionLib.register('titre-geant-phrase', ({ span, vie, fr }) => ({
+  cat: 'Texte & titres', name: 'Titre géant → phrase', duree: 3.5,
+  use: 'Hook d\'ouverture, accroche en deux temps : un mot choc, puis la phrase',
+  desc: 'Titre géant centré (jusqu\'à ×2,4 du corps, ≤ 86 % de la largeur) qui monte et sort du flou (M.dur, M.easeIn), tient 25 % du clip, puis glisse et rétrécit à sa place de début de phrase (power3.inOut, ≤ 0,8 s) ; suite de la phrase mot par mot (0,4 em, flou 6 px, M.easeIn) ; phrase de 34 px (réf. 480×270, ≥ --titre-min, passe à la ligne en 9:16) ; push-in 1,2 %/s ; sortie floue 12 px (M.easeOut).',
+  params: { titre: 'Une idée', texte: 'devient une *vidéo*' },
+  signature: { ease: 'power3.inOut', raison: 'Le géant se range dans la phrase comme une caméra qui recadre : il démarre et s\'arrête en douceur.' },
+  html: p => `<div class="tx"><div class="tx-t tg"><span class="tg-big">${fr.rich(p.titre, 'tx-a')}</span> <span class="tg-rest">${fr.rich(p.texte, 'tx-a')}</span></div></div>`,
+  build(r, tl, _T, p, M) {
+    const box = r.querySelector('.tx'), t = r.querySelector('.tg'), big = r.querySelector('.tg-big'), D = span(r, tl, 3.5);
+    const words = SplitText.create(r.querySelector('.tg-rest'), { type: 'words' }).words, acc = [...t.querySelectorAll('.tx-a')];
+    const d = Math.min(M.dur, D / 5), dOut = Math.min(M.dur * .7, D / 5), hold = D * .25, move = Math.min(.8, D / 4);
+    const tMove = d + hold, st = Math.min(M.stagger + .01, D * .15 / Math.max(1, words.length));
+    const E = gsap.parseEase('power3.inOut'), eIn = gsap.parseEase(M.easeIn);
+    gsap.set(words, { opacity: 0 });
+    tl.fromTo(words, { opacity: 0, y: () => .4 * (parseFloat(getComputedStyle(t).fontSize) || 34), filter: 'blur(6px)' },
+      { opacity: 1, y: 0, filter: 'blur(0px)', duration: d * 1.2, ease: M.easeIn, stagger: st, immediateRender: false }, tMove + move * .55)
+      .to(t, { opacity: 0, filter: 'blur(12px)', duration: dOut, ease: M.easeOut }, D - dOut);
+    // Géant → place : FLIP mesuré à chaque image (la police et le retour à la ligne peuvent changer après le montage)
+    vie(tl, D, (s, e) => {
+      const W = box.clientWidth, H = box.clientHeight, bw = big.offsetWidth, bh = big.offsetHeight;
+      const bx = big.offsetLeft + t.offsetLeft, by = big.offsetTop + t.offsetTop;
+      const k = Math.min(2.4, (W < H ? .78 : .86) * W / bw), dx = W / 2 - (bx + bw / 2), dy = H / 2 - (by + bh / 2);
+      const a = eIn(Math.min(1, s / d)), f = E(Math.max(0, Math.min(1, (s - tMove) / move)));
+      gsap.set(big, { x: dx * (1 - f), y: dy * (1 - f) + (1 - a) * .6 * bh * k, scale: k + (1 - k) * f, opacity: a, filter: `blur(${(10 * (1 - a)).toFixed(2)}px)` });
+      gsap.set(box, { scale: 1 + Math.min(.05, .012 * s) });
+      acc.forEach(el => { el.style.textShadow = `0 0 ${((.35 + .12 * Math.sin(2 * Math.PI * s / 1.9)) * e).toFixed(3)}em var(--glow)`; });
+    }, { M });
+  },
+}));
+
+// Trois infos en mise au point : trois phrases courtes se succèdent en rack focus, chacune coiffée d'une pastille d'interface en verre :
+// point « En direct » qui pulse, pile d'avatars qui se remplit, jours de la semaine qui s'allument. Une lumière d'accent change de place à chaque phrase.
+// Chaque phrase : entrée ×1,15 → 1, flou 16 → 0 px (M.dur × 1,1, M.easeIn) ; vie : push-in 1 → 1,03 (linéaire) ; sortie ×0,9, flou 18 px
+// (0,45 s au plus, M.easeOut) juste avant la suivante. Instants : « temps » (s, séparés par des virgules) ou, vide, le clip coupé en trois.
+// Pastilles : onde du point « En direct » (période 0,9 s, 0 → 0,45 em) ; avatars qui se posent avec rebond (back.out(2.5)) ; jours qui passent à l'accent un à un.
+MotionLib.register('trois-infos', ({ span, vie, fr, esc, icon }) => ({
+  cat: 'Texte & titres', name: 'Trois infos en mise au point', duree: 6,
+  use: 'Trois informations pratiques à la suite (format, invités, rythme), une à la fois',
+  desc: 'Trois phrases de 30 px (réf. 480×270, ≥ --titre-min, passent à la ligne en 9:16) en rack focus (×1,15 → 1, flou 16 → 0 px, M.easeIn ; sortie ×0,9, flou 18 px, M.easeOut) ; pastilles en verre (≥ --texte-min) : point « En direct » qui pulse (0,9 s), pile de « nombre » avatars posés avec rebond (back.out(2.5)), jours qui s\'allument à l\'accent ; lumière d\'accent qui glisse de -17 % à +17 % puis au centre (M.easeIn) ; instants réglables (temps), sinon clip en trois.',
+  params: { phrases: 'Tournage *en direct*;*10* invités par épisode;Un épisode / *chaque semaine*', direct: 'En direct', nombre: 10, jours: 'L,M,M,J,V', temps: '' },
+  signature: { ease: 'back.out(2.5)', raison: 'Chaque avatar se pose comme une pastille qui rebondit : la pile se remplit avec du ressort.' },
+  html: p => {
+    const P = String(p.phrases).split(';'), n = Math.max(1, Math.min(12, Math.round(+p.nombre) || 1)), J = String(p.jours).split(',');
+    const chips = [
+      `<div class="t3-chip gv-win" style="position:relative"><i class="t3-live"></i><span>${esc(p.direct)}</span></div>`,
+      `<div class="t3-chip gv-win" style="position:relative">${Array.from({ length: n }, (_, i) => `<i class="t3-av${i === n - 1 ? ' on' : ''}">${icon('user')}</i>`).join('')}<span class="t3-n">${n}</span></div>`,
+      `<div class="t3-chip gv-win" style="position:relative;gap:.6cqmax">${J.map(j => `<i class="t3-day">${esc(j.trim())}</i>`).join('')}</div>`,
+    ];
+    return `<div class="tx"><i class="t3-light"></i>${P.slice(0, 3).map((s, i) => `<div class="t3"><div>${chips[i]}</div><div class="tx-t t3-p" style="--fs:6.4cqmax;--fw:11cqw">${fr.rich(s, 'tx-a')}</div></div>`).join('')}</div>`;
+  },
+  build(r, tl, T, p, M) {
+    const box = r.querySelector('.tx'), gs = [...r.querySelectorAll('.t3')], L = r.querySelector('.t3-light'), D = span(r, tl, 6), N = gs.length;
+    const TT = String(p.temps).trim() ? String(p.temps).split(',').map(Number) : gs.map((_, i) => i * D / N);
+    const dIn = Math.min(M.dur * 1.1, D / N / 2.5);
+    gsap.set(gs, { opacity: 0 });
+    gs.forEach((g, i) => {
+      const t0 = TT[i] ?? 0, t1 = i === N - 1 ? D : (TT[i + 1] ?? D), dOut = Math.min(.45, (t1 - t0) / 4), last = i === N - 1;
+      tl.fromTo(g, { opacity: 0, scale: 1.15, filter: 'blur(16px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: dIn, ease: M.easeIn, immediateRender: false }, t0)
+        .fromTo(g, { scale: 1 }, { scale: 1.03, duration: Math.max(.1, t1 - t0 - dIn - dOut), ease: 'none', immediateRender: false }, t0 + dIn)
+        .to(g, { opacity: 0, scale: .9, filter: 'blur(18px)', duration: dOut, ease: M.easeOut }, (last ? D : t1 - .05) - dOut)
+        .to(L, { x: () => box.clientWidth * [-.17, .17, 0][i], duration: Math.min(.8, (t1 - t0) / 2), ease: M.easeIn }, t0);
+    });
+    tl.fromTo(L, { opacity: 0 }, { opacity: 1, duration: dIn, ease: M.easeIn }, 0).to(L, { opacity: 0, duration: .4, ease: M.easeOut }, D - .4);
+    const [g0, g1, g2] = gs;
+    const live = g0 && g0.querySelector('.t3-live');
+    if (g1) {
+      const av = g1.querySelectorAll('.t3-av'), seg = (TT[2] ?? D) - TT[1];
+      tl.fromTo(av, { opacity: 0, scale: .4, x: -6 }, { opacity: 1, scale: 1, x: 0, duration: .3, ease: 'back.out(2.5)', stagger: Math.min(.06, seg * .4 / av.length) }, TT[1] + dIn * .3);
+    }
+    if (g2) {
+      const days = g2.querySelectorAll('.t3-day'), seg = D - TT[2];
+      tl.fromTo(days, { color: T('--muted'), backgroundColor: 'rgba(0,0,0,0)' }, { color: '#fff', backgroundColor: T('--accent'), duration: .2, ease: M.easeIn, stagger: Math.min(.22, seg * .5 / days.length) }, TT[2] + dIn * .6);
+    }
+    // Onde du point « En direct » : anneau qui s'élargit en continu (période 0,9 s)
+    if (live) vie(tl, D, s => { const u = (s / .9) % 1; live.style.boxShadow = `0 0 0 ${(u * .45).toFixed(3)}em color-mix(in srgb,var(--success) ${Math.round(70 * (1 - u))}%,transparent),0 0 8px var(--success)`; }, { M });
+  },
+}));
+
+// Volets d'infos : trois volets plein cadre qui se poussent à l'horizontale, chacun avec une illustration au trait et un texte ;
+// un trait lumineux court au sol d'un volet à l'autre. 16:9 : illustration à gauche, texte à droite ; 9:16 : illustration au-dessus, texte dessous.
+// Volet 1 : planète au trait qui tourne (méridiens) et trois épingles qui tombent. Volet 2 : personnages qui apparaissent un à un, compteur jusqu'au nombre.
+// Volet 3 : semaine de calendrier cochée jour après jour, bulle qui se pose. Poussée de volet : 0,6 s au plus (M.easeIn) aux instants « temps »
+// (s, séparés par des virgules ; vide = clip coupé en trois) ; dérive de caméra 10 px sur le clip. Épingles, personnages et bulle : back.out(2.5).
+// Texte : mots qui montent de 12 px en sortant d'un flou de 8 px (M.dur × 0,75, M.easeIn). Sortie : glisse de 50 px, flou 8 px, fondu (M.easeOut).
+MotionLib.register('volets-infos', ({ span, vie, fr, esc }) => ({
+  cat: 'Texte & titres', name: 'Volets d\'infos', duree: 6,
+  use: 'Trois informations pratiques à la suite (portée, invités, rythme), chacune illustrée',
+  desc: 'Trois volets plein cadre poussés à l\'horizontale (≤ 0,6 s, M.easeIn) ; illustration au trait (planète qui tourne + épingles qui tombent ; personnages qui apparaissent et compteur ; semaine cochée + bulle) à gauche en 16:9, au-dessus en 9:16 ; texte de 30 px (réf. 480×270, ≥ --titre-min) qui sort du flou mot par mot ; trait lumineux au sol ; poses en back.out(2.5) ; sortie : glisse 50 px, flou 8 px (M.easeOut).',
+  params: { textes: '*Partout* / dans le monde;*10* invités / par épisode;Un live / *chaque semaine*', nombre: 10, bulle: 'Live', jours: 'L,M,M,J,V', temps: '' },
+  signature: { ease: 'back.out(2.5)', raison: 'Épingles, personnages et bulle se posent avec un petit rebond : l\'illustration a du ressort.' },
+  html: p => {
+    fr.defs();
+    const TX = String(p.textes).split(';'), n = Math.max(1, Math.min(10, Math.round(+p.nombre) || 1)), J = String(p.jours).split(',').map(j => j.trim()).slice(0, 5);
+    const ppl = Array.from({ length: n }, (_, i) => { const x = 30 + (i % 5) * 35, y = 52 + Math.floor(i / 5) * 60; return `<g class="vo-p"><circle class="${i === n - 1 ? 'fr-fill' : 'fr-ink'}" cx="${x}" cy="${y}" r="8"/><path class="fr-ink" d="M${x - 12} ${y + 30} Q${x} ${y + 6} ${x + 12} ${y + 30}"/></g>`; }).join('');
+    const dx = 180 / J.length, days = J.map((j, i) => { const x = 10 + i * dx + dx * .1, w = dx * .8; return `<text class="vi-j" x="${x + w / 2}" y="44" text-anchor="middle">${esc(j)}</text><rect class="fr-ink" x="${x}" y="54" width="${w}" height="52" rx="5"/><path class="fr-trait vo-k" d="M${x + w * .22} 82 l${w * .2} ${w * .24} l${w * .38} ${-w * .46}" style="stroke-width:2.6"/>`; }).join('');
+    const vol = (svg, i) => `<div class="vo-v"><svg viewBox="0 0 200 200">${svg}</svg><div class="vo-t">${fr.rich(TX[i] || '', 'tx-a')}</div></div>`;
+    return `<div class="vo"><div class="vo-cam" style="width:300%">
+      ${vol(`<circle class="fr-ink" cx="100" cy="100" r="64"/><ellipse class="fr-ink vo-mer" cx="100" cy="100" rx="30" ry="64"/><ellipse class="fr-ink vo-mer" cx="100" cy="100" rx="58" ry="64" style="opacity:.35"/><path class="fr-ink" d="M36 100 H164 M46 66 H154 M46 134 H154" style="stroke-width:1"/>
+        ${[[72, 66], [132, 88], [92, 136]].map(([x, y]) => `<g class="vo-pin"><path class="fr-fill" d="M${x} ${y} c-9 -10 -9 -24 0 -24 c9 0 9 14 0 24z"/><circle cx="${x}" cy="${y - 16}" r="3" fill="#fff"/></g>`).join('')}`, 0)}
+      ${vol(ppl + '<text class="vi-c vo-c" x="100" y="190" text-anchor="middle"></text>', 1)}
+      ${vol(days + `<g class="vo-b"><path class="fr-fill" d="M50 132 H150 Q160 132 160 142 V160 Q160 170 150 170 H84 L70 182 L72 170 H50 Q40 170 40 160 V142 Q40 132 50 132Z"/><text x="100" y="157" text-anchor="middle" class="vi-bt">${esc(p.bulle)}</text></g>`, 2)}
+      </div><i class="vo-sol"></i></div>`;
+  },
+  build(r, tl, _T, p, M) {
+    const box = r.querySelector('.vo'), cam = r.querySelector('.vo-cam'), v = [...r.querySelectorAll('.vo-v')], D = span(r, tl, 6), q = s => r.querySelector(s), qa = s => [...r.querySelectorAll(s)];
+    const TT = String(p.temps).trim() ? String(p.temps).split(',').map(Number) : [0, D / 3, 2 * D / 3];
+    const n = qa('.vo-p').length, c = q('.vo-c'), mer = qa('.vo-mer'), eIn = gsap.parseEase(M.easeIn), push = Math.min(.6, D / 9), dOut = Math.min(.4, D / 8);
+    const words = v.map(el => SplitText.create(el.querySelector('.vo-t'), { type: 'words' }).words);
+    tl.fromTo(q('.vo-sol'), { scaleX: 0 }, { scaleX: 1, duration: Math.min(.6, D / 6), ease: M.easeIn }, 0);
+    v.forEach((el, i) => tl.fromTo(words[i], { opacity: 0, y: 12, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: Math.min(M.dur * .75, D / 8), ease: M.easeIn, stagger: Math.min(.06, D / 60) }, (TT[i] ?? 0) + push * .3));
+    const seg1 = (TT[1] ?? D) - TT[0], seg2 = (TT[2] ?? D) - (TT[1] ?? D), seg3 = D - (TT[2] ?? D);
+    tl.fromTo(qa('.vo-pin'), { y: -60, opacity: 0 }, { y: 0, opacity: 1, duration: Math.min(.5, seg1 / 3), stagger: Math.min(.15, seg1 / 8), ease: 'back.out(2.5)' }, TT[0] + .2)
+      .fromTo(qa('.vo-p'), { opacity: 0, scale: 0, transformOrigin: '50% 100%' }, { opacity: 1, scale: 1, duration: Math.min(.3, seg2 / 4), stagger: Math.min(.07, seg2 * .4 / n), ease: 'back.out(2.5)' }, (TT[1] ?? D) + push * .4)
+      .fromTo({ k: 0 }, { k: 0 }, { k: n, duration: Math.min(.07 * n + .2, seg2 * .6), ease: 'none', onUpdate() { c.textContent = Math.round(this.targets()[0].k) + ' / ' + n; } }, (TT[1] ?? D) + push * .4)
+      .fromTo(q('.vo-b'), { scale: 0, transformOrigin: '20% 100%' }, { scale: 1, duration: Math.min(.4, seg3 / 4), ease: 'back.out(2.5)' }, (TT[2] ?? D) + Math.min(1.2, seg3 * .45))
+      .to(box, { opacity: 0, filter: 'blur(8px)', x: -50, duration: dOut, ease: M.easeOut }, D - dOut);
+    c.textContent = '0 / ' + n;
+    // Coches de la semaine : tracées une à une
+    const ks = qa('.vo-k'), kAt = (TT[2] ?? D) + push * .6, kStep = Math.min(.18, seg3 * .35 / Math.max(1, ks.length));
+    vie(tl, D, s => {
+      const W = box.clientWidth;
+      const x = TT.slice(1).reduce((acc, ti) => acc + W * eIn(Math.max(0, Math.min(1, (s - ti + .15) / push))), 0);
+      gsap.set(cam, { x: -x - 10 * s / D });
+      mer.forEach((m, i) => m.setAttribute('rx', (Math.abs(Math.cos(s * 1.4 + i * .9)) * 62).toFixed(2)));   // la planète tourne
+      ks.forEach((k, i) => { const L = 40, u = eIn(Math.max(0, Math.min(1, (s - kAt - i * kStep) / .2))); k.style.strokeDasharray = `${(L * u).toFixed(2)} ${L + 10}`; });
+    }, { M });
   },
 }));
 

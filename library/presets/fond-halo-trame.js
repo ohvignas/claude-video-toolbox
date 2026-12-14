@@ -13,7 +13,7 @@ MotionLib.register('fond-halo-trame', ({ span, vie, fondClair }) => ({
     const halo = r.querySelector('.fd-halo'), dots = r.querySelector('.fd-dots'), D = span(r, tl, 8), W = r.clientWidth || 480;
     // Force du halo : --halo-strength du style, jamais sous « halo » % (sinon un style à 0 % ne laisse qu'une trame presque blanche)
     const hs = Math.max(parseFloat(T('--halo-strength')) || 0, Math.max(0, +p.halo || 0)), clair = fondClair();
-    halo.style.background = `radial-gradient(closest-side,color-mix(in srgb,var(--accent) ${hs}%,transparent),transparent)`;
+    halo.style.setProperty('--hs', hs + '%');   // force lue par la règle .fd-halo de motion.css (une seule définition du halo)
     // Fond clair : points couleur texte à 22 %, opacité 0,8 (--dot clair est presque la couleur du fond)
     if (clair) dots.style.backgroundImage = 'radial-gradient(color-mix(in srgb,var(--text) 22%,transparent) .8px,transparent 1.1px)';
     const DO = clair ? .8 : .5;

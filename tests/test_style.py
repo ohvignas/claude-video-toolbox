@@ -92,6 +92,12 @@ class CssDesignTest(unittest.TestCase):
         self.assertIn("--accent: #27E1C1;", c); self.assertIn("--bg:", c); self.assertIn("--font-title:", c)
         self.assertLess(c.index("--logo-marge"), c.index("--accent:"))
 
+    def test_css_quotes_value_with_semicolon(self):
+        s = json.load(open(TPL_JSON)); s["nom"] = "t"; s["version"] = 1
+        s.setdefault("design", {})["fonts-url"] = "https://f.test/css2?family=A:wght@600;700&display=swap"
+        c = style.css(s, [])
+        self.assertIn('--fonts-url: "https://f.test/css2?family=A:wght@600;700&display=swap";', c)
+
     def test_design_md_roundtrip(self):
         md = style.design_md({"nom": "t", "couleurs": {"accent": "#27E1C1"}, "polices": {}})
         self.assertIn("```tokens", md); self.assertIn("--accent: #27E1C1", md)

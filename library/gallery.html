@@ -104,11 +104,17 @@ const store = { get: k => { try { return localStorage.getItem('videotoolbox.gale
   set: (k, v) => { try { localStorage.setItem('videotoolbox.galerie.' + k, v); } catch (e) {} } };
 let live = [], cat = 'Tous';
 
-// Lecture en boucle seulement quand la carte est visible (et pas en pause)
+// Montage paresseux : une carte est montée la première fois qu'elle devient visible et ne joue que visible (et pas en pause).
+// Une carte 3D (preset ou fond ◆) est démontée hors écran : un navigateur n'ouvre qu'environ 16 contextes WebGL par page.
+const is3D = s => !!(MotionLib.get(s.dataset.id)?.three || (s.dataset.fond && MotionLib.get(s.dataset.fond)?.three));
 const io = new IntersectionObserver(es => es.forEach(e => {
   const s = e.target; s._visible = e.isIntersecting;
-  if (!s._tl || s.classList.contains('paused')) return;
-  e.isIntersecting ? s._tl.play() : s._tl.pause();
+  if (e.isIntersecting) {
+    if (!s._tl) mountStage(s);
+    else if (!s.classList.contains('paused')) s._tl.play();
+  } else if (s._tl) {
+    if (is3D(s)) { dispose(s); s._tl = null; } else s._tl.pause();
+  }
 }), { rootMargin: '100px' });
 // Échelle de la scène de référence : largeur de la carte / largeur de la .ref (480 en 16:9, 270 en 9:16)
 const ro = new ResizeObserver(es => es.forEach(e => {
@@ -149,7 +155,7 @@ function fiche(a, fonds) {
 }
 
 function render() {
-  live.forEach(s => { dispose(s); io.unobserve(s); ro.unobserve(s); }); live = [];
+  live.forEach(s => { dispose(s); s._tl = null; io.unobserve(s); ro.unobserve(s); }); live = [];
   const all = MotionLib.list(), fonds = all.filter(a => FONDS.includes(a.cat));
   const groups = ORDER.map(c => ({ c, items: all.filter(a => a.cat === c) })).filter(g => g.items.length);
   grid.innerHTML = groups.map(g => `<section class="group" data-cat="${esc(g.c)}">
@@ -158,7 +164,7 @@ function render() {
         <div class="stage" data-id="${a.id}" data-duration="${a.duree}"${FONDS.includes(a.cat) ? '' : ` data-fond="${FOND_DEFAUT}"`}>
           <div class="ref bg"></div><div class="ref root"></div><span class="badge">pause</span></div>
         ${fiche(a, fonds)}</article>`).join('')}</div></section>`).join('');
-  grid.querySelectorAll('.stage').forEach(s => { live.push(s); ro.observe(s); s.style.setProperty('--k', s.clientWidth / (document.body.classList.contains('v') ? 270 : 480)); mountStage(s); io.observe(s); });
+  grid.querySelectorAll('.stage').forEach(s => { live.push(s); ro.observe(s); s.style.setProperty('--k', s.clientWidth / (document.body.classList.contains('v') ? 270 : 480)); io.observe(s); });
   chips(groups.map(g => g.c));
 }
 
@@ -172,7 +178,8 @@ chipsEl.addEventListener('click', e => { const b = e.target.closest('.chip'); if
 
 grid.addEventListener('change', e => {
   const sel = e.target.closest('.fsel'); if (!sel) return;
-  const stage = sel.closest('.card').querySelector('.stage'); stage.dataset.fond = sel.value; mountStage(stage);
+  const stage = sel.closest('.card').querySelector('.stage'); stage.dataset.fond = sel.value;
+  if (stage._visible) mountStage(stage); else { dispose(stage); stage._tl = null; }
 });
 grid.addEventListener('click', e => {
   const s = e.target.closest('.stage'); if (!s || !s._tl) return;

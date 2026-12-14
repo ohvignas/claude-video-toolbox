@@ -59,9 +59,9 @@
 .root canvas{position:absolute;inset:0;width:100%;height:100%}
 .over{position:absolute}
 /* ── Fonds (catégorie « Fonds ») : calques plein cadre posés au montage sous les animations ── */
-.fd{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+.fd{position:absolute;inset:0;overflow:hidden;background:var(--bg);container-type:size}
 .fd i{position:absolute;display:block}
-.fd-grid{inset:-64px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);-webkit-mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent);mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent)}
+.fd-grid{inset:-64px;--gc:var(--line);background-image:linear-gradient(var(--gc) .5px,transparent .5px),linear-gradient(90deg,var(--gc) .5px,transparent .5px);-webkit-mask-image:radial-gradient(var(--gr,70%) var(--gr,70%) at 50% 50%,#000 30%,transparent);mask-image:radial-gradient(var(--gr,70%) var(--gr,70%) at 50% 50%,#000 30%,transparent)}
 .fd-grain{inset:0;width:100%;height:100%}
 .fd-blob{width:60%;aspect-ratio:1;border-radius:50%;filter:blur(40px)}
 .fd-spot{left:50%;top:-30%;width:120%;height:110%;transform:translateX(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--text) 9%,transparent),transparent)}
@@ -242,3 +242,34 @@
 .wp-wave{position:absolute;left:180px;top:74px;width:120px;height:120px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,transparent 62%,color-mix(in srgb,var(--accent) 35%,transparent) 76%,var(--accent-light) 86%,color-mix(in srgb,var(--accent-2) 50%,transparent) 92%,transparent 100%);filter:blur(3px)}
 .wp-wave2{background:radial-gradient(closest-side,transparent 70%,color-mix(in srgb,var(--accent) 45%,transparent) 86%,transparent 100%)}
 .wp-flash{position:absolute;left:150px;top:44px;width:180px;height:180px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent-light) 70%,transparent),color-mix(in srgb,var(--accent) 25%,transparent) 55%,transparent);filter:blur(8px)}
+/* ── Fonds, fonds animés, lumière & overlays : tailles en cqmax (.fd est un conteneur), mêmes proportions en 16:9 et 9:16 ── */
+.fd-lum{left:50%;top:50%;width:130cqmax;height:130cqmax;margin:-65cqmax 0 0 -65cqmax;border-radius:50%;background:radial-gradient(closest-side,var(--lum,var(--surface-2)),transparent)}
+.fd .vg{inset:0;box-shadow:inset 0 0 120px 20px rgba(0,0,0,.35)}
+.fd-aur i{left:0;top:0;width:78cqmax;height:78cqmax;margin:-39cqmax 0 0 -39cqmax;border-radius:50%;background:radial-gradient(closest-side,var(--tc),transparent);filter:blur(10px)}
+.fd-dg{inset:0}
+.fd-dgs{left:0;top:0;width:90cqmax;height:90cqmax;margin:-45cqmax 0 0 -45cqmax;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tc) 26%,transparent),transparent)}
+.fd-grid.hi{--gc:var(--accent-light);-webkit-mask-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),#000,transparent 36%);mask-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),#000,transparent 36%)}
+.fd-beam{left:50%;top:-8%;width:76%;height:122%;margin-left:-38%;transform-origin:50% 0;filter:blur(9px)}
+.fd-beam b{position:absolute;inset:0;clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);background:linear-gradient(180deg,color-mix(in srgb,var(--lum) 16%,transparent),color-mix(in srgb,var(--lum) 5%,transparent) 55%,transparent 92%)}
+.fd-proj .fd-spot{background:radial-gradient(closest-side,color-mix(in srgb,var(--lum) 11%,transparent),transparent)}
+.fd-ht{inset:-12%;transform-origin:50% 50%}
+.fd-ht i{left:0;right:0;top:0}
+.fd-ht b{display:block;height:var(--p);background-image:radial-gradient(circle,var(--tc) var(--r),transparent calc(var(--r) + .6px));background-size:var(--p) var(--p)}
+.fd-ht b:nth-child(even){background-position:calc(var(--p) / 2) 0}
+.fd-fv i.fv{left:0;top:0;width:84cqmax;height:84cqmax;margin:-42cqmax 0 0 -42cqmax;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tc) 70%,transparent),color-mix(in srgb,var(--tc) 22%,transparent) 55%,transparent);filter:blur(12px)}
+.fd-pts{background:radial-gradient(60cqmax 60cqmax at 50% 50%,color-mix(in srgb,var(--accent) calc(var(--halo-strength) * .35),transparent),transparent),var(--bg)}
+/* reflet-qui-balaie : le reflet ne touche que les lettres (copie du texte en background-clip:text) */
+.rq{position:relative;display:grid;place-items:center;width:88%;container-type:inline-size}
+.rq-t{grid-area:1/1;font-family:var(--font-title);font-weight:var(--title-weight);letter-spacing:var(--title-tracking);color:var(--text);font-size:min(34px,12cqw);line-height:1.08;text-align:center;text-wrap:balance;text-shadow:0 0 14px var(--text-halo)}
+.rq-s{color:transparent;text-shadow:none;background:linear-gradient(105deg,transparent 36%,color-mix(in srgb,var(--rqc) 30%,transparent) 45%,var(--rqc) 50%,color-mix(in srgb,var(--rqc) 30%,transparent) 55%,transparent 64%);background-size:300% 100%;background-position:130% 0;-webkit-background-clip:text;background-clip:text}
+.rq-s span{color:transparent}
+/* fuite-de-lumiere : nappes de lumière en écran (screen) au-dessus de l'image */
+.fl{position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:screen;container-type:size}
+.fl i{position:absolute;left:0;top:0;display:block;border-radius:50%}
+.fl .fl-a{width:120cqmax;height:120cqmax;margin:-60cqmax 0 0 -60cqmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--tc) 85%,transparent),color-mix(in srgb,var(--tc) 30%,transparent) 45%,transparent);filter:blur(14px)}
+.fl .fl-b{width:90cqmax;height:90cqmax;margin:-45cqmax 0 0 -45cqmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent-2) 75%,transparent),transparent);filter:blur(16px)}
+.fl .fl-c{width:34cqmax;height:34cqmax;margin:-17cqmax 0 0 -17cqmax;background:radial-gradient(closest-side,rgba(255,255,255,.95),color-mix(in srgb,var(--tc) 60%,transparent) 40%,transparent);filter:blur(6px)}
+.fl .fl-s{width:170cqmax;height:2.2cqmax;margin:-1.1cqmax 0 0 -85cqmax;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.9),color-mix(in srgb,var(--tc) 50%,transparent) 35%,transparent);filter:blur(1.5px)}
+/* vignette-respirante : bords assombris (ou teintés) qui respirent au-dessus de l'image */
+.vr{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.vr i{position:absolute;inset:-20%;display:block;background:radial-gradient(ellipse at center,transparent 36%,color-mix(in srgb,var(--vc) 55%,transparent) 56%,var(--vc) 74%)}

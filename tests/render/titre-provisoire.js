@@ -1,4 +1,5 @@
-// Titre provisoire du test de rendu (tests/render/), jamais livré dans library/presets.
+// Titre provisoire du test de rendu (tests/render/), jamais livré dans library/presets (preset « titre-test »).
+// Fichier nommé titre-provisoire.js : un nom en -test.js serait pris pour un test par « node --test tests/ ».
 // Entrée : monte de 24 px et apparaît (M.dur, M.easeIn), filet d'accent qui se déploie.
 // Vie : zoom lent 1 → 1.04 (linéaire). Sortie : remonte de 16 px et s'efface (M.easeOut), finie à la fin du clip.
 MotionLib.register('titre-test', ({ span }) => ({

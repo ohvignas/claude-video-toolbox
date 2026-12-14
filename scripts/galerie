@@ -3,7 +3,8 @@
 #   1. régénère library/dist/ et CATALOG.md (node scripts/library.mjs, arrêt si un preset enfreint une règle) ;
 #   2. écrit library/.styles/<nom>.css et <nom>.js (style.py css / js) pour les styles livrés et ceux de l'utilisateur,
 #      polices du style copiées dans library/.styles/<nom>/polices/, liste dans library/.styles/styles.json ;
-#   3. sert library/ sans cache (http.server + Cache-Control: no-store) et imprime l'URL de gallery.html.
+#   3. sert library/ sans cache sur 127.0.0.1 (http.server + Cache-Control: no-store) et imprime l'URL de gallery.html.
+#   Un style dont style.json ne se charge pas est ignoré avec un avertissement.
 # Usage : scripts/galerie [port=8767]   (Ctrl+C pour arrêter)
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd); LIB="$ROOT/library"; PORT=${1:-8767}
@@ -16,17 +17,22 @@ out = root / "library" / ".styles"
 shutil.rmtree(out, ignore_errors=True); out.mkdir(parents=True)
 liste = []
 for d in style.all_styles():
-    s = style.load(d)
-    fonts = [(p.get("famille"), f"{d.name}/{p['fichier']}", p.get("graisse", 400)) for p in s["polices"].values() if p.get("fichier")]
+    try:   # un style de l'utilisateur mal formé ne doit pas empêcher la galerie de s'ouvrir
+        s = style.load(d)
+        fonts = [(p.get("famille"), f"{d.name}/{p['fichier']}", p.get("graisse", 400)) for p in s["polices"].values() if p.get("fichier")]
+        css, js = style.css(s, fonts), style.js(s)
+    except Exception as e:
+        print(f"ATTENTION style {d.name} ignoré : style.json illisible ({type(e).__name__} : {e})", file=sys.stderr)
+        continue
     if (d / "polices").is_dir():
         shutil.copytree(d / "polices", out / d.name / "polices")
-    (out / f"{d.name}.css").write_text(style.css(s, fonts), encoding="utf-8")
-    (out / f"{d.name}.js").write_text(style.js(s), encoding="utf-8")
+    (out / f"{d.name}.css").write_text(css, encoding="utf-8")
+    (out / f"{d.name}.js").write_text(js, encoding="utf-8")
     liste.append({"id": d.name, "nom": s.get("nom") or d.name, "livre": style.is_bundled(d)})
 (out / "styles.json").write_text(json.dumps(liste, ensure_ascii=False, indent=1), encoding="utf-8")
 print(f"Styles : {', '.join(x['id'] for x in liste)}")
 PY
-echo "Galerie : http://localhost:$PORT/gallery.html  (Ctrl+C pour arrêter)"
+echo "Galerie : http://127.0.0.1:$PORT/gallery.html  (Ctrl+C pour arrêter)"
 cd "$LIB" && exec python3 -c '
 import http.server, sys
 class H(http.server.SimpleHTTPRequestHandler):

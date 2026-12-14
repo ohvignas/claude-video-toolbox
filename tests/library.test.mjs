@@ -170,6 +170,19 @@ test('applyStyle : rien si style.css chargé, sinon STYLE_TOKENS', () => {
   assert.equal(c.ML.applyStyle(bare), 1);
   assert.deepEqual(got, { '--bg': '#111' });
 });
+test('kit.vie : fn(t, env) appelée tout de suite puis à chaque image, enveloppe entrée / vie / sortie', () => {
+  const { ML } = loadCore();
+  let k;
+  ML.register('v', kit => { k = kit; return { html: '', build() {} }; });
+  const calls = [], tw = {};
+  const fake = { fromTo(o, from, to, at) { Object.assign(tw, { o, from, to, at }); return this; } };
+  k.vie(fake, 3, (t, e) => calls.push([t, +e.toFixed(3)]), { M: { dur: .6, easeIn: 'x', easeOut: 'x' }, fin: .4 });
+  assert.deepEqual(calls[0], [0, 0]);
+  assert.equal(tw.to.duration, 3); assert.equal(tw.to.ease, 'none'); assert.equal(tw.at, 0);
+  for (const t of [.3, 1.5, 2.7, 3]) { tw.o.t = t; tw.to.onUpdate(); }
+  assert.deepEqual(calls.slice(1), [[.3, .5], [1.5, 1], [2.7, .7], [3, .4]]);
+  assert.equal(typeof k.fondClair, 'function');
+});
 test('kit : T, M, threeKit, kit3d, ICON_BOLT, CURSOR', () => {
   const { ML } = loadCore({ vars: { '--accent': '#abc' } });
   let k;

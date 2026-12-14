@@ -1,20 +1,23 @@
 // Fond uni : aplat d'une couleur du style sous n'importe quel preset.
-// Entrée : la vignette se pose (M.dur, M.easeIn). Vie : elle respire lentement jusqu'à la sortie (ease signature).
-// Sortie : elle se relâche (M.easeOut) sur la dernière durée d'entrée du clip. Jamais un plan figé.
-// Clip plus court que 2 × M.dur : entrée et sortie se partagent le clip (D / 2 chacune), sans respiration.
-MotionLib.register('fond-uni', ({ span }) => ({
+// Entrée : la vignette et la lumière douce se posent (M.dur, M.easeIn). Vie : une lumière douce (--surface-2, 130 % du
+// grand côté) dérive sur une ellipse de 9 % × 7 % du cadre et respire (±6 %), la vignette respire (60 → 100 %, triangle de 5 s) :
+// assez pour que le plan ne soit jamais figé à la mesure (freezedetect), assez peu pour rester un aplat.
+// Sortie : vignette et lumière retombent (M.easeOut) sur la dernière durée d'entrée du clip. Fond clair : vignette à 16 %.
+MotionLib.register('fond-uni', ({ span, vie, fondClair }) => ({
   cat: 'Fonds', name: 'Fond uni', duree: 8,
   use: 'Fond neutre par défaut sous n\'importe quelle animation',
-  desc: 'Aplat de la couleur du style (fond, surface ou accent), avec une très légère vignette qui respire pour que le plan ne soit jamais figé.',
-  params: { couleur: 'bg', vignette: true },
-  signature: { ease: 'sine.inOut', raison: 'La respiration de la vignette doit être symétrique et sans à-coup, quel que soit le style.' },
-  html: (p, esc) => `<div class="fd" style="background:var(--${esc(p.couleur)})"><i class="vg" style="inset:0;box-shadow:inset 0 0 120px 20px rgba(0,0,0,.35)"></i></div>`,
+  desc: 'Aplat de la couleur du style (fond, surface ou accent) avec une lumière douce qui dérive (ellipse 9 % × 7 % du cadre, période 11 s) et une vignette qui respire (60 → 100 %, triangle de 5 s) ; entrée et sortie M.dur, sortie à 40 %.',
+  params: { couleur: 'bg', vignette: true, lumiere: true },
+  html: (p, esc) => `<div class="fd" style="background:var(--${esc(p.couleur)})">${p.lumiere ? '<i class="fd-lum"></i>' : ''}${p.vignette ? '<i class="vg"></i>' : ''}</div>`,
   build(r, tl, _T, p, M) {
-    const vg = r.querySelector('.vg'), D = span(r, tl, 8);
-    if (!p.vignette) { vg.remove(); return; }
-    const d = Math.min(M.dur, D / 2), life = Math.max(0, D - 2 * d);
-    tl.fromTo(vg, { opacity: 0 }, { opacity: .6, duration: d, ease: M.easeIn }, 0);
-    if (life > 0) tl.to(vg, { opacity: 1, duration: life / 2, ease: 'sine.inOut', yoyo: true, repeat: 1 }, d);
-    tl.to(vg, { opacity: .4, duration: d, ease: M.easeOut }, d + life);
+    const vg = r.querySelector('.vg'), lum = r.querySelector('.fd-lum'), D = span(r, tl, 8);
+    const W = r.clientWidth || 480, H = r.clientHeight || 270, w = 2 * Math.PI / 11;
+    if (vg && fondClair()) vg.style.boxShadow = 'inset 0 0 140px 30px rgba(0,0,0,.16)';   // sur fond clair, une vignette noire à 35 % salit l'image
+    // Vignette en triangle (période 5 s, vitesse constante) : elle ne marque jamais d'arrêt, même quand la lumière s'inverse
+    vie(tl, D, (t, e) => {
+      if (vg) vg.style.opacity = e * (.6 + .4 * (1 - 2 * Math.abs(((t / 2.5) % 2) - 1)));
+      if (lum) gsap.set(lum, { x: W * (-.12 + .09 * Math.sin(w * t)), y: H * (-.1 + .07 * Math.cos(w * t * .8)),
+        scale: 1 + .06 * Math.sin(w * t * 1.7 + 1), opacity: .25 + .75 * e });
+    }, { M, fin: .4 });
   },
 }));

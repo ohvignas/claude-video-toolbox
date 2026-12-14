@@ -9,6 +9,8 @@
  *   Réglages interdits (lus par HyperFrames sur le .clip) : start, duration, preset, width, height, composition-id, track-index, track-kind.
  *   signature = { ease, raison } : le seul ease en dur admis dans le preset, avec sa justification.
  *   Toujours entrée → vie → sortie (jamais un plan figé), timeline finie, couleurs en var(--…) / T('--…').
+ *   Outils du kit : span(r, tl, d) = durée du clip hôte ; vie(tl, D, fn, { M, fin }) = calque piloté par le temps
+ *   avec enveloppe entrée / sortie (fonds, lumières) ; fondClair() ; threeKit(r) / kit3d (3D) ; fr, icon, esc.
  *
  * Utilisation (galerie ou composition HyperFrames) :
  *   <link rel="stylesheet" href="style/style.css"> <script src="style/style.js"></script>   // tokens + window.STYLE
@@ -54,7 +56,8 @@
     scene.add(new THREE.AmbientLight(0xffffff, .5 * Math.PI));
     const key = new THREE.PointLight(T('--accent-light'), 40 * Math.PI, 0, 0); key.position.set(3, 3, 4); scene.add(key);
     const rim = new THREE.PointLight(T('--accent-2'), 30 * Math.PI, 0, 0); rim.position.set(-4, -2, 2); scene.add(rim);
-    r._dispose = () => ren.dispose();
+    // forceContextLoss rend le contexte WebGL au navigateur (≈ 16 au plus par page : galerie)
+    r._dispose = () => { ren.dispose(); ren.forceContextLoss(); };
     return { scene, cam, ren, draw: () => ren.render(scene, cam), ...kit3d(THREE, scene, ren, cam) };
   }
 
@@ -216,6 +219,24 @@
   // Durée d'un calque de fond : celle du clip HyperFrames hôte (data-duration), sinon de la timeline, sinon d
   const span = (r, tl, d = 8) => +(r.closest('[data-duration]') || {}).dataset?.duration || tl.duration() || d;
 
+  // Vie d'un calque piloté par le temps (fonds, lumières) : fn(t, env) appelée à chaque image, t de 0 à D (s).
+  //   env = enveloppe 0 → 1 pendant l'entrée (d = min(M.dur, D/3), M.easeIn), 1 pendant la vie,
+  //   1 → fin pendant la sortie (d, M.easeOut). Les dérives se calculent dans fn (Math.sin du temps) : jamais d'arrêt de yoyo.
+  //   vie(tl, D, (t, e) => { … }, { M, fin: .35 }) ; fn(0, 0) est appelé tout de suite (première image juste).
+  function vie(tl, D, fn, { M = motion(), fin = 0, at = 0 } = {}) {
+    const d = Math.min(M.dur, D / 3), eIn = gsap.parseEase(M.easeIn), eOut = gsap.parseEase(M.easeOut), o = { t: 0 };
+    const env = t => t < d ? eIn(t / d) : t > D - d ? 1 - (1 - fin) * eOut(Math.min(1, (t - D + d) / d)) : 1;
+    fn(0, 0);
+    return tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate: () => fn(o.t, env(o.t)) }, at);
+  }
+  // Fond du style clair ? (luminance de --bg > 0,5) : une lumière additive (screen) ne se voit pas sur fond clair.
+  function fondClair() {
+    const c = document.createElement('canvas').getContext('2d');
+    c.fillStyle = '#000'; c.fillStyle = T('--bg') || '#000';
+    const v = c.fillStyle.startsWith('#') ? c.fillStyle.slice(1).match(/../g).map(h => parseInt(h, 16)) : c.fillStyle.match(/[\d.]+/g).map(Number);
+    return (.2126 * v[0] + .7152 * v[1] + .0722 * v[2]) / 255 > .5;
+  }
+
   // Kit 2D « fil rouge » : dégradés et lueur partagés (un seul <defs> par page), texte avec mot clé en dégradé.
   //   fr.defs() puis, dans le SVG (viewBox 0 0 480 270) : stroke="url(#ml-grad)", fill="url(#ml-grad-d)", filter="url(#ml-glow)".
   //   fr.rich('Une idée d\'*appli*.', cls) → HTML, le mot entre * en .fr-a (ou cls, ex. 'gv-a'). « / » = retour à la ligne.
@@ -267,7 +288,7 @@
   const icon = (n, cls = '') => `<svg class="ml-ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${(LUCIDE[n] || LUCIDE.sparkles).split('|').map(d => `<path d="${d}"/>`).join('')}</svg>`;
 
   // kit passé à chaque factory : kit.M est relu à chaque accès (window.STYLE peut arriver après le moteur)
-  const kit = { T, ICON_BOLT, CURSOR, threeKit, kit3d, esc, span, fr, icon, get M() { return motion(); } };
+  const kit = { T, ICON_BOLT, CURSOR, threeKit, kit3d, esc, span, vie, fondClair, fr, icon, get M() { return motion(); } };
   const registry = new Map();
 
   // Repli quand style.css n'est pas chargé : window.STYLE_TOKENS ({ bg: '#…', accent: '#…' } ou { '--bg': … })

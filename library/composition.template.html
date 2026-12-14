@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1920, height=1080" />
-<!-- Modèle de composition HyperFrames qui monte les presets de la bibliothèque (library/), testé par tests/render/smoke.sh.
-     Avant : copier library/dist/motion-lib.js et library/motion.css dans 3-montage/assets/
+<!-- Modèle de composition HyperFrames qui monte les presets de la bibliothèque (library/).
+     Les projets de test tests/render/16x9 et 9x16 (smoke.sh) en sont dérivés ; tests/render/lot.py monte ce modèle tel quel
+     (bloc 3D compris) pour les rendus de contrôle des presets.
+     Avant : copier library/dist/motion-lib.js, library/motion.css et library/assets/ (hdri/) dans 3-montage/assets/
              (style/style.css et style/style.js sont écrits par `style.py apply <style>`).
      Un plan = un .clip ; data-preset = id du catalogue (library/CATALOG.md) ; réglages : data-<clé> sur l'élément.
      Les presets sont dessinés sur une scène de référence .ref de 480×270 px agrandie ×4.

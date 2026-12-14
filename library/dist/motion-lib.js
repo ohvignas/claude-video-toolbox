@@ -10,6 +10,8 @@
  *   Réglages interdits (lus par HyperFrames sur le .clip) : start, duration, preset, width, height, composition-id, track-index, track-kind.
  *   signature = { ease, raison } : le seul ease en dur admis dans le preset, avec sa justification.
  *   Toujours entrée → vie → sortie (jamais un plan figé), timeline finie, couleurs en var(--…) / T('--…').
+ *   Outils du kit : span(r, tl, d) = durée du clip hôte ; vie(tl, D, fn, { M, fin }) = calque piloté par le temps
+ *   avec enveloppe entrée / sortie (fonds, lumières) ; fondClair() ; threeKit(r) / kit3d (3D) ; fr, icon, esc.
  *
  * Utilisation (galerie ou composition HyperFrames) :
  *   <link rel="stylesheet" href="style/style.css"> <script src="style/style.js"></script>   // tokens + window.STYLE
@@ -55,7 +57,8 @@
     scene.add(new THREE.AmbientLight(0xffffff, .5 * Math.PI));
     const key = new THREE.PointLight(T('--accent-light'), 40 * Math.PI, 0, 0); key.position.set(3, 3, 4); scene.add(key);
     const rim = new THREE.PointLight(T('--accent-2'), 30 * Math.PI, 0, 0); rim.position.set(-4, -2, 2); scene.add(rim);
-    r._dispose = () => ren.dispose();
+    // forceContextLoss rend le contexte WebGL au navigateur (≈ 16 au plus par page : galerie)
+    r._dispose = () => { ren.dispose(); ren.forceContextLoss(); };
     return { scene, cam, ren, draw: () => ren.render(scene, cam), ...kit3d(THREE, scene, ren, cam) };
   }
 
@@ -217,6 +220,24 @@
   // Durée d'un calque de fond : celle du clip HyperFrames hôte (data-duration), sinon de la timeline, sinon d
   const span = (r, tl, d = 8) => +(r.closest('[data-duration]') || {}).dataset?.duration || tl.duration() || d;
 
+  // Vie d'un calque piloté par le temps (fonds, lumières) : fn(t, env) appelée à chaque image, t de 0 à D (s).
+  //   env = enveloppe 0 → 1 pendant l'entrée (d = min(M.dur, D/3), M.easeIn), 1 pendant la vie,
+  //   1 → fin pendant la sortie (d, M.easeOut). Les dérives se calculent dans fn (Math.sin du temps) : jamais d'arrêt de yoyo.
+  //   vie(tl, D, (t, e) => { … }, { M, fin: .35 }) ; fn(0, 0) est appelé tout de suite (première image juste).
+  function vie(tl, D, fn, { M = motion(), fin = 0, at = 0 } = {}) {
+    const d = Math.min(M.dur, D / 3), eIn = gsap.parseEase(M.easeIn), eOut = gsap.parseEase(M.easeOut), o = { t: 0 };
+    const env = t => t < d ? eIn(t / d) : t > D - d ? 1 - (1 - fin) * eOut(Math.min(1, (t - D + d) / d)) : 1;
+    fn(0, 0);
+    return tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate: () => fn(o.t, env(o.t)) }, at);
+  }
+  // Fond du style clair ? (luminance de --bg > 0,5) : une lumière additive (screen) ne se voit pas sur fond clair.
+  function fondClair() {
+    const c = document.createElement('canvas').getContext('2d');
+    c.fillStyle = '#000'; c.fillStyle = T('--bg') || '#000';
+    const v = c.fillStyle.startsWith('#') ? c.fillStyle.slice(1).match(/../g).map(h => parseInt(h, 16)) : c.fillStyle.match(/[\d.]+/g).map(Number);
+    return (.2126 * v[0] + .7152 * v[1] + .0722 * v[2]) / 255 > .5;
+  }
+
   // Kit 2D « fil rouge » : dégradés et lueur partagés (un seul <defs> par page), texte avec mot clé en dégradé.
   //   fr.defs() puis, dans le SVG (viewBox 0 0 480 270) : stroke="url(#ml-grad)", fill="url(#ml-grad-d)", filter="url(#ml-glow)".
   //   fr.rich('Une idée d\'*appli*.', cls) → HTML, le mot entre * en .fr-a (ou cls, ex. 'gv-a'). « / » = retour à la ligne.
@@ -268,7 +289,7 @@
   const icon = (n, cls = '') => `<svg class="ml-ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${(LUCIDE[n] || LUCIDE.sparkles).split('|').map(d => `<path d="${d}"/>`).join('')}</svg>`;
 
   // kit passé à chaque factory : kit.M est relu à chaque accès (window.STYLE peut arriver après le moteur)
-  const kit = { T, ICON_BOLT, CURSOR, threeKit, kit3d, esc, span, fr, icon, get M() { return motion(); } };
+  const kit = { T, ICON_BOLT, CURSOR, threeKit, kit3d, esc, span, vie, fondClair, fr, icon, get M() { return motion(); } };
   const registry = new Map();
 
   // Repli quand style.css n'est pas chargé : window.STYLE_TOKENS ({ bg: '#…', accent: '#…' } ou { '--bg': … })
@@ -330,23 +351,430 @@
   };
 })();
 
+// Fond aurore : trois nappes de lumière floues aux couleurs du style, à poser sous du verre.
+// Entrée : les nappes s'ouvrent (échelle .7 → 1, opacité 0 → intensité) en décalé (M.dur, M.easeIn, M.stagger).
+// Vie : chaque nappe suit sa propre ellipse lente (périodes 13, 17 et 19 s, amplitude 14 % × 12 % du cadre) :
+// les recouvrements changent sans cesse, jamais d'arrêt. Sortie : elles retombent à 35 % (M.easeOut).
+// Fond sombre : nappes en mode écran (elles s'additionnent) ; fond clair : mode normal, intensité × 0,6.
+MotionLib.register('fond-aurore', ({ span, vie, fondClair }) => ({
+  cat: 'Fonds', name: 'Fond aurore', duree: 8,
+  use: 'Sous des cartes en verre (.glass, cartes 3D) : donne quelque chose à flouter',
+  desc: 'Trois nappes floues (accent, accent secondaire, accent clair ; 78 % du grand côté) qui s\'ouvrent en décalé (M.dur, M.stagger), puis dérivent sur des ellipses de 14 % × 12 % du cadre (périodes 13 à 19 s) ; sortie à 35 % (M.easeOut).',
+  params: { intensite: .55, couleurs: 'accent accent-2 accent-light' },
+  html: (p, esc) => `<div class="fd fd-aur">${String(p.couleurs).split(/\s+/).filter(Boolean).slice(0, 4)
+    .map(c => `<i style="--tc:var(--${esc(c)})"></i>`).join('')}</div>`,
+  build(r, tl, _T, p, M) {
+    const D = span(r, tl, 8), W = r.clientWidth || 480, H = r.clientHeight || 270, clair = fondClair();
+    const I = Math.max(0, Math.min(1, +p.intensite)) * (clair ? .6 : 1);
+    // Centre, amplitude et période de chaque nappe (fractions du cadre) : trois trajectoires qui ne se répètent pas ensemble
+    const path = [[.2, .25, .14, .12, 13, 0], [.82, .6, .12, .1, 17, 2], [.45, .92, .14, .08, 19, 4], [.6, .1, .1, .1, 23, 1]];
+    const blobs = [...r.querySelectorAll('.fd-aur i')], d = Math.min(M.dur, D / 3), eIn = gsap.parseEase(M.easeIn);
+    if (!clair) blobs.forEach(b => b.style.mixBlendMode = 'screen');
+    vie(tl, D, (t, e) => blobs.forEach((b, i) => {
+      const [x, y, ax, ay, per, ph] = path[i], w = 2 * Math.PI / per;
+      const k = t < D - d ? eIn(Math.max(0, Math.min(1, (t - i * M.stagger) / d))) : e;   // entrée décalée de M.stagger
+      gsap.set(b, { x: W * (x + ax * Math.sin(w * t + ph)), y: H * (y + ay * Math.cos(w * t * .9 + ph)),
+        scale: .7 + .3 * k + .05 * Math.sin(w * t * 1.3), opacity: I * k });
+    }), { M, fin: .35 });
+  },
+}));
+
+// Fond dégradé : dégradé linéaire d'une couleur du style vers le fond, avec un point chaud qui glisse le long de l'axe.
+// Entrée : la couleur monte de 0 à « intensite » % (M.dur, M.easeIn). Vie : l'angle tourne de 16° sur le clip
+// (linéaire, centré sur « angle ») et un point chaud (accent secondaire à 26 %, 90 % du grand côté) glisse de 30 % du cadre
+// le long du dégradé en ondulant. Sortie : la couleur retombe à 50 % (M.easeOut).
+MotionLib.register('fond-degrade', ({ span, vie }) => ({
+  cat: 'Fonds', name: 'Fond dégradé', duree: 8,
+  use: 'Fond sobre avec un peu de profondeur',
+  desc: 'Dégradé de la couleur « de » (mêlée au fond à 35 %) vers « vers » (160°), qui tourne de 16° sur le clip ; point chaud accent secondaire qui glisse de 30 % du cadre ; entrée M.dur, sortie à 50 %.',
+  params: { de: 'accent', vers: 'bg', angle: 160, intensite: 35, chaud: 'accent-2' },
+  html: (p, esc) => `<div class="fd"><i class="fd-dg"></i><i class="fd-dgs" style="--tc:var(--${esc(p.chaud)})"></i></div>`,
+  build(r, tl, _T, p, M) {
+    const lin = r.querySelector('.fd-dg'), hot = r.querySelector('.fd-dgs'), D = span(r, tl, 8);
+    const W = r.clientWidth || 480, H = r.clientHeight || 270, de = String(p.de).replace(/[^\w-]/g, ''), vers = String(p.vers).replace(/[^\w-]/g, '');
+    vie(tl, D, (t, e) => {
+      const a = +p.angle - 8 + 16 * t / D, rad = (a - 90) * Math.PI / 180, u = .2 + .3 * t / D;
+      lin.style.background = `linear-gradient(${a.toFixed(2)}deg,color-mix(in srgb,var(--${de}) ${(+p.intensite * e).toFixed(2)}%,var(--${vers})),var(--${vers}) 75%)`;
+      // Le point chaud suit l'axe du dégradé (du côté coloré vers le fond), avec une ondulation perpendiculaire
+      const wob = .05 * Math.sin(2 * Math.PI * t / 9);
+      gsap.set(hot, { x: W * (.5 - Math.cos(rad) * (.5 - u) - Math.sin(rad) * wob), y: H * (.5 - Math.sin(rad) * (.5 - u) + Math.cos(rad) * wob), opacity: e });
+    }, { M, fin: .5 });
+  },
+}));
+
+// Fond grain : fond du style avec un grain de pellicule monochrome (bruit étiré à pleine dynamique), une lumière douce et une vignette.
+// Entrée : le grain et la lumière montent (M.dur, M.easeIn). Vie : nouveau tirage du grain 12 fois par seconde
+// (cadence pellicule, graines 1 à 24, déterministe) ; lumière douce qui dérive de 6 % du cadre (période 13 s).
+// Sortie : le grain retombe à 50 % (M.easeOut). Grain fin : ~2 px à l'image 1080p (fréquence 2,2 sur la scène 480×270).
+MotionLib.register('fond-grain', ({ span, vie, fondClair }) => ({
+  cat: 'Fonds', name: 'Fond grain', duree: 8,
+  use: 'Rendu ciné / papier, casser l\'aplat numérique',
+  desc: 'Fond du style avec un grain de film monochrome (bruit fractal, ~2 px en 1080p) retiré 12 fois par seconde, lumière douce qui dérive de 6 % du cadre et vignette ; entrée M.dur, sortie à 50 %.',
+  params: { force: .12, cadence: 12 },
+  html: p => `<div class="fd"><i class="fd-lum"></i><svg class="fd-grain" style="position:absolute;opacity:0">
+    <filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="2" seed="1"/>
+    <feColorMatrix type="matrix" values=".83 .83 .83 0 -.75 .83 .83 .83 0 -.75 .83 .83 .83 0 -.75 0 0 0 0 1"/></filter>
+    <rect width="100%" height="100%"/></svg><i class="vg"></i></div>`,
+  build(r, tl, _T, p, M) {
+    // Identifiant de filtre propre à ce montage (plusieurs fonds grain sur une page : galerie)
+    const id = 'fdg' + (MotionLib._grain = (MotionLib._grain || 0) + 1);
+    r.querySelector('filter').id = id; r.querySelector('rect').setAttribute('filter', `url(#${id})`);
+    const tb = r.querySelector('feTurbulence'), svg = r.querySelector('svg'), lum = r.querySelector('.fd-lum');
+    const D = span(r, tl, 8), W = r.clientWidth || 480, H = r.clientHeight || 270, F = Math.max(0, +p.force), c = Math.max(1, +p.cadence || 12);
+    if (fondClair()) r.querySelector('.vg').style.boxShadow = 'inset 0 0 140px 30px rgba(0,0,0,.12)';
+    let last = -1;
+    vie(tl, D, (t, e) => {
+      const s = 1 + Math.floor(t * c) % 24;
+      if (s !== last) { tb.setAttribute('seed', s); last = s; }
+      svg.style.opacity = F * e;
+      gsap.set(lum, { x: W * (-.05 + .06 * Math.sin(2 * Math.PI * t / 13)), y: -H * .25, opacity: .3 + .7 * e });
+    }, { M, fin: .5 });
+  },
+}));
+
+// Fond grille : grille fine aux lignes du style, fondue sur les bords, qu'une lumière d'accent parcourt.
+// Entrée : la grille se dévoile depuis le centre (masque de 0 à 70 %, M.dur, M.easeIn).
+// Vie : la grille glisse d'un pas en diagonale sur le clip (linéaire) ; une lumière (accent clair, rayon 36 %)
+// traverse en biais de 15 % à 85 % du cadre en ondulant : elle allume les lignes sur son passage.
+// Sortie : la grille retombe à 40 % (M.easeOut).
+MotionLib.register('fond-grille', ({ span, vie }) => ({
+  cat: 'Fonds', name: 'Fond grille', duree: 8,
+  use: 'Sujets tech, interface, tutoriel',
+  desc: 'Grille de 32 px (lignes --line de 2 px en 1080p) dévoilée depuis le centre (M.dur), qui glisse d\'un pas en diagonale ; une lumière d\'accent la parcourt en biais (15 → 85 % du cadre) ; sortie à 40 %.',
+  params: { pas: 32, lumiere: true },
+  html: p => `<div class="fd"><i class="fd-grid"></i>${p.lumiere ? '<i class="fd-grid hi"></i>' : ''}</div>`,
+  build(r, tl, _T, p, M) {
+    const grids = [...r.querySelectorAll('.fd-grid')], hi = r.querySelector('.fd-grid.hi'), D = span(r, tl, 8), pas = Math.max(4, +p.pas || 32);
+    grids.forEach(g => g.style.backgroundSize = `${pas}px ${pas}px`);
+    vie(tl, D, (t, e) => {
+      const rev = t < D / 2 ? e : 1;   // dévoilement à l'entrée seulement ; à la sortie la grille s'estompe sans se refermer
+      grids.forEach(g => { gsap.set(g, { x: pas * t / D, y: pas * t / D }); g.style.setProperty('--gr', (70 * rev).toFixed(2) + '%'); });
+      grids[0].style.opacity = .4 + .6 * e;
+      if (hi) {
+        const u = t / D;
+        hi.style.setProperty('--mx', (15 + 70 * u).toFixed(2) + '%');
+        hi.style.setProperty('--my', (30 + 40 * u + 8 * Math.sin(2 * Math.PI * t / 5)).toFixed(2) + '%');
+        hi.style.opacity = .75 * e;
+      }
+    }, { M, fin: 0 });
+  },
+}));
+
+// Fond halo + trame : halo d'accent flou en bas du cadre et trame de points.
+// Entrée : le halo monte du bas (20 % de sa hauteur) et la trame apparaît (M.dur, M.easeIn).
+// Vie : le halo respire (échelle 1 → 1,1, opacité 75 → 100 %, période 6 s) et glisse de ±4 % du cadre ;
+// la trame dérive vers le bas de 4 px/s, en boucle sur son pas de 8 px (derive = false : trame immobile).
+// Sortie : le halo redescend à 40 % (M.easeOut). Force du halo = --halo-strength, points = --dot.
+MotionLib.register('fond-halo-trame', ({ span, vie }) => ({
+  cat: 'Fonds', name: 'Fond halo + trame', duree: 8,
+  use: 'Style néon : halo accent en bas et trame de points',
+  desc: 'Halo accent flou en bas du cadre qui monte (M.dur), respire (×1,1, période 6 s) et glisse de ±4 % ; trame de points qui dérive de 4 px/s vers le bas ; sortie à 40 %. Force du halo = --halo-strength, points = --dot.',
+  params: { derive: true },
+  html: '<div class="fd"><i class="fd-halo"></i><i class="fd-dots"></i></div>',
+  build(r, tl, _T, p, M) {
+    const halo = r.querySelector('.fd-halo'), dots = r.querySelector('.fd-dots'), D = span(r, tl, 8), W = r.clientWidth || 480;
+    halo.style.transform = 'none'; gsap.set(halo, { xPercent: -50 });   // centrage de .fd-halo repris par GSAP (sinon compté deux fois)
+    vie(tl, D, (t, e) => {
+      const b = .5 - .5 * Math.cos(2 * Math.PI * t / 6);
+      gsap.set(halo, { yPercent: 20 * (1 - e), x: W * .04 * Math.sin(2 * Math.PI * t / 11), scale: 1 + .1 * b, opacity: e * (.75 + .25 * b) });
+      gsap.set(dots, { y: p.derive ? 4 * t % 8 : 0, opacity: .5 * (.3 + .7 * e) });
+    }, { M, fin: .4 });
+  },
+}));
+
+// Fond projecteur : un faisceau de lumière neutre tombe du haut sur le fond du style, avec sa tache au sol.
+// Entrée : le projecteur s'allume, le faisceau s'ouvre (largeur 60 → 100 %, M.dur, M.easeIn).
+// Vie : le faisceau balance de ±5° autour de son point d'accroche (période 6 s), la tache le suit (±5 % du cadre) ;
+// faisceau et tache respirent ensemble (largeur ±5 %, échelle ±10 %, intensité 70 → 100 %, souffle en triangle de 4 s). Sortie : la lumière baisse à 40 % (M.easeOut).
+// Fond sombre : lumière couleur du texte ; fond clair : une lumière blanche ne se verrait pas, gélatine couleur d'accent et vignette plus marquée.
+MotionLib.register('fond-projecteur', ({ span, vie, fondClair }) => ({
+  cat: 'Fonds', name: 'Fond projecteur', duree: 8,
+  use: 'Mettre un sujet en scène au centre, intro, titre',
+  desc: 'Faisceau neutre (texte à 16 → 0 %) et tache de lumière (11 %) tombés du haut ; allumage M.dur (faisceau 60 → 100 %), balancement ±5° (6 s), respiration ±10 % (triangle de 4 s), vignette ; sortie à 40 %.',
+  params: { faisceau: true },
+  html: p => `<div class="fd fd-proj">${p.faisceau ? '<i class="fd-beam"><b></b></i>' : ''}<i class="fd-spot"></i><i class="vg"></i></div>`,
+  build(r, tl, _T, p, M) {
+    const fd = r.querySelector('.fd'), beam = r.querySelector('.fd-beam'), spot = r.querySelector('.fd-spot'), vg = r.querySelector('.vg');
+    const D = span(r, tl, 8), W = r.clientWidth || 480, clair = fondClair();
+    fd.style.setProperty('--lum', clair ? 'var(--accent)' : 'var(--text)');
+    if (clair) vg.style.boxShadow = 'inset 0 0 140px 40px rgba(0,0,0,.16)';
+    spot.style.transform = 'none'; gsap.set(spot, { xPercent: -50 });
+    vie(tl, D, (t, e) => {
+      // Souffle en triangle (période 4 s, vitesse constante) : la lumière ne marque jamais d'arrêt, même quand le balancement s'inverse
+      const sw = Math.sin(2 * Math.PI * t / 6), br = 1 - 2 * Math.abs(((t / 2) % 2) - 1);
+      if (beam) gsap.set(beam, { rotation: 5 * sw, scaleX: (.6 + .4 * e) * (1 + .05 * br), opacity: e * (.85 + .15 * br) });
+      gsap.set(spot, { x: -W * .05 * sw, scale: 1 + .1 * br, opacity: e * (.85 + .15 * br) });
+      vg.style.opacity = .5 + .5 * e;
+    }, { M, fin: .4 });
+  },
+}));
+
+// Fond studio 3D : cyclo de studio photo (sol qui remonte en arrondi vers le mur) en Three.js.
+// Entrée : les lumières s'allument (flaque de lumière clé, halo d'accent sur le mur, HDRI : 0 → 100 %, M.dur, M.easeIn),
+// la caméra descend de 0,3. Vie : la flaque glisse de ±0,8 (période 9 s), le halo de ±0,7 (7 s) ; travelling avant
+// de 0,15 unité/s (au plus 0,9) et léger arc latéral (±0,25, période 12 s).
+// Sortie : les lumières baissent à 50 % (M.easeOut). Rendu tone mapping Neutral, matériau mat tramé (pas de bandes).
+// Style sombre : clair-obscur (flaque de lumière, coins noirs) ; style clair : studio blanc high-key (HDRI plein, clé douce).
+MotionLib.register('fond-studio-3d', ({ threeKit, span, vie, fondClair }) => ({
+  cat: 'Fonds', name: 'Fond studio 3D', duree: 8,
+  use: 'Fond de studio photo (cyclo) sous des objets 3D ou un titre',
+  desc: 'Cyclo Three.js couleur surface : flaque de lumière douce sur le sol qui glisse de ±0,8 (9 s), halo d\'accent sur le mur qui glisse de ±0,7 (7 s), remplissage HDRI de studio ; allumage M.dur, travelling avant 0,15 u/s (≤ 0,9), arc latéral ±0,25 ; sortie à 50 %.',
+  params: { teinte: 'surface', accent: 'accent' },
+  three: true, html: '<div class="fd"></div><canvas></canvas>',
+  build(r, tl, _T, p, M) {
+    const { THREE, scene, cam, ren, draw, col } = threeKit(r);
+    scene.traverse(o => { if (o.isPointLight) o.intensity = 0; if (o.isAmbientLight) o.intensity = .1 * Math.PI; });
+    ren.toneMapping = THREE.NeutralToneMapping;
+    // Profil du cyclo : sol (z de 6 à 0), quart de cercle (rayon 2), mur vertical
+    const pts = [];
+    for (let i = 0; i <= 12; i++) pts.push(new THREE.Vector2(6 - i * .5, -1.6));
+    for (let i = 1; i <= 24; i++) { const a = i / 24 * Math.PI / 2; pts.push(new THREE.Vector2(-2 * Math.sin(a), -1.6 + 2 * (1 - Math.cos(a)))); }
+    for (let i = 1; i <= 14; i++) pts.push(new THREE.Vector2(-2, .4 + i));
+    // Bande de 28 de large dont chaque rangée de sommets suit le profil
+    const geo = new THREE.PlaneGeometry(28, 1, 1, pts.length - 1), pos = geo.attributes.position;
+    for (let j = 0; j < pts.length; j++) for (let i = 0; i < 2; i++) { const k = j * 2 + i, q = pts[pts.length - 1 - j]; pos.setXYZ(k, i ? 14 : -14, q.y, q.x); }
+    geo.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({ color: col('--' + p.teinte), roughness: .92, side: THREE.DoubleSide, dithering: true });
+    scene.add(new THREE.Mesh(geo, mat));
+    // Remplissage : photo de studio HDRI (MotionLib.precharger) en environnement, très bas ; sinon l'ambiante suffit
+    const hdri = window.MotionLib.hdri;
+    if (hdri) {
+      hdri.mapping = THREE.EquirectangularReflectionMapping;
+      const pm = new THREE.PMREMGenerator(ren); scene.environment = pm.fromEquirectangular(hdri).texture; pm.dispose();
+      scene.traverse(o => { if (o.isAmbientLight) o.intensity = 0; });
+    }
+    // Clé : projecteur doux (penumbra 1) qui pose une flaque de lumière sur le sol devant l'arrondi ;
+    // fond : projecteur d'accent posé au sol, braqué sur le mur, qui dessine un halo doux derrière le sujet (lumière de fond de studio)
+    const key = new THREE.SpotLight(0xffffff, 0, 0, .55, 1, 0); key.position.set(0, 9, 3.5); key.target.position.set(0, -1.6, -.2);
+    const back = new THREE.SpotLight(col('--' + p.accent), 0, 0, .5, 1, 0); back.position.set(0, -1.4, 4.5); back.target.position.set(0, .2, -2);
+    scene.add(key, key.target, back, back.target);
+    // Style sombre : studio en clair-obscur (flaque de lumière, coins noirs) ; style clair : studio blanc high-key (HDRI plein, clé douce)
+    const L = fondClair() ? { key: 3, back: 1.1, env: .8 } : { key: 7, back: 2.6, env: .12 };
+    const D = span(r, tl, 8), dolly = Math.min(.9, .15 * D);
+    vie(tl, D, (t, e) => {
+      scene.environmentIntensity = L.env * e;
+      key.intensity = L.key * Math.PI * e; back.intensity = L.back * Math.PI * e;
+      // La flaque de lumière glisse de ±0,8 (période 9 s), le halo de ±0,7 (7 s) : le studio vit même caméra presque immobile
+      key.target.position.x = .8 * Math.sin(2 * Math.PI * t / 9); back.target.position.x = -.7 * Math.sin(2 * Math.PI * t / 7 + 1);
+      cam.position.set(.25 * Math.sin(2 * Math.PI * t / 12), .6 + .3 * (1 - Math.min(1, e + (t > D / 2 ? 1 : 0))), 7.5 - dolly * t / D);
+      cam.lookAt(0, 0, -1); draw();
+    }, { M, fin: .5 });
+  },
+}));
+
 // Fond uni : aplat d'une couleur du style sous n'importe quel preset.
-// Entrée : la vignette se pose (M.dur, M.easeIn). Vie : elle respire lentement jusqu'à la sortie (ease signature).
-// Sortie : elle se relâche (M.easeOut) sur la dernière durée d'entrée du clip. Jamais un plan figé.
-// Clip plus court que 2 × M.dur : entrée et sortie se partagent le clip (D / 2 chacune), sans respiration.
-MotionLib.register('fond-uni', ({ span }) => ({
+// Entrée : la vignette et la lumière douce se posent (M.dur, M.easeIn). Vie : une lumière douce (--surface-2, 130 % du
+// grand côté) dérive sur une ellipse de 9 % × 7 % du cadre et respire (±6 %), la vignette respire (60 → 100 %, triangle de 5 s) :
+// assez pour que le plan ne soit jamais figé à la mesure (freezedetect), assez peu pour rester un aplat.
+// Sortie : vignette et lumière retombent (M.easeOut) sur la dernière durée d'entrée du clip. Fond clair : vignette à 16 %.
+MotionLib.register('fond-uni', ({ span, vie, fondClair }) => ({
   cat: 'Fonds', name: 'Fond uni', duree: 8,
   use: 'Fond neutre par défaut sous n\'importe quelle animation',
-  desc: 'Aplat de la couleur du style (fond, surface ou accent), avec une très légère vignette qui respire pour que le plan ne soit jamais figé.',
-  params: { couleur: 'bg', vignette: true },
-  signature: { ease: 'sine.inOut', raison: 'La respiration de la vignette doit être symétrique et sans à-coup, quel que soit le style.' },
-  html: (p, esc) => `<div class="fd" style="background:var(--${esc(p.couleur)})"><i class="vg" style="inset:0;box-shadow:inset 0 0 120px 20px rgba(0,0,0,.35)"></i></div>`,
+  desc: 'Aplat de la couleur du style (fond, surface ou accent) avec une lumière douce qui dérive (ellipse 9 % × 7 % du cadre, période 11 s) et une vignette qui respire (60 → 100 %, triangle de 5 s) ; entrée et sortie M.dur, sortie à 40 %.',
+  params: { couleur: 'bg', vignette: true, lumiere: true },
+  html: (p, esc) => `<div class="fd" style="background:var(--${esc(p.couleur)})">${p.lumiere ? '<i class="fd-lum"></i>' : ''}${p.vignette ? '<i class="vg"></i>' : ''}</div>`,
   build(r, tl, _T, p, M) {
-    const vg = r.querySelector('.vg'), D = span(r, tl, 8);
-    if (!p.vignette) { vg.remove(); return; }
-    const d = Math.min(M.dur, D / 2), life = Math.max(0, D - 2 * d);
-    tl.fromTo(vg, { opacity: 0 }, { opacity: .6, duration: d, ease: M.easeIn }, 0);
-    if (life > 0) tl.to(vg, { opacity: 1, duration: life / 2, ease: 'sine.inOut', yoyo: true, repeat: 1 }, d);
-    tl.to(vg, { opacity: .4, duration: d, ease: M.easeOut }, d + life);
+    const vg = r.querySelector('.vg'), lum = r.querySelector('.fd-lum'), D = span(r, tl, 8);
+    const W = r.clientWidth || 480, H = r.clientHeight || 270, w = 2 * Math.PI / 11;
+    if (vg && fondClair()) vg.style.boxShadow = 'inset 0 0 140px 30px rgba(0,0,0,.16)';   // sur fond clair, une vignette noire à 35 % salit l'image
+    // Vignette en triangle (période 5 s, vitesse constante) : elle ne marque jamais d'arrêt, même quand la lumière s'inverse
+    vie(tl, D, (t, e) => {
+      if (vg) vg.style.opacity = e * (.6 + .4 * (1 - 2 * Math.abs(((t / 2.5) % 2) - 1)));
+      if (lum) gsap.set(lum, { x: W * (-.12 + .09 * Math.sin(w * t)), y: H * (-.1 + .07 * Math.cos(w * t * .8)),
+        scale: 1 + .06 * Math.sin(w * t * 1.7 + 1), opacity: .25 + .75 * e });
+    }, { M, fin: .4 });
+  },
+}));
+
+// Bandes halftone : bandes de trame d'imprimerie (points dont la taille grossit vers le centre de la bande)
+// qui traversent le cadre de haut en bas.
+// Entrée : les bandes apparaissent (M.dur, M.easeIn). Vie : chaque bande traverse en « traversee » s (linéaire),
+// les bandes sont réparties à intervalles égaux et se suivent sans fin sur la durée du clip (position calculée du temps).
+// Sortie : elles s'effacent (M.easeOut). Trame : pas 9 px, 11 rangées, points de 0,4 à 4 px de rayon, rangées en quinconce.
+MotionLib.register('bandes-halftone', ({ span, vie }) => ({
+  cat: 'Fonds animés', name: 'Bandes halftone', duree: 6,
+  use: 'Fond de plan, texture graphique, transition douce entre deux titres',
+  desc: 'Bandes de trame (pas 9 px, 11 rangées, points de 0,4 à 4 px de rayon en quinconce) qui traversent le cadre en 3 s chacune, réparties à intervalles égaux ; inclinaison réglable ; entrée et sortie M.dur.',
+  params: { bandes: 2, traversee: 3, couleur: 'accent-light', angle: 0, pas: 9 },
+  html: (p, esc) => {
+    const n = 11, P = Math.max(4, +p.pas || 9);
+    const rows = Array.from({ length: n }, (_, k) => `<b style="--r:${(.4 + (P * .45 - .4) * Math.sin(Math.PI * (k + .5) / n)).toFixed(2)}px"></b>`).join('');
+    return `<div class="fd"><div class="fd-ht" style="position:absolute;--p:${P}px;--tc:var(--${esc(p.couleur)})">${`<i>${rows}</i>`.repeat(Math.max(1, Math.min(6, Math.round(+p.bandes))))}</div></div>`;
+  },
+  build(r, tl, _T, p, M) {
+    const box = r.querySelector('.fd-ht'), bands = [...box.children], D = span(r, tl, 6), tr = Math.max(.5, +p.traversee || 3);
+    gsap.set(box, { rotation: +p.angle || 0 });
+    const Hb = box.clientHeight || 340, hb = bands[0].offsetHeight || 99;
+    vie(tl, D, (t, e) => {
+      bands.forEach((b, i) => gsap.set(b, { y: (((t / tr + i / bands.length) % 1) * (Hb + hb)) - hb }));
+      box.style.opacity = e;
+    }, { M, fin: 0 });
+  },
+}));
+
+// Champ de particules : nuée de points lumineux sur une sphère de Fibonacci (épaisseur ±8 %), en Three.js.
+// Entrée : les points se rassemblent depuis 1,9 fois le rayon et s'allument (2 × M.dur, M.easeIn).
+// Vie : rotation 0,22 rad/s autour d'un axe incliné de 0,35 rad, houle de chaque point (±0,06, phase propre),
+// travelling avant de 0,25 unité/s (au plus 1,5). Points ronds et doux, plus petits et plus pâles au loin.
+// Sortie : la sphère se dilate (× 1,35) et s'éteint (M.easeOut). Fond sombre : mélange additif ; fond clair : normal.
+MotionLib.register('champ-de-particules', ({ threeKit, span, vie, fondClair }) => ({
+  cat: 'Fonds animés', name: 'Champ de particules', duree: 6,
+  use: 'Fond 3D vivant sous un titre, une intro, un sujet tech ou IA',
+  desc: '1 500 points (accent clair → accent secondaire) sur une sphère de rayon 2,2 qui se rassemblent (2 × M.dur), tournent à 0,22 rad/s et ondulent (±0,06) ; travelling avant 0,25 u/s (≤ 1,5), sortie en dilatation × 1,35 (M.easeOut).',
+  params: { points: 1500, couleur: 'accent-light', couleur2: 'accent-2', taille: .05 },
+  three: true, html: '<div class="fd fd-pts"></div><canvas></canvas>',
+  build(r, tl, _T, p, M) {
+    const { THREE, scene, cam, ren, draw, col, rng } = threeKit(r);
+    const n = Math.max(1, Math.min(20000, Math.round(+p.points))), rand = rng(7);
+    const pos = new Float32Array(n * 3), cols = new Float32Array(n * 3), ph = new Float32Array(n);
+    const c1 = col('--' + p.couleur), c2 = col('--' + p.couleur2), c = new THREE.Color();
+    for (let i = 0; i < n; i++) {
+      const u = Math.acos(1 - 2 * (i + .5) / n), v = i * 2.39996, k = 2.2 * (1 + (rand() - .5) * .16);
+      pos.set([Math.sin(u) * Math.cos(v) * k, Math.cos(u) * k, Math.sin(u) * Math.sin(v) * k], i * 3);
+      c.copy(c1).lerp(c2, (1 - Math.cos(u)) / 2 * .8 + rand() * .2); cols.set([c.r, c.g, c.b], i * 3);
+      ph[i] = rand();
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('acol', new THREE.BufferAttribute(cols, 3));
+    g.setAttribute('phase', new THREE.BufferAttribute(ph, 1));
+    const clair = fondClair(), buf = ren.getDrawingBufferSize(new THREE.Vector2());
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uScatter: { value: 0 }, uOpacity: { value: 0 }, uSize: { value: +p.taille || .05 },
+        uPix: { value: buf.y / (2 * Math.tan(cam.fov * Math.PI / 360)) }, uCam: { value: 6 } },
+      vertexShader: `attribute vec3 acol; attribute float phase; uniform float uTime, uScatter, uSize, uPix, uCam;
+        varying vec3 vCol; varying float vNear;
+        void main(){
+          vec3 n = normalize(position);
+          vec3 p = position * (1. + uScatter * (.5 + phase)) + n * .06 * sin(uTime * 1.3 + phase * 6.2832);
+          vec4 mv = modelViewMatrix * vec4(p, 1.);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = uSize * uPix / -mv.z;
+          vCol = acol; vNear = smoothstep(2.5, -2.5, -mv.z - uCam);
+        }`,
+      fragmentShader: `uniform float uOpacity; varying vec3 vCol; varying float vNear;
+        void main(){
+          float d = length(gl_PointCoord - .5), a = smoothstep(.5, .05, d);
+          gl_FragColor = vec4(vCol * (.55 + .45 * vNear), a * a * uOpacity * (.3 + .7 * vNear));
+          #include <colorspace_fragment>
+        }`,
+      transparent: true, depthWrite: false, blending: clair ? THREE.NormalBlending : THREE.AdditiveBlending,
+    });
+    const cloud = new THREE.Points(g, mat); cloud.rotation.x = .35; scene.add(cloud);
+    // Vertical (9:16) : caméra reculée à 9 pour que la sphère se lise encore comme une sphère
+    const z0 = cam.aspect < 1 ? 9 : 6, D = span(r, tl, 6), dolly = Math.min(1.5, .25 * D), d2 = Math.min(2 * M.dur, D / 3), eIn = gsap.parseEase(M.easeIn);
+    vie(tl, D, (t, e) => {
+      const gather = t < D / 2 ? 1 - eIn(Math.min(1, t / d2)) : 0;   // rassemblement à l'entrée (2 × M.dur)
+      mat.uniforms.uTime.value = t;
+      mat.uniforms.uScatter.value = t < D / 2 ? .9 * gather : .35 * (1 - e);
+      mat.uniforms.uOpacity.value = t < D / 2 ? 1 - gather : e;
+      cloud.rotation.y = .22 * t; mat.uniforms.uCam.value = z0 - dolly * t / D;
+      cam.position.set(0, 0, z0 - dolly * t / D); cam.lookAt(0, 0, 0); draw();
+    }, { M, fin: 0 });
+  },
+}));
+
+// Fond vivant : aura de couleur qui respire et voyage, trame de points qui dérive ; la teinte glisse vers une
+// seconde couleur du style par fondu entre deux auras (jamais de rotation de teinte hors palette).
+// Entrée : l'aura s'ouvre (échelle .7 → 1, M.dur, M.easeIn). Vie : trajet en huit (±12 % × ±8 % du cadre, période « cycle » × 2),
+// respiration (échelle ±12 %, opacité 70 → 100 %, période « cycle »), fondu vers « teinte » (0 → 60 % → 0, période « cycle » × 2),
+// trame qui descend de 8 px/s. Sortie : l'aura retombe à 35 % (M.easeOut).
+MotionLib.register('fond-vivant', ({ span, vie, fondClair }) => ({
+  cat: 'Fonds animés', name: 'Fond vivant', duree: 8,
+  use: 'Sous tous les plans : fond jamais figé, discret',
+  desc: 'Aura (84 % du grand côté) qui s\'ouvre (M.dur), voyage en huit (±12 % × ±8 %), respire (±12 %, 4 s) et glisse vers l\'accent secondaire par fondu (8 s) ; trame de points qui descend de 8 px/s ; sortie à 35 %.',
+  params: { couleur: 'accent', teinte: 'accent-2', intensite: .9, cycle: 4 },
+  html: (p, esc) => `<div class="fd fd-fv"><i class="fv" style="--tc:var(--${esc(p.couleur)})"></i><i class="fv" style="--tc:var(--${esc(p.teinte)})"></i><i class="fd-dots"></i></div>`,
+  build(r, tl, _T, p, M) {
+    const [a, b] = r.querySelectorAll('.fv'), dots = r.querySelector('.fd-dots'), D = span(r, tl, 8);
+    const W = r.clientWidth || 480, H = r.clientHeight || 270, P = Math.max(1, +p.cycle || 4), I = Math.max(0, +p.intensite) * (fondClair() ? .55 : 1);
+    vie(tl, D, (t, e) => {
+      const w = 2 * Math.PI / (2 * P), br = .5 - .5 * Math.cos(2 * Math.PI * t / P), mix = .6 * (.5 - .5 * Math.cos(w * t));
+      const x = W * (.5 + .12 * Math.sin(w * t)), y = H * (.5 + .08 * Math.sin(2 * w * t)), s = (.7 + .3 * e) * (1 + .12 * br);
+      gsap.set(a, { x, y, scale: s, opacity: I * e * (.7 + .3 * br) * (1 - mix) });
+      gsap.set(b, { x: x + W * .03, y: y - H * .03, scale: s * 1.05, opacity: I * e * (.7 + .3 * br) * mix * 1.4 });
+      gsap.set(dots, { y: 8 * t % 8, opacity: .5 * (.3 + .7 * e) });
+    }, { M, fin: .35 });
+  },
+}));
+
+// Fuite de lumière : nappes de lumière de pellicule qui entrent par un bord, traversent l'image et s'éteignent.
+// Calque transparent à poser au-dessus d'un plan (mode écran : il ne fait qu'éclaircir).
+// Entrée : la fuite fleurit depuis le bord (M.dur, M.easeIn). Vie : la nappe principale (accent clair, 120 % du grand côté)
+// glisse de 105 % à 55 % du cadre, la nappe secondaire (accent secondaire) la suit en retard, le cœur blanc et la traînée
+// anamorphique (170 % de large, 2 % de haut) culminent au milieu du clip ; intensité qui vacille (±12 %, sinus à 5,3 et 8,1 rad/s).
+// Sortie : tout s'éteint (M.easeOut). Fond clair : mode normal à 50 % (l'écran ne se verrait pas).
+MotionLib.register('fuite-de-lumiere', ({ span, vie, fondClair }) => ({
+  cat: 'Lumière & overlays', name: 'Fuite de lumière', duree: 4,
+  use: 'Au-dessus d\'un plan : chaleur, nostalgie, passage d\'une idée à l\'autre, ouverture ou fin de film',
+  desc: 'Nappes floues (accent clair 120 %, accent secondaire 90 % du grand côté) qui entrent par un bord (M.dur), glissent de 105 → 55 % du cadre, cœur blanc et traînée anamorphique au milieu du clip, vacillement ±12 % ; sortie M.easeOut. Calque transparent en mode écran.',
+  params: { cote: 'droite', couleur: 'accent-light', intensite: .85 },
+  html: (p, esc) => `<div class="fl" style="--tc:var(--${esc(p.couleur)})"><i class="fl-b"></i><i class="fl-a"></i><i class="fl-c"></i><i class="fl-s"></i></div>`,
+  build(r, tl, _T, p, M) {
+    const fl = r.querySelector('.fl'), [b, a, c, s] = fl.children, D = span(r, tl, 4), clair = fondClair();
+    const W = r.clientWidth || 480, H = r.clientHeight || 270, I = Math.max(0, +p.intensite) * (clair ? .5 : 1);
+    const X = f => W * (p.cote === 'gauche' ? 1 - f : f);   // abscisse depuis le bord d'entrée
+    if (clair) fl.style.mixBlendMode = 'normal';
+    vie(tl, D, (t, e) => {
+      const u = t / D, peak = Math.sin(Math.PI * u), flick = 1 + .07 * Math.sin(5.3 * t) + .05 * Math.sin(8.1 * t + 1);
+      const k = I * e * flick, ax = 1.05 - .5 * u, ay = .32 + .06 * Math.sin(2 * Math.PI * t / 5);
+      gsap.set(a, { x: X(ax), y: H * ay, scale: .8 + .25 * u, opacity: k * (.75 + .25 * peak) });
+      gsap.set(b, { x: X(ax + .22), y: H * (.78 - .08 * u), scale: .9 + .2 * peak, opacity: k * .7 });
+      gsap.set(c, { x: X(ax - .06), y: H * (ay + .02), scale: .6 + .5 * peak, opacity: k * peak });
+      gsap.set(s, { x: X(ax - .04), y: H * (ay + .02), scaleX: .5 + .6 * peak, opacity: k * peak * peak * .9 });
+    }, { M, fin: 0 });
+  },
+}));
+
+// Reflet qui balaie : un reflet en biais traverse les lettres d'une phrase (le fond n'est jamais touché).
+// Entrée : la phrase monte de 10 px en se nettoyant d'un flou de 6 px (M.dur, M.easeIn).
+// Vie : push-in lent (1,2 % par seconde, au plus 6 %, linéaire) ; reflet de « balayage » s, puis « pause » s, répété tant qu'il reste du temps ;
+// le mot clé s'illumine quand le reflet passe dessus et garde un halo qui respire (6 ± 5 px). Sortie : la phrase monte de 8 px et s'efface (M.easeOut).
+// Fond clair : le reflet prend la couleur d'accent (un reflet blanc effacerait les lettres).
+MotionLib.register('reflet-qui-balaie', ({ span, vie, fondClair }) => ({
+  cat: 'Lumière & overlays', name: 'Reflet qui balaie', duree: 4,
+  use: 'Mettre un mot ou une promesse en valeur, plan de fin, slogan',
+  desc: 'Phrase de 34 px (réf. 480×270, retour à la ligne équilibré en 9:16) qui entre en 10 px et 6 px de flou (M.dur) ; reflet en biais de 105° (1,2 s, power2.inOut) puis 1 s de pause, répété ; mot clé qui s\'illumine au passage et garde un halo de 6 ± 5 px qui respire ; push-in 1,2 %/s (≤ 6 %) ; sortie M.easeOut.',
+  params: { texte: 'Mettez en ', accent: 'lumière', balayage: 1.2, pause: 1 },
+  signature: { ease: 'power2.inOut', raison: 'Un reflet sur une surface courbe accélère puis ralentit : il doit glisser, pas défiler.' },
+  html: (p, esc) => `<div class="rq"><div class="rq-t">${esc(p.texte)}<span class="gv-a">${esc(p.accent)}</span></div><div class="rq-t rq-s" aria-hidden="true" data-layout-allow-occlusion>${esc(p.texte)}<span>${esc(p.accent)}</span></div></div>`,
+  build(r, tl, _T, p, M) {
+    const box = r.querySelector('.rq'), shine = r.querySelector('.rq-s'), acc = r.querySelector('.rq-t .gv-a'), D = span(r, tl, 4);
+    const d = Math.min(M.dur, D / 3), sw = Math.max(.3, +p.balayage || 1.2), pause = Math.max(0, +p.pause);
+    box.style.setProperty('--rqc', fondClair() ? 'color-mix(in srgb,var(--accent) 85%,#fff)' : 'rgba(255,255,255,.95)');
+    tl.fromTo(box, { y: 10, opacity: 0, filter: 'blur(6px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: d, ease: M.easeIn }, 0)
+      .fromTo(box, { scale: 1 }, { scale: 1 + Math.min(.06, .012 * D), duration: D - d, ease: 'none' }, 0);   // push-in 1,2 %/s, au plus 6 %
+    // Reflets : le premier part quand la phrase est posée, les suivants après chaque pause, jamais pendant la sortie
+    for (let at = d * .8; at + sw <= D - d + .05; at += sw + pause) {
+      tl.fromTo(shine, { backgroundPosition: '130% 0' }, { backgroundPosition: '-30% 0', duration: sw, ease: 'power2.inOut', immediateRender: false }, at)
+        .fromTo(acc, { filter: 'brightness(1)' }, { filter: 'brightness(1.45)', duration: sw / 2, ease: 'power2.inOut', yoyo: true, repeat: 1, immediateRender: false }, at + sw * .25);
+    }
+    // Entre deux reflets, le mot clé garde un halo d'accent qui respire (6 ± 5 px, souffles de 2,3 et 1,3 s) : le plan n'est jamais figé
+    vie(tl, D, (t, e) => { acc.style.textShadow = `0 0 ${((6 + 3 * Math.sin(2 * Math.PI * t / 2.3) + 2 * Math.sin(2 * Math.PI * t / 1.3 + 1)) * e).toFixed(2)}px color-mix(in srgb,var(--accent) 70%,transparent)`; }, { M });
+    tl.to(box, { y: -8, opacity: 0, duration: d, ease: M.easeOut }, D - d);
+  },
+}));
+
+// Vignette qui respire : bords du cadre assombris (ou teintés d'une couleur du style) au-dessus de l'image.
+// Entrée : la vignette se referme depuis l'extérieur (échelle 1,35 → 1, opacité 0 → force, M.dur, M.easeIn).
+// Vie : elle respire (échelle 1 → 1,07, période « souffle » s, sine.inOut) et son centre glisse de ±2,5 % du cadre (période 11 s).
+// Sortie : elle se rouvre (échelle → 1,3) et s'efface (M.easeOut). Fond clair : force × 0,6.
+MotionLib.register('vignette-respirante', ({ span, fondClair }) => ({
+  cat: 'Lumière & overlays', name: 'Vignette qui respire', duree: 6,
+  use: 'Au-dessus d\'un plan : recentrer le regard, ambiance ciné, tension douce sous une voix off',
+  desc: 'Vignette elliptique (claire jusqu\'à 36 % du rayon, pleine à 74 %) qui se referme (échelle 1,35 → 1, M.dur), respire (+7 %, 4 s, sine.inOut) et glisse de ±2,5 % ; sortie en s\'ouvrant (M.easeOut). Noire par défaut, ou teintée (couleur = accent…).',
+  params: { force: .6, couleur: '', souffle: 4 },
+  signature: { ease: 'sine.inOut', raison: 'Une respiration est symétrique : inspirer et expirer à la même vitesse, sans à-coup aux extrêmes.' },
+  html: (p, esc) => `<div class="vr"><i style="--vc:${p.couleur ? `var(--${esc(p.couleur)})` : '#000'}"></i></div>`,
+  build(r, tl, _T, p, M) {
+    const v = r.querySelector('.vr i'), D = span(r, tl, 6), d = Math.min(M.dur, D / 3), W = r.clientWidth || 480, H = r.clientHeight || 270;
+    const F = Math.max(0, Math.min(1, +p.force)) * (fondClair() ? .6 : 1), S = Math.max(1, +p.souffle || 4), life = D - 2 * d;
+    tl.fromTo(v, { scale: 1.35, opacity: 0 }, { scale: 1, opacity: F, duration: d, ease: M.easeIn }, 0);
+    // Respiration : un nombre entier de demi-souffles qui remplit la vie, pour finir au repos avant la sortie
+    const n = Math.max(2, 2 * Math.round(life / S));
+    if (life > 0) tl.to(v, { scale: 1.07, duration: life / n, ease: 'sine.inOut', yoyo: true, repeat: n - 1 }, d);
+    const o = { t: 0 };
+    tl.fromTo(o, { t: 0 }, { t: D, duration: D, ease: 'none', onUpdate: () => gsap.set(v, { x: W * .025 * Math.sin(2 * Math.PI * o.t / 11), y: H * .025 * Math.sin(2 * Math.PI * o.t / 7 + 1) }) }, 0);
+    tl.to(v, { scale: 1.3, opacity: 0, duration: d, ease: M.easeOut }, D - d);
   },
 }));

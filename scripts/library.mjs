@@ -74,7 +74,7 @@ const found = (code, res) => uniq(res.flatMap(re => [...code.matchAll(re)].map(m
 const fakeKit = {
   T: () => '', M: { easeIn: 'expo.out', easeOut: 'power2.in', dur: .6, stagger: .07, amort: .8 },
   threeKit: () => ({}), kit3d: () => ({}), ICON_BOLT: '', CURSOR: '',
-  esc: s => s, span: () => 8, fr: { defs() {}, rich: s => s }, icon: () => '',
+  esc: s => s, span: () => 8, vie: () => {}, fondClair: () => false, fr: { defs() {}, rich: s => s }, icon: () => '',
 };
 
 const errors = [];

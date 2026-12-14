@@ -4,7 +4,7 @@
 // le logo s'allume de 35 % à 100 % de luminosité ; une traînée anamorphique (140 % de large, 1 % de haut) s'ouvre à la fin du balayage.
 // Vie : halo d'accent qui respire (période 4 s), lueur du contour, second reflet discret au 3/5 du clip, push-in 1,2 %/s (≤ 4 %).
 // Sortie : le logo s'éteint en flou 8 px (M.easeOut). Fond clair : la lueur est remplacée par une ombre portée d'accent.
-MotionLib.register('logo-lumiere', ({ span, vie, esc, logo, fondClair }) => ({
+MotionLib.register('logo-lumiere', ({ span, vie, logo, fondClair }) => ({
   cat: 'Logo & marque', name: 'Logo en lumière', duree: 4.5,
   use: 'Signature de fin sur fond sombre : le logo « s\'allume » au passage d\'un reflet',
   desc: 'Reflet blanc incliné 20° (34 % du logo) qui balaie le logo du style en ≤ 1,1 s (M.easeIn) et le révèle derrière lui (luminosité 35 → 100 %) ; traînée anamorphique 140 % × 1 % à la fin du balayage ; halo qui respire (4 s), lueur du contour, second reflet à 60 % du clip, push-in 1,2 %/s (≤ 4 %) ; ligne de texte optionnelle ; sortie : extinction floue 8 px (M.easeOut). Logo : style/logos/, repli du plugin.',

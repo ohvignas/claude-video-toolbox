@@ -16,7 +16,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/SplitText.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/DrawSVGPlugin.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/CustomEase.min.js"></script>
-<!-- Three.js r187 (module ES) : seulement pour les presets 3D (◆), sinon supprimer cette ligne et le bloc « 3D » plus bas -->
+<!-- Three.js r187 (module ES) : seulement pour les presets 3D (◆), sinon supprimer cette ligne et le bloc « 3D » plus bas (pas l'appel à precharger()) -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <!-- Style du projet d'abord (tokens CSS + window.STYLE), puis la feuille des presets -->
 <link rel="stylesheet" href="style/style.css">
@@ -40,15 +40,15 @@
 
 <script src="assets/motion-lib.js"></script>
 <script type="module">
-// ── 3D (à supprimer sans preset ◆) : Three.js r187 n'existe qu'en module ES, on l'expose pour threeKit
+// ── 3D (imports et réglages à supprimer sans preset ◆ ; garder l'appel à precharger() plus bas) : Three.js r187 n'existe qu'en module ES, on l'expose pour threeKit
 import * as THREE_CORE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 window.THREE = { ...THREE_CORE, RoundedBoxGeometry, HDRLoader, GLTFLoader };
 MotionLib.pixelRatio = 4;            // netteté des canvas Three.js agrandis ×4
-await MotionLib.precharger();        // HDRI de studio et modèles déclarés par les presets (assets/hdri, assets/models)
 // ── fin 3D
+await MotionLib.precharger();        // toujours : logo du style (presets « Logo & marque »), puis HDRI de studio et modèles 3D (assets/hdri, assets/models, data-modele)
 
 MotionLib.applyStyle();              // repli si style/style.css manque : window.STYLE_TOKENS
 const tl = gsap.timeline({ paused: true });

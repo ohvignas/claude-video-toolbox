@@ -1527,7 +1527,7 @@ MotionLib.register('logo-3d-extrude', ({ span, threeKit, logo }) => ({
 // le logo s'allume de 35 % à 100 % de luminosité ; une traînée anamorphique (140 % de large, 1 % de haut) s'ouvre à la fin du balayage.
 // Vie : halo d'accent qui respire (période 4 s), lueur du contour, second reflet discret au 3/5 du clip, push-in 1,2 %/s (≤ 4 %).
 // Sortie : le logo s'éteint en flou 8 px (M.easeOut). Fond clair : la lueur est remplacée par une ombre portée d'accent.
-MotionLib.register('logo-lumiere', ({ span, vie, esc, logo, fondClair }) => ({
+MotionLib.register('logo-lumiere', ({ span, vie, logo, fondClair }) => ({
   cat: 'Logo & marque', name: 'Logo en lumière', duree: 4.5,
   use: 'Signature de fin sur fond sombre : le logo « s\'allume » au passage d\'un reflet',
   desc: 'Reflet blanc incliné 20° (34 % du logo) qui balaie le logo du style en ≤ 1,1 s (M.easeIn) et le révèle derrière lui (luminosité 35 → 100 %) ; traînée anamorphique 140 % × 1 % à la fin du balayage ; halo qui respire (4 s), lueur du contour, second reflet à 60 % du clip, push-in 1,2 %/s (≤ 4 %) ; ligne de texte optionnelle ; sortie : extinction floue 8 px (M.easeOut). Logo : style/logos/, repli du plugin.',
@@ -1578,7 +1578,7 @@ MotionLib.register('logo-lumiere', ({ span, vie, esc, logo, fondClair }) => ({
 // Entrée : le trait s'écrit (au plus 1,4 s, M.easeIn, silhouette puis détails décalés de M.stagger × 2), une étincelle en pointe de trait ;
 // le logo se remplit (floue 8 → 0 px, ×1,04 → 1, M.dur, M.easeIn) et le trait s'efface. Vie : halo d'accent qui respire (période 4 s),
 // push-in 1,5 %/s (au plus 5 %). Sortie : fondu flou 8 px (M.easeOut).
-MotionLib.register('logo-trace', ({ span, vie, esc, logo }) => ({
+MotionLib.register('logo-trace', ({ span, vie, logo }) => ({
   cat: 'Logo & marque', name: 'Logo tracé', duree: 4.5,
   use: 'Ouverture ou signature de fin : le logo s\'écrit au trait lumineux avant de se remplir',
   desc: 'Trait d\'accent clair (≈ 1 % de la largeur du logo) qui suit les contours du logo du style (silhouette + formes intérieures, calculés sur 160 points) en ≤ 1,4 s (M.easeIn), étincelle en pointe ; remplissage du logo (flou 8 px → 0, M.dur) puis trait effacé ; halo qui respire (4 s), push-in 1,5 %/s (≤ 5 %), ligne de texte optionnelle (≥ --texte-min) ; sortie floue 8 px (M.easeOut). Logo : style/logos/, repli du plugin ; PNG à fond blanc détouré, SVG rastérisé.',
@@ -1628,7 +1628,7 @@ MotionLib.register('logo-trace', ({ span, vie, esc, logo }) => ({
     const traces = [];   // [{ d, len }]
     try {
       if (!l.canvas) throw 0;
-      const tmp = document.createElement('canvas'); tmp.width = GW; tmp.heiGHt = GH;
+      const tmp = document.createElement('canvas'); tmp.width = GW; tmp.height = GH;
       const c = tmp.getContext('2d', { willReadFrequently: true }); c.drawImage(l.canvas, 1, 1, GW - 2, GH - 2);
       const px = c.getImageData(0, 0, GW, GH).data, A = new Float32Array(GW * GH), Y = new Float32Array(GW * GH), ok = new Uint8Array(GW * GH);
       for (let i = 0; i < GW * GH; i++) { A[i] = px[i * 4 + 3] / 255; Y[i] = (.2126 * px[i * 4] + .7152 * px[i * 4 + 1] + .0722 * px[i * 4 + 2]) / 255; ok[i] = A[i] > .92 ? 1 : 0; }
@@ -1763,22 +1763,22 @@ MotionLib.register('signature-logo-3d', ({ span, threeKit, logo }) => ({
 // Easing signature : recadrage sur le plan en dessous, de la vue large vers un point de focale puis retour, sur la courbe de marque
 // cubic-bezier(.87,0,.13,1) (départ retenu, accélération, arrivée douce). Une fiche de la courbe avec un point qui la suit montre le réglage.
 // Caméra : agit sur les plans (.clip) posés sous ce preset ; la fiche de la courbe est sa seule image (`courbe` = non pour la masquer).
-// Entrée : attente de 0,5 s au plus, puis ×1,6 vers (30 %, 40 %) en 0,9 s sur la courbe de marque. Vie : tenue avec avance de 6 %.
+// Entrée : attente de 0,5 s au plus, puis ×1,6 (×1,35 en 9:16) vers (30 %, 40 %) en 0,9 s sur la courbe de marque. Vie : tenue avec avance de 6 %.
 // Sortie : retour à la vue large en 0,9 s sur la même courbe ; la fiche entre et sort en fondu (M.dur, M.easeOut).
-MotionLib.register('easing-signature', ({ span, esc }) => { const SIG = 'cubic-bezier(.87,0,.13,1)'; return ({
+MotionLib.register('easing-signature', ({ span }) => { const SIG = 'cubic-bezier(.87,0,.13,1)'; return ({
   cat: 'Caméra', name: 'Easing signature', duree: 5,
   use: 'Référence de tous les recadrages : vue large → détail → retour',
-  desc: 'Recadrage ×1,6 (`zoom`) vers le point (30 %, 40 %) (`x`, `y`) en 0,9 s sur cubic-bezier(.87,0,.13,1), tenue avec avance de 6 %, retour en 0,9 s ; fiche de la courbe (carré 17 % de la largeur, 30 % en 9:16) avec un point qui la parcourt et ses quatre valeurs. Agit sur les plans du dessous ; carte de démonstration si rien dessous.',
-  params: { zoom: 1.6, x: 30, y: 40, courbe: true },
+  desc: 'Recadrage ×1,6 (×1,35 en 9:16 ; `zoom` pour le forcer) vers le point (30 %, 40 %) (`x`, `y`) en 0,9 s sur cubic-bezier(.87,0,.13,1), tenue avec avance de 6 %, retour en 0,9 s ; fiche de la courbe (carré 17 % de la largeur, 30 % en 9:16) dans le coin `coin` (haut-gauche par défaut, loin du sujet recadré : haut-droite, bas-gauche, bas-droite) avec un point qui la parcourt et ses quatre valeurs. Agit sur les plans du dessous ; carte de démonstration si rien dessous.',
+  params: { zoom: 0, x: 30, y: 40, courbe: true, coin: 'haut-gauche' },
   signature: { ease: SIG, raison: 'La courbe de marque : tous les recadrages du film partent et arrivent de la même façon.' },
-  html: (p, esc) => `<div class="cm-demo" data-layout-allow-occlusion data-layout-allow-overlap><div class="cm-d-t">Vue <b>large</b></div></div>${p.courbe ? `<div class="cmw" data-layout-allow-occlusion data-layout-allow-overlap><div class="es" data-layout-allow-occlusion data-layout-allow-overlap><svg viewBox="0 0 100 100" aria-hidden="true"><path class="es-g" d="M0 100H100M0 0V100"/><path class="es-c" d=""/><circle class="es-d" r="3.4" cx="0" cy="100"/></svg><div class="es-f" data-layout-allow-occlusion data-layout-allow-overlap>(.87, 0, .13, 1)</div></div></div>` : ''}`,
+  html: (p, esc) => `<div class="cm-demo" data-layout-allow-occlusion data-layout-allow-overlap><div class="cm-d-t">Vue <b>large</b></div></div>${p.courbe ? `<div class="cmw" data-layout-allow-occlusion data-layout-allow-overlap><div class="es es-${esc(p.coin)}" data-layout-allow-occlusion data-layout-allow-overlap><svg viewBox="0 0 100 100" aria-hidden="true"><path class="es-g" d="M0 100H100M0 0V100"/><path class="es-c" d=""/><circle class="es-d" r="3.4" cx="0" cy="100"/></svg><div class="es-f" data-layout-allow-occlusion data-layout-allow-overlap>(.87, 0, .13, 1)</div></div></div>` : ''}`,
   build(r, tl, _T, p, M) {
     const clip = r.closest('.clip'), D = span(r, tl, 5), demo = r.querySelector('.cm-demo'), fiche = r.querySelector('.es');
     const host = clip && clip.parentElement, s = clip ? +clip.dataset.start || 0 : 0, e = s + D, ti = clip ? +clip.dataset.trackIndex || 0 : 0;
     let cibles = host ? [...host.children].filter(c => c !== clip && c.classList.contains('clip') && (+c.dataset.trackIndex || 0) < ti && (+c.dataset.start || 0) < e && (+c.dataset.start || 0) + (+c.dataset.duration || 1e9) > s) : [];
     if (!cibles.length) cibles = [demo]; else demo.style.display = 'none';
     const sig = window.CustomEase ? CustomEase.create('ml-sig', SIG.slice(13, -1)) : M.easeIn, f = gsap.parseEase(sig);
-    const mv = .9, t0 = Math.min(.5, D * .1), tR = D - mv - .1, z = +p.zoom || 1.6, o = { u: 0 };
+    const mv = .9, t0 = Math.min(.5, D * .1), tR = D - mv - .1, z = +p.zoom || (r.clientWidth < r.clientHeight ? 1.35 : 1.6), o = { u: 0 };
     tl.fromTo(cibles, { scale: 1, transformOrigin: `${+p.x}% ${+p.y}%` }, { scale: z, duration: mv, ease: sig }, t0)
       .to(cibles, { scale: z * 1.06, duration: Math.max(.1, tR - t0 - mv), ease: 'none' }, t0 + mv)
       .to(cibles, { scale: 1, duration: mv, ease: sig }, tR);
@@ -1800,14 +1800,14 @@ MotionLib.register('easing-signature', ({ span, esc }) => { const SIG = 'cubic-b
 // Entrée : attente de 0,5 s au plus ; en 0,8 s sur la courbe de marque cubic-bezier(.87,0,.13,1) le plan descend de 25 % de la hauteur et est rogné
 // (25 % en haut et en bas : le sujet reste centré dans la moitié basse, sans déformation), le panneau descend du haut (−100 % → 0), le filet s'étire (0 → 100 %).
 // Vie : le contenu du panneau (titre, ligne, points) entre en cascade (M.dur, M.stagger), le plan avance de 4 % pendant la tenue. Sortie : le trajet inverse en 0,8 s.
-MotionLib.register('ecran-partage', ({ span, esc }) => { const SIG = 'cubic-bezier(.87,0,.13,1)'; return ({
+MotionLib.register('ecran-partage', ({ span }) => { const SIG = 'cubic-bezier(.87,0,.13,1)'; return ({
   cat: 'Caméra', name: 'Écran partagé', duree: 5,
   use: 'Face cam en bas, motion, schéma ou titre en haut',
   desc: 'Moitié haute : panneau (surface, titre ≥ --titre-min, ligne ≥ --texte-min, points d\'accent) qui descend en 0,8 s sur cubic-bezier(.87,0,.13,1) ; moitié basse : le plan du dessous décalé de 25 % et rogné sans déformation, sujet centré ; filet lumineux de 2 px à la jonction ; cascade du contenu (M.dur, M.stagger), avance de 4 % pendant la tenue ; retour en 0,8 s. Agit sur les plans du dessous ; carte de démonstration si rien dessous.',
   params: { titre: 'Le *motion*', ligne: 'Ce qui s\'affiche en même temps' },
   signature: { ease: SIG, raison: 'Courbe de marque : les deux moitiés se séparent avec un départ retenu et se posent sans rebond.' },
   html: (p, esc) => `<div class="cm-demo" data-layout-allow-occlusion data-layout-allow-overlap><div class="face"></div></div><div class="sp" data-layout-allow-occlusion data-layout-allow-overlap><div class="sp-top"><i class="sp-dots"></i><div class="sp-t" data-layout-allow-occlusion data-layout-allow-overlap>${esc(p.titre).replace(/\*([^*]+)\*/g, '<span class="cm-a">$1</span>')}</div>${p.ligne ? `<div class="sp-s" data-layout-allow-occlusion data-layout-allow-overlap>${esc(p.ligne)}</div>` : ''}</div><i class="sp-line"></i></div>`,
-  build(r, tl, _T, p, M) {
+  build(r, tl, _T, _p, M) {
     const clip = r.closest('.clip'), D = span(r, tl, 5), demo = r.querySelector('.cm-demo'), top = r.querySelector('.sp-top'), line = r.querySelector('.sp-line');
     const kids = [r.querySelector('.sp-t'), r.querySelector('.sp-s')].filter(Boolean), dots = r.querySelector('.sp-dots');
     const host = clip && clip.parentElement, s = clip ? +clip.dataset.start || 0 : 0, e = s + D, ti = clip ? +clip.dataset.trackIndex || 0 : 0;
@@ -1867,12 +1867,12 @@ MotionLib.register('punch-in-face-cam', ({ span, esc }) => { const SIG = 'cubic-
 // Entrée : le mouvement part tout de suite, sans à-coup (échelle 1 → 1,15, linéaire : une vitesse constante se lit comme un vrai travelling).
 // Vie : dérive latérale de 1 % de la largeur sur toute la durée, vers le côté opposé au point de focale. Sortie : le plan se termine au zoom final
 // (la coupe suivante repart de 1). Pour un retour en douceur, enchaîner avec punch-in-face-cam ou easing-signature.
-MotionLib.register('push-in-lent', ({ span, esc }) => ({
+MotionLib.register('push-in-lent', ({ span }) => ({
   cat: 'Caméra', name: 'Push-in lent', duree: 5,
   use: 'Face cam, plan fixe, titre statique : jamais un plan figé',
   desc: 'Zoom continu linéaire de 1 à 1,15 (`zoom`) sur les plans du dessous pendant tout le clip, autour du point de focale `origine` (50 % 45 % par défaut), dérive latérale de 1 % (`derive`). Rien à l\'écran à part la démonstration quand il n\'y a rien dessous. Fonctionne sur n\'importe quel plan HyperFrames de piste inférieure (vidéo, titre, fond).',
   params: { zoom: 1.15, derive: 1, origine: '50% 45%', cible: 'dessous' },
-  html: (p, esc) => '<div class="cm-demo" data-layout-allow-occlusion><div class="cm-d-t">Plan <b>vivant</b></div></div>',
+  html: () => '<div class="cm-demo" data-layout-allow-occlusion><div class="cm-d-t">Plan <b>vivant</b></div></div>',
   build(r, tl, _T, p) {
     const clip = r.closest('.clip'), D = span(r, tl, 5), demo = r.querySelector('.cm-demo');
     const host = clip && clip.parentElement, s = clip ? +clip.dataset.start || 0 : 0, e = s + D, ti = clip ? +clip.dataset.trackIndex || 0 : 0;

@@ -5,7 +5,7 @@
 // Entrée : le trait s'écrit (au plus 1,4 s, M.easeIn, silhouette puis détails décalés de M.stagger × 2), une étincelle en pointe de trait ;
 // le logo se remplit (floue 8 → 0 px, ×1,04 → 1, M.dur, M.easeIn) et le trait s'efface. Vie : halo d'accent qui respire (période 4 s),
 // push-in 1,5 %/s (au plus 5 %). Sortie : fondu flou 8 px (M.easeOut).
-MotionLib.register('logo-trace', ({ span, vie, esc, logo }) => ({
+MotionLib.register('logo-trace', ({ span, vie, logo }) => ({
   cat: 'Logo & marque', name: 'Logo tracé', duree: 4.5,
   use: 'Ouverture ou signature de fin : le logo s\'écrit au trait lumineux avant de se remplir',
   desc: 'Trait d\'accent clair (≈ 1 % de la largeur du logo) qui suit les contours du logo du style (silhouette + formes intérieures, calculés sur 160 points) en ≤ 1,4 s (M.easeIn), étincelle en pointe ; remplissage du logo (flou 8 px → 0, M.dur) puis trait effacé ; halo qui respire (4 s), push-in 1,5 %/s (≤ 5 %), ligne de texte optionnelle (≥ --texte-min) ; sortie floue 8 px (M.easeOut). Logo : style/logos/, repli du plugin ; PNG à fond blanc détouré, SVG rastérisé.',
@@ -55,7 +55,7 @@ MotionLib.register('logo-trace', ({ span, vie, esc, logo }) => ({
     const traces = [];   // [{ d, len }]
     try {
       if (!l.canvas) throw 0;
-      const tmp = document.createElement('canvas'); tmp.width = GW; tmp.heiGHt = GH;
+      const tmp = document.createElement('canvas'); tmp.width = GW; tmp.height = GH;
       const c = tmp.getContext('2d', { willReadFrequently: true }); c.drawImage(l.canvas, 1, 1, GW - 2, GH - 2);
       const px = c.getImageData(0, 0, GW, GH).data, A = new Float32Array(GW * GH), Y = new Float32Array(GW * GH), ok = new Uint8Array(GW * GH);
       for (let i = 0; i < GW * GH; i++) { A[i] = px[i * 4 + 3] / 255; Y[i] = (.2126 * px[i * 4] + .7152 * px[i * 4 + 1] + .0722 * px[i * 4 + 2]) / 255; ok[i] = A[i] > .92 ? 1 : 0; }

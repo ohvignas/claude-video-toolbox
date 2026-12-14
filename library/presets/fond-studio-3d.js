@@ -43,8 +43,11 @@ MotionLib.register('fond-studio-3d', ({ threeKit, span, vie, fondClair }) => ({
     const wash = spot(0xffffff, .62, 1, 0, 2.4, 9, 0, 1.6, -2);
     const key = spot(0xffffff, clair ? .42 : .3, .85, 0, 8, 1.2, 0, -1.6, .9);
     const back = spot(col('--' + p.accent), .5, 1, 0, -1.4, 4.5, 0, .2, -2);
+    // Style clair, 16:9 : douche large au-dessus de la caméra qui couvre le sol proche jusqu'aux bords (pas de coin gris en bas du cadre) ;
+    // en 9:16 le cadre étroit ne voit pas ces bords, la lumière de ciel suffit
+    const fill = spot(0xffffff, 1.05, 1, 0, 9, 11, 0, -1.6, 4);
     // Style sombre : clair-obscur (mur dans la pénombre, flaque, coins au noir du style) ; style clair : high-key (mur blanc, HDRI, flaque douce)
-    const L = clair ? { wash: 1.1, key: 1.2, back: .9, env: .18, hemi: 1.1 } : { wash: 3, key: 4, back: 2.4, env: .05, hemi: 0 };
+    const L = clair ? { wash: 1.1, key: 1.2, back: .9, env: .18, hemi: cam.aspect < 1 ? 1.1 : .9, fill: cam.aspect < 1 ? 0 : .45 } : { wash: 3, key: 4, back: 2.4, env: .05, hemi: 0, fill: 0 };
     // Style clair : lumière de ciel blanche (le sol près de la caméra, hors des projecteurs, ne tombe pas au gris) et vignette légère
     const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 0); scene.add(hemi);
     r.querySelector('.st-vg').style.setProperty('--vgk', clair ? '.1' : '.45');
@@ -52,7 +55,7 @@ MotionLib.register('fond-studio-3d', ({ threeKit, span, vie, fondClair }) => ({
     const D = span(r, tl, 8), dolly = Math.min(.9, .15 * D), z0 = 7.5 / Math.sqrt(Math.min(1, cam.aspect));
     vie(tl, D, (t, e) => {
       scene.environmentIntensity = L.env * e;
-      wash.intensity = L.wash * Math.PI * e; hemi.intensity = L.hemi * e; key.intensity = L.key * Math.PI * e; back.intensity = L.back * Math.PI * e;
+      wash.intensity = L.wash * Math.PI * e; hemi.intensity = L.hemi * e; fill.intensity = L.fill * Math.PI * e; key.intensity = L.key * Math.PI * e; back.intensity = L.back * Math.PI * e;
       // La flaque de lumière glisse de ±0,8 (période 9 s), le halo de ±0,7 (7 s), le lavage du mur de ±0,9 (8 s) : le studio vit même caméra presque immobile
       key.target.position.x = .8 * Math.sin(2 * Math.PI * t / 9); wash.target.position.x = .9 * Math.sin(2 * Math.PI * t / 8 + 2); back.target.position.x = -.7 * Math.sin(2 * Math.PI * t / 7 + 1);
       cam.position.set(.4 * Math.sin(2 * Math.PI * t / 12), .6 + .3 * (1 - Math.min(1, e + (t > D / 2 ? 1 : 0))), z0 - dolly * t / D);

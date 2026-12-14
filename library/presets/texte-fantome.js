@@ -6,7 +6,7 @@
 MotionLib.register('texte-fantome', ({ span, fr }) => ({
   cat: 'Texte & titres', name: 'Texte fantôme', duree: 3,
   use: 'Transition entre deux idées, phrase de passage, « puis… », « ensuite… »',
-  desc: 'Phrase de 34 px (réf. 480×270, ≥ --titre-min, passe à la ligne en 9:16) qui entre de 60 % de sa largeur par la droite, flou 10 → 0 px (M.dur × 1,5, M.easeIn), suivie de deux échos d\'accent (0,4 et 0,2, retards 0,08 et 0,16 s) ; dérive +2 → -2 % ; sortie vers la gauche dans le flou, échos qui traînent (M.easeOut).',
+  desc: 'Phrase de 34 px (réf. 480×270, ≥ --titre-min, passe à la ligne en 9:16) qui entre de 60 % de sa largeur par la droite, flou 10 → 0 px (M.dur × 1,5, M.easeIn), suivie de deux échos d\'accent (0,4 et 0,2, retards 0,08 et 0,16 s) ; dérive +2 → -2 % ; sortie vers la gauche dans le flou, échos qui reviennent en 0,08 s puis traînent (M.easeOut).',
   params: { texte: 'Puis on *automatise*' },
   html: p => { const h = fr.rich(p.texte, 'tx-a'); return `<div class="tx"><div class="tx-t fa"><span class="fa-e" aria-hidden="true">${h}</span><span class="fa-e" aria-hidden="true">${h}</span><span class="fa-m">${h}</span></div></div>`; },
   build(r, tl, _T, p, M) {
@@ -17,6 +17,8 @@ MotionLib.register('texte-fantome', ({ span, fr }) => ({
       tl.fromTo(el, { xPercent: 60, opacity: 0, filter: 'blur(10px)' }, { xPercent: 2, opacity: a, filter: 'blur(0px)', duration: dIn, ease: M.easeIn }, lag);
       if (el !== m) tl.to(el, { opacity: 0, duration: .25, ease: M.easeOut }, lag + dIn);
       else tl.fromTo(el, { xPercent: 2 }, { xPercent: -2, duration: D - dIn - dOut, ease: 'none', immediateRender: false }, dIn);
+      // Échos : ils reviennent en 0,08 s juste avant la sortie (pas d'apparition sèche)
+      if (el !== m) tl.fromTo(el, { xPercent: -2, opacity: 0 }, { opacity: a, duration: .08, ease: 'none', immediateRender: false }, D - dOut + lag - .08);
       tl.fromTo(el, { xPercent: -2, opacity: el === m ? 1 : a }, { xPercent: -60, opacity: 0, filter: 'blur(10px)', duration: dOut - lag, ease: M.easeOut, immediateRender: false }, D - dOut + lag);
     });
   },

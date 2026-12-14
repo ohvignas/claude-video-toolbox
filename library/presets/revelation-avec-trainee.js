@@ -7,7 +7,7 @@
 MotionLib.register('revelation-avec-trainee', ({ span, esc }) => ({
   cat: 'Texte & titres', name: 'Révélation avec traînée', duree: 3,
   use: 'Un mot qui claque : titre d\'un chiffre, d\'un concept, d\'une marque, plan d\'impact',
-  desc: 'Mot unique géant (≈ 80 px réf. 480×270, ≈ 65 px en 9:16, ajusté pour tenir dans 88 % de la largeur, 80 % en 9:16, ≥ --titre-min) révélé par une bande d\'accent inclinée de 14° (power4.inOut, ≤ 1,1 s) ; étirement ×1,5 → 1 et glissé de 12 % (M.dur × 1,4, M.easeIn), deux fantômes au trait accent qui suivent à 0,06 s ; vie : interlettrage +0,04 em et push-in 1 %/s ; sortie : écrasé ×0,6 vers la droite, flou 8 px (M.easeOut).',
+  desc: 'Mot unique géant (≈ 80 px réf. 480×270, ≈ 65 px en 9:16, ≥ --titre-min ; un mot trop long est réduit pour tenir dans 88 % de la largeur, 80 % en 9:16, quitte à passer sous --titre-min pour rester dans le cadre) révélé par une bande d\'accent inclinée de 14° (power4.inOut, ≤ 1,1 s) ; étirement ×1,5 → 1 et glissé de 12 % (M.dur × 1,4, M.easeIn), deux fantômes au trait accent qui suivent à 0,06 s ; vie : interlettrage +0,04 em et push-in 1 %/s ; sortie : écrasé ×0,6 vers la droite, flou 8 px (M.easeOut).',
   params: { mot: 'Impact' },
   signature: { ease: 'power4.inOut', raison: 'La bande de lumière est un coup de balai : départ lent, traversée fulgurante, freinage sec.' },
   html: p => { const m = esc(p.mot); return `<div class="tx"><div class="rv-w tx-t" style="--fs:16.5cqmax;--fw:24cqw;max-width:none"><span class="rv-g">${m}</span><span class="rv-g">${m}</span><span class="rv-m">${m}</span></div><i class="rv-band"></i></div>`; },

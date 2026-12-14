@@ -563,8 +563,11 @@ MotionLib.register('fond-studio-3d', ({ threeKit, span, vie, fondClair }) => ({
     const wash = spot(0xffffff, .62, 1, 0, 2.4, 9, 0, 1.6, -2);
     const key = spot(0xffffff, clair ? .42 : .3, .85, 0, 8, 1.2, 0, -1.6, .9);
     const back = spot(col('--' + p.accent), .5, 1, 0, -1.4, 4.5, 0, .2, -2);
+    // Style clair, 16:9 : douche large au-dessus de la caméra qui couvre le sol proche jusqu'aux bords (pas de coin gris en bas du cadre) ;
+    // en 9:16 le cadre étroit ne voit pas ces bords, la lumière de ciel suffit
+    const fill = spot(0xffffff, 1.05, 1, 0, 9, 11, 0, -1.6, 4);
     // Style sombre : clair-obscur (mur dans la pénombre, flaque, coins au noir du style) ; style clair : high-key (mur blanc, HDRI, flaque douce)
-    const L = clair ? { wash: 1.1, key: 1.2, back: .9, env: .18, hemi: 1.1 } : { wash: 3, key: 4, back: 2.4, env: .05, hemi: 0 };
+    const L = clair ? { wash: 1.1, key: 1.2, back: .9, env: .18, hemi: cam.aspect < 1 ? 1.1 : .9, fill: cam.aspect < 1 ? 0 : .45 } : { wash: 3, key: 4, back: 2.4, env: .05, hemi: 0, fill: 0 };
     // Style clair : lumière de ciel blanche (le sol près de la caméra, hors des projecteurs, ne tombe pas au gris) et vignette légère
     const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 0); scene.add(hemi);
     r.querySelector('.st-vg').style.setProperty('--vgk', clair ? '.1' : '.45');
@@ -572,7 +575,7 @@ MotionLib.register('fond-studio-3d', ({ threeKit, span, vie, fondClair }) => ({
     const D = span(r, tl, 8), dolly = Math.min(.9, .15 * D), z0 = 7.5 / Math.sqrt(Math.min(1, cam.aspect));
     vie(tl, D, (t, e) => {
       scene.environmentIntensity = L.env * e;
-      wash.intensity = L.wash * Math.PI * e; hemi.intensity = L.hemi * e; key.intensity = L.key * Math.PI * e; back.intensity = L.back * Math.PI * e;
+      wash.intensity = L.wash * Math.PI * e; hemi.intensity = L.hemi * e; fill.intensity = L.fill * Math.PI * e; key.intensity = L.key * Math.PI * e; back.intensity = L.back * Math.PI * e;
       // La flaque de lumière glisse de ±0,8 (période 9 s), le halo de ±0,7 (7 s), le lavage du mur de ±0,9 (8 s) : le studio vit même caméra presque immobile
       key.target.position.x = .8 * Math.sin(2 * Math.PI * t / 9); wash.target.position.x = .9 * Math.sin(2 * Math.PI * t / 8 + 2); back.target.position.x = -.7 * Math.sin(2 * Math.PI * t / 7 + 1);
       cam.position.set(.4 * Math.sin(2 * Math.PI * t / 12), .6 + .3 * (1 - Math.min(1, e + (t > D / 2 ? 1 : 0))), z0 - dolly * t / D);
@@ -778,7 +781,7 @@ MotionLib.register('cadre-titre-trace', ({ span, vie, fr, esc }) => ({
 MotionLib.register('mise-au-point-de-titre', ({ span, vie, fr }) => ({
   cat: 'Texte & titres', name: 'Mise au point de titre', duree: 3,
   use: 'Ouverture, titre de chapitre, révélation d\'un nom de produit',
-  desc: 'Titre de 36 px (78 % de large au plus, coins compris dans le cadre) (réf. 480×270, ≥ --titre-min) qui sort d\'un flou de 16 px, échelle 1,12 → 1 (M.dur × 1,6, M.easeIn) ; quatre coins d\'autofocus qui se resserrent de 130 → 100 % et virent à l\'accent au point ; vie : push-in 1,5 %/s (≤ 4 %), flou qui respire (0 → 0,6 px, 1,8 s), coins qui battent ±3 % ; sortie : flou 16 px et coins à 120 % (M.easeOut).',
+  desc: 'Titre de 36 px (78 % de large au plus, coins compris dans le cadre) (réf. 480×270, ≥ --titre-min) qui sort d\'un flou de 16 px, échelle 1,12 → 1 (M.dur × 1,6, M.easeIn) ; quatre coins d\'autofocus posés sur les lignes du titre (0,3 em de marge) qui se resserrent de 130 → 100 % et virent à l\'accent au point ; vie : push-in 1,5 %/s (≤ 4 %), flou qui respire (0 → 0,6 px, 1,8 s), coins qui battent ±3 % ; sortie : flou 16 px et coins à 120 % (M.easeOut).',
   params: { texte: 'Faites la *mise au point*' },
   html: p => `<div class="tx"><div class="tx-t mf-t" style="--fs:7.4cqmax;--fw:11cqw;max-width:78cqw">${fr.rich(p.texte, 'tx-a')}<div class="mf-af" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>`,
   build(r, tl, T, p, M) {
@@ -792,7 +795,17 @@ MotionLib.register('mise-au-point-de-titre', ({ span, vie, fr }) => ({
       .to(af, { scale: 1.2, duration: dOut, ease: M.easeOut }, D - dOut);
     // Vie : push-in sur un conteneur parent (le titre porte déjà l'échelle d'entrée), point qui respire, coins qui battent
     const box = r.querySelector('.tx');
+    // Rectangle réel des lignes de texte (union des boîtes des nœuds texte), en px locaux du titre
+    const lignes = () => {
+      const tr = t.getBoundingClientRect(), k = (tr.width / t.offsetWidth) || 1, w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), rg = document.createRange();
+      let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity, n;
+      while ((n = w.nextNode())) { if (!n.nodeValue.trim()) continue; rg.selectNodeContents(n); for (const q of rg.getClientRects()) { a = Math.min(a, q.left); b = Math.min(b, q.top); c = Math.max(c, q.right); d = Math.max(d, q.bottom); } }
+      return a === Infinity ? { x: 0, y: 0, w: t.offsetWidth, h: t.offsetHeight } : { x: (a - tr.left) / k, y: (b - tr.top) / k, w: (c - a) / k, h: (d - b) / k };
+    };
     vie(tl, D, (s, e) => {
+      // Coins posés chaque image sur l'union des lignes (0,3 em de marge) : ils cadrent le titre, pas sa boîte
+      const fs = parseFloat(getComputedStyle(t).fontSize) || 36, L = lignes(), m = .3 * fs;
+      Object.assign(af.style, { inset: 'auto', left: (L.x - m) + 'px', top: (L.y - m * .75) + 'px', width: (L.w + 2 * m) + 'px', height: (L.h + 1.5 * m) + 'px' });
       const life = Math.max(0, Math.min(1, (s - dIn) / .3)) * (s < D - dOut ? 1 : 0);
       gsap.set(box, { scale: 1 + Math.min(.04, .015 * s) });
       if (life > 0) {
@@ -811,7 +824,7 @@ MotionLib.register('mise-au-point-de-titre', ({ span, vie, fr }) => ({
 MotionLib.register('mot-en-vague', ({ span, vie, fr }) => ({
   cat: 'Texte & titres', name: 'Mot en vague', duree: 3,
   use: 'Un mot d\'ambiance qui vibre : rythme, musique, flow, énergie',
-  desc: 'Mot ou phrase courte de 46 px (réf. 480×270, ≥ --titre-min, passe à la ligne en 9:16) ; lettres qui sortent d\'un flou de 8 px, 0,02 s d\'écart (M.dur / 2, M.easeIn) ; vague de 0,12 em à 9 rad/s, déphasée de 0,55 rad par lettre ; onde lumineuse en dégradé d\'accent sous le mot (0,17 em, nulle aux bouts) qui se dessine en M.dur ; sortie floue 10 px (M.easeOut).',
+  desc: 'Mot ou phrase courte de 46 px (réf. 480×270, ≥ --titre-min, passe à la ligne en 9:16) ; lettres qui sortent d\'un flou de 8 px, 0,02 s d\'écart (M.dur / 2, M.easeIn) ; vague de 0,12 em à 9 rad/s, déphasée de 0,55 rad par lettre ; onde lumineuse en dégradé d\'accent sous le mot, à la largeur des lignes réelles (0,17 em, nulle aux bouts) qui se dessine en M.dur ; sortie floue 10 px (M.easeOut).',
   params: { texte: 'Trouvez le *bon rythme*' },
   html: p => (fr.defs(), `<div class="tx"><i class="fr-halo mv-h" style="left:30%;top:25%;width:40%;height:50%"></i>
     <svg class="tx-svg" aria-hidden="true"><path class="fr-trait mv-o" d=""/></svg>
@@ -823,11 +836,19 @@ MotionLib.register('mot-en-vague', ({ span, vie, fr }) => ({
     tl.fromTo(ch, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: d / 2, ease: M.easeIn, stagger: st }, 0)
       .fromTo(r.querySelector('.mv-h'), { opacity: 0, scale: .7 }, { opacity: .8, scale: 1, duration: d * 2, ease: M.easeIn }, 0)
       .to(box, { opacity: 0, filter: 'blur(10px)', duration: dOut, ease: M.easeOut }, D - dOut);
+    // Rectangle réel des lignes de texte (union des boîtes des nœuds texte), en px locaux du titre
+    const lignes = () => {
+      const tr = t.getBoundingClientRect(), k = (tr.width / t.offsetWidth) || 1, w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), rg = document.createRange();
+      let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity, n;
+      while ((n = w.nextNode())) { if (!n.nodeValue.trim()) continue; rg.selectNodeContents(n); for (const q of rg.getClientRects()) { a = Math.min(a, q.left); b = Math.min(b, q.top); c = Math.max(c, q.right); d = Math.max(d, q.bottom); } }
+      return a === Infinity ? { x: 0, y: 0, w: t.offsetWidth, h: t.offsetHeight } : { x: (a - tr.left) / k, y: (b - tr.top) / k, w: (c - a) / k, h: (d - b) / k };
+    };
     vie(tl, D, (s, e) => {
       const fs = parseFloat(getComputedStyle(t).fontSize) || 40, A = .12 * fs * Math.min(1, s / .4) * e;
       ch.forEach((c, i) => gsap.set(c, { y: Math.sin(s * 9 - i * .55) * A }));
       // Onde sous le texte (mesurée à chaque image : la police peut arriver après le montage)
-      const x0 = t.offsetLeft + .04 * t.offsetWidth, x1 = t.offsetLeft + .96 * t.offsetWidth, y = t.offsetTop + t.offsetHeight + .22 * fs;
+      // Largeur prise sur les lignes réelles (pas sur la boîte), 4 % de retrait à chaque bout
+      const R = lignes(), x0 = t.offsetLeft + R.x + .04 * R.w, x1 = t.offsetLeft + R.x + .96 * R.w, y = t.offsetTop + t.offsetHeight + .22 * fs;
       const L = x1 - x0, draw = Math.min(1, s / d);
       let path = `M${x0.toFixed(1)} ${y.toFixed(1)}`;
       for (let k = 1; k <= 60 * draw; k++) {
@@ -875,7 +896,7 @@ MotionLib.register('mot-par-mot', ({ span, vie, fr }) => ({
 MotionLib.register('phrase-en-travelling', ({ span, vie, fr, icon }) => ({
   cat: 'Texte & titres', name: 'Phrase en travelling', duree: 3.5,
   use: 'Phrase longue sur une ligne, énumération d\'étapes, slogan qui se lit en défilant',
-  desc: 'Ligne unique de 36 px (réf. 480×270, ≥ --titre-min ; 30 px en 9:16) ; chaque mot apparaît (0,3 em, M.dur / 2, M.easeIn) et la caméra glisse pour le poser à 62 % de la largeur (0,4 s, M.easeIn) ; fin de phrase centrée au dernier mot (les mots qui précèdent s\'effacent) ; mots lus en gris (--muted) qui se dissolvent dans le bord gauche en fondu (14 %) ; pictogramme en pastille d\'accent posé avec rebond (back.out(2.5), -30° → 0) ; dérive 1,5 %/s ; sortie : glisse de 6 % et s\'efface (M.easeOut).',
+  desc: 'Ligne unique de 36 px (réf. 480×270, ≥ --titre-min ; en 9:16 au plancher --titre-min, 18 px, pour qu\'une plus grande part de la phrase reste lisible) ; chaque mot apparaît (0,3 em, M.dur / 2, M.easeIn) et la caméra glisse pour le poser à 62 % de la largeur (0,4 s, M.easeIn) ; fin de phrase centrée au dernier mot (les mots qui précèdent s\'effacent) ; mots lus en gris (--muted) qui se dissolvent dans le bord gauche en fondu (14 %) ; pictogramme en pastille d\'accent posé avec rebond (back.out(2.5), -30° → 0) ; dérive 1,5 %/s ; sortie : glisse de 6 % et s\'efface (M.easeOut).',
   params: { texte: 'Écrivez, filmez, montez et *publiez* votre vidéo', icone: 'clapperboard', apres: 99 },
   signature: { ease: 'back.out(2.5)', raison: 'Le pictogramme se pose comme une pastille aimantée : un léger dépassement le fait claquer.' },
   html: (p, esc) => {
@@ -931,7 +952,7 @@ MotionLib.register('phrase-en-travelling', ({ span, vie, fr, icon }) => ({
 MotionLib.register('phrase-tapee', ({ span, vie, fr, icon }) => ({
   cat: 'Texte & titres', name: 'Phrase tapée', duree: 3.5,
   use: 'Prompt d\'IA, recherche, message de chat, « je demande à l\'outil… »',
-  desc: 'Barre de saisie en verre (88 % de large au plus, coins --radius-sm) ; texte de 16 px (réf. 480×270, ≥ --texte-min, 20 px et deux lignes équilibrées en 9:16) tapé à 0,045 s/lettre au plus (≤ 45 % du clip), mot clé en accent ; curseur qui suit la frappe puis clignote (0,8 s) ; bouton d\'envoi enfoncé ×0,9 avec onde ×1,25 ; push-in 1,5 %/s ; entrée flou 8 px (M.dur, M.easeIn), sortie 0,4 em vers le haut (M.easeOut).',
+  desc: 'Barre de saisie en verre (88 % de large au plus, coins --radius-sm) ; texte de 16,3 px dans les deux formats (réf. 480×270, soit 65 px en sortie, ≥ --texte-min ; deux lignes équilibrées en 9:16 si la phrase ne tient pas) tapé à 0,045 s/lettre au plus (≤ 45 % du clip), mot clé en accent ; curseur qui suit la frappe puis clignote (0,8 s) ; bouton d\'envoi enfoncé ×0,9 avec onde ×1,25 ; push-in 1,5 %/s ; entrée flou 8 px (M.dur, M.easeIn), sortie 0,4 em vers le haut (M.easeOut).',
   params: { texte: 'Monte-moi une vidéo de *30 secondes*', bouton: true },
   html: p => `<div class="tx"><div class="glass ty"><div class="ty-txt">${fr.rich(p.texte, 'tx-a')}<i class="ty-car"></i></div>${p.bouton ? `<div class="ty-go" style="position:relative">${icon('send')}<i class="ty-ring"></i></div>` : ''}</div></div>`,
   build(r, tl, _T, p, M) {
@@ -966,11 +987,12 @@ MotionLib.register('phrase-tapee', ({ span, vie, fr, icon }) => ({
 // Vie : la phrase se tape lettre par lettre (au plus 0,045 s par lettre, ≤ 45 % du clip, mot clé en accent clair), curseur qui clignote
 // (période 0,77 s) ; le bouton d'envoi laqué s'enfonce (M.easeIn) puis remonte avec un rebond (back.out(3)) ; la barre flotte
 // (±0,05 en hauteur, ±0,14 rad en lacet) et la caméra dérive (±0,25). Sortie : la barre s'envole (+2,6) en basculant (M.easeOut).
-// 9:16 : barre plus étroite (2,9 au lieu de 4,8), caméra reculée pour la garder entière dans le cadre. Phrase longue : deux lignes, barre plus haute.
+// 9:16 : barre plus étroite (2,9 au lieu de 5,2), caméra reculée pour la garder entière dans le cadre. Corps jamais sous --texte-min :
+// une phrase longue passe sur 2 lignes (3 en 9:16, plus si besoin) et la barre grandit, au lieu de rapetisser le texte.
 MotionLib.register('phrase-tapee-3d', ({ span, threeKit }) => ({
   cat: 'Texte & titres', name: 'Phrase tapée 3D', duree: 4,
   use: 'Prompt d\'IA, recherche, « je demande à l\'outil… » en version premium',
-  desc: 'Barre en verre laqué 4,8 × 0,82 (2,9 de large en 9:16 ; 1,15 de haut et deux lignes si la phrase est longue), texte de corps 0,24 (≥ --texte-min) qui entre en basculant de 0,7 rad (≤ 0,7 s, M.easeIn) ; frappe ≤ 0,045 s/lettre (≤ 45 % du clip), mot clé en accent clair, curseur 0,77 s ; bouton d\'envoi laqué enfoncé puis relâché (back.out(3)) ; flottement ±0,05 et lacet ±0,14 rad, caméra qui dérive ±0,25 ; sortie : envol de 2,6 (M.easeOut). Rendu réaliste (HDRI, ombre douce, flou de mouvement).',
+  desc: 'Barre en verre laqué 5,2 × 0,82 (2,9 de large en 9:16), texte de corps 0,24 (0,2 en 9:16), réduit au plus à 0,16 en 16:9 pour tenir sur une ligne, jamais sous --texte-min (converti en unités monde) : au-delà, 2 lignes (3 ou plus en 9:16) et la barre grandit ; qui entre en basculant de 0,7 rad (≤ 0,7 s, M.easeIn) ; frappe ≤ 0,045 s/lettre (≤ 45 % du clip), mot clé en accent clair, curseur 0,77 s ; bouton d\'envoi laqué enfoncé puis relâché (back.out(3)) ; flottement ±0,05 et lacet ±0,14 rad, caméra qui dérive ±0,25 ; sortie : envol de 2,6 (M.easeOut). Rendu réaliste (HDRI, ombre douce, flou de mouvement).',
   params: { texte: 'Monte-moi une vidéo de *30 secondes*', lumiere: 200 },
   signature: { ease: 'back.out(3)', raison: 'Le bouton relâché remonte comme une touche à ressort : un dépassement net, puis il se pose.' },
   three: true, html: '<canvas></canvas>',
@@ -980,35 +1002,52 @@ MotionLib.register('phrase-tapee-3d', ({ span, threeKit }) => ({
     const m = String(p.texte).match(/^([^*]*)\*([^*]+)\*(.*)$/) || [0, String(p.texte), '', ''];
     const A = m[1], ACC = m[2], B = m[3], FULL = A + ACC + B, D = span(r, tl, 4);
     const W = r.clientWidth || 480, H = r.clientHeight || 270, por = W < H;
-    // Barre : 16:9 large (4,8), 9:16 étroite (2,9) ; deux lignes (retour au mot) si la phrase ne tient pas sur une ligne au corps de base
-    const fs0 = por ? .2 : .24, BW = por ? 2.9 : 4.8, TW = BW - 1.05;
-    const mc = document.createElement('canvas').getContext('2d'); mc.font = font('--font-title', 700, fs0 * 100);
-    const deux = mc.measureText(FULL).width / 100 > TW - .2;
-    const BH = deux ? Math.max(1.15, fs0 * 2.6 + .5) : .82, TH = BH - .14;
+    // Barre : 16:9 large (5,2), 9:16 étroite (2,9). Caméra : la barre (plus 0,8 de marge) tient dans la largeur visible (fov vertical 40°).
+    const BW = por ? 2.9 : 5.2, TW = BW - 1.05, room = TW - .2;
+    const camZ = Math.max(4.4, (BW + .8) / (2 * Math.tan(20 * Math.PI / 180) * (W / H)));
+    // Corps minimal : --texte-min (px à 1920 de large, scène de réf. ×4) converti en unités monde au plan de la barre, +10 % de marge
+    const fmin = 1.1 * (parseFloat(T('--texte-min')) || 36) / 4 * (2 * camZ * Math.tan(20 * Math.PI / 180)) / H;
+    // Retour au mot : lignes [début, fin[ de FULL qui tiennent dans maxW ; mesure à 100 px puis ramenée au corps f
+    // (au corps réel, ≈ 0,2 px, le navigateur applique un corps minimal : largeurs et dessin faux)
+    const mc = document.createElement('canvas').getContext('2d');
+    const mesure = (f, x, k = mc) => { k.font = font('--font-title', 700, 100); return k.measureText(x).width * f / 100; };
+    const wrap = (f, maxW, k = mc) => {
+      const c = { measureText: x => ({ width: mesure(f, x, k) }) };
+      const out = []; let a = 0;
+      while (a < FULL.length) {
+        let cut = null; const re = /\s+/g; re.lastIndex = a; let mm;
+        if (c.measureText(FULL.slice(a)).width <= maxW) { out.push([a, FULL.length]); break; }
+        while ((mm = re.exec(FULL))) { if (c.measureText(FULL.slice(a, mm.index)).width <= maxW) cut = [mm.index, mm.index + mm[0].length]; else break; }
+        if (!cut) { out.push([a, FULL.length]); break; }   // un mot plus long que la ligne : la ligne déborde, la barre s'élargit plus bas
+        out.push([a, cut[0]]); a = cut[1];
+      }
+      return out;
+    };
+    // Corps et nombre de lignes : le plus grand corps qui tient sur 1 ligne (16:9 : ≥ 0,16, un prompt de 35 signes reste sur une ligne), sinon 2, sinon 3 (9:16), jamais sous fmin ;
+    // si rien ne tient au corps minimal, autant de lignes qu'il faut (la barre grandit)
+    const at = f => wrap(f, room * .94);
+    const fs0 = Math.max(fmin, por ? .2 : .24), plan = por ? [[1, .2], [2, .15], [3, 0]] : [[1, .16], [2, .16], [3, 0]];
+    let FS = Math.max(fmin, fs0), NL = 0;
+    search: for (const [nl, lo] of plan) for (let f = fs0; f >= Math.max(fmin, lo) - 1e-6; f -= .005) if (at(f).length <= nl) { FS = f; NL = nl; break search; }
+    if (!NL) { FS = fmin; NL = at(fmin).length; }
+    const BH = Math.max(.82, NL * FS * 1.3 + .42), TH = BH - .14;
     const g = new THREE.Group(); scene.add(g);
     g.add(slab(BW, BH, .26, .3, mats.card()));
-    // Lignes [début, fin[ dans FULL : une en 16:9 ; en 9:16, coupure au dernier espace qui tient dans la largeur (deux lignes au plus)
-    const lignes = (c, maxW) => {
-      if (!deux || c.measureText(FULL).width <= maxW) return [[0, FULL.length]];
-      let cut = null; const re = /\s+/g; let mm;
-      while ((mm = re.exec(FULL))) { if (c.measureText(FULL.slice(0, mm.index)).width <= maxW) cut = [mm.index, mm.index + mm[0].length]; else break; }
-      return cut ? [[0, cut[0]], [cut[1], FULL.length]] : [[0, FULL.length]];
-    };
     const txt = face(TW, TH, (c, n = 0, caret = true) => {
-      // Corps .24 (16:9) ou .2 (9:16), réduit si la phrase est trop longue pour tenir (sur deux lignes au plus)
-      let fs = fs0; c.font = font('--font-title', 700, fs);
-      const room = deux ? (TW - .2) * 1.85 : TW - .2, w0 = c.measureText(FULL).width;
-      if (w0 > room) { fs *= room / w0; c.font = font('--font-title', 700, fs); }
-      c.textBaseline = 'middle';
-      const ls = lignes(c, TW - .2), lh = fs * 1.3, y0 = TH / 2 - (ls.length - 1) * lh / 2;
+      // Corps FS choisi au montage (≥ --texte-min) ; retour à la ligne recalculé avec la police réellement chargée
+      // Dessin au corps 100 px réduit par échelle : un corps de 0,2 px est grossi par le navigateur (corps minimal), dessin et mesure divergent
+      const fs = FS; c.font = font('--font-title', 700, 100); c.textBaseline = 'middle';
+      const ls = wrap(fs, room, c), lh = fs * 1.3, y0 = TH / 2 - (ls.length - 1) * lh / 2;
       let cx = .1, cy = y0;
       ls.forEach(([a, b], li) => {
         let x = .1; const y = y0 + li * lh;
         if (n < a) return;
         for (let i = a; i < b && i < n; i++) {
+          x = .1 + mesure(fs, FULL.slice(a, i), c);   // position prise sur le préfixe mesuré à 100 px (crénage compris)
           c.fillStyle = i >= A.length && i < A.length + ACC.length ? T('--accent-light') : T('--text');
-          c.fillText(FULL[i], x, y); x += c.measureText(FULL[i]).width;
+          c.save(); c.translate(x, y); c.scale(fs / 100, fs / 100); c.fillText(FULL[i], 0, 0); c.restore();
         }
+        x = .1 + mesure(fs, FULL.slice(a, Math.min(b, n)), c);
         cx = x; cy = y;
       });
       if (caret) { c.fillStyle = T('--accent-light'); c.fillRect(cx + .02, cy - fs * .6, .022, fs * 1.2); }
@@ -1021,8 +1060,6 @@ MotionLib.register('phrase-tapee-3d', ({ span, threeKit }) => ({
       c.beginPath(); c.moveTo(.29, .42); c.lineTo(.29, .17); c.moveTo(.18, .27); c.lineTo(.29, .16); c.lineTo(.4, .27); c.stroke();
     });
     arrow.position.z = .112; btn.add(arrow);
-    // Caméra : la barre (plus 0,8 de marge) tient dans la largeur visible, fov vertical 40°
-    const camZ = Math.max(4.4, (BW + .8) / (2 * Math.tan(20 * Math.PI / 180) * (W / H)));
     const dIn = Math.min(.7, D / 5), dOut = Math.min(.55, D / 6), CPS = Math.min(.045, D * .45 / Math.max(1, FULL.length));
     const T0 = dIn * .8, Tend = T0 + FULL.length * CPS, Tpress = Math.min(Tend + .35, D - dOut - .5);
     let lastKey = '';
@@ -1054,7 +1091,7 @@ MotionLib.register('phrase-tapee-3d', ({ span, threeKit }) => ({
 MotionLib.register('revelation-avec-trainee', ({ span, esc }) => ({
   cat: 'Texte & titres', name: 'Révélation avec traînée', duree: 3,
   use: 'Un mot qui claque : titre d\'un chiffre, d\'un concept, d\'une marque, plan d\'impact',
-  desc: 'Mot unique géant (≈ 80 px réf. 480×270, ≈ 65 px en 9:16, ajusté pour tenir dans 88 % de la largeur, 80 % en 9:16, ≥ --titre-min) révélé par une bande d\'accent inclinée de 14° (power4.inOut, ≤ 1,1 s) ; étirement ×1,5 → 1 et glissé de 12 % (M.dur × 1,4, M.easeIn), deux fantômes au trait accent qui suivent à 0,06 s ; vie : interlettrage +0,04 em et push-in 1 %/s ; sortie : écrasé ×0,6 vers la droite, flou 8 px (M.easeOut).',
+  desc: 'Mot unique géant (≈ 80 px réf. 480×270, ≈ 65 px en 9:16, ≥ --titre-min ; un mot trop long est réduit pour tenir dans 88 % de la largeur, 80 % en 9:16, quitte à passer sous --titre-min pour rester dans le cadre) révélé par une bande d\'accent inclinée de 14° (power4.inOut, ≤ 1,1 s) ; étirement ×1,5 → 1 et glissé de 12 % (M.dur × 1,4, M.easeIn), deux fantômes au trait accent qui suivent à 0,06 s ; vie : interlettrage +0,04 em et push-in 1 %/s ; sortie : écrasé ×0,6 vers la droite, flou 8 px (M.easeOut).',
   params: { mot: 'Impact' },
   signature: { ease: 'power4.inOut', raison: 'La bande de lumière est un coup de balai : départ lent, traversée fulgurante, freinage sec.' },
   html: p => { const m = esc(p.mot); return `<div class="tx"><div class="rv-w tx-t" style="--fs:16.5cqmax;--fw:24cqw;max-width:none"><span class="rv-g">${m}</span><span class="rv-g">${m}</span><span class="rv-m">${m}</span></div><i class="rv-band"></i></div>`; },
@@ -1085,7 +1122,7 @@ MotionLib.register('roulette-de-mots-accent', ({ span, vie, esc }) => {
   return {
     cat: 'Texte & titres', name: 'Roulette de mots → accent', duree: 3.5,
     use: 'Lister des outils, des options ou des idées et atterrir sur le bon',
-    desc: 'Phrase de 34 px (réf. 480×270, ≥ --titre-min) dont la fin est un rouleau de mots masqué en haut et en bas ; défilement power3.inOut (≤ 38 % du clip, ≤ 1,5 s) avec flou vertical proportionnel à la vitesse (≤ 0,12 em) ; arrêt sur le mot clé en accent (×1,12 → 1, M.easeIn), case resserrée à sa largeur et trait d\'accent qui se tire dessous ; push-in 1,2 %/s ; entrée et sortie de 0,3 em (M.easeIn / M.easeOut). Case sous la phrase en 9:16 si besoin.',
+    desc: 'Phrase de 34 px (réf. 480×270, ≥ --titre-min) dont la fin est un rouleau de mots masqué en haut et en bas ; défilement power3.inOut (≤ 38 % du clip, ≤ 1,5 s) avec flou vertical proportionnel à la vitesse (≤ 0,12 em) ; arrêt sur le mot clé en accent (×1,12 → 1, M.easeIn), case resserrée à sa largeur et trait d\'accent qui se tire dessous ; push-in 1,2 %/s ; entrée et sortie de 0,3 em (M.easeIn / M.easeOut). Case sous la phrase en 9:16 si besoin ; la phrase est réduite (quitte à passer sous --titre-min) si le mot le plus large du rouleau dépasse 88 % de la largeur (78 % en 9:16).',
     params: { texte: 'Montez avec', mots: 'Premiere, DaVinci, CapCut, After Effects', accent: 'Claude' },
     signature: { ease: 'power3.inOut', raison: 'Un rouleau de machine à sous démarre, file puis freine : l\'accélération et le freinage doivent se voir.' },
     html: p => {
@@ -1099,6 +1136,13 @@ MotionLib.register('roulette-de-mots-accent', ({ span, vie, esc }) => {
       const em = () => parseFloat(getComputedStyle(t).fontSize) || 34, E = gsap.parseEase('power3.inOut');
       const d = Math.min(M.dur, D / 4), dOut = Math.min(M.dur, D / 5), t0 = d * .5, spin = Math.min(1.5, D * .38), land = t0 + spin;
       gsap.set(r.querySelector('.ro-k'), { display: 'inline-flex', flexDirection: 'column' });
+      // Ajustement : le mot le plus large du rouleau tient dans la largeur utile (88 %, 78 % en 9:16), quitte à passer sous --titre-min
+      const fit = () => {
+        t.style.fontSize = '';
+        const max = (box.clientWidth < box.clientHeight ? .78 : .88) * box.clientWidth * .96, wMax = Math.max(...[...reel.children].map(c => c.scrollWidth));
+        if (wMax > max) t.style.fontSize = em() * max / wMax + 'px';
+      };
+      fit(); document.fonts && document.fonts.ready.then(fit);
       tl.fromTo(t, { y: () => .3 * em(), opacity: 0 }, { y: 0, opacity: 1, duration: d, ease: M.easeIn }, 0)
         .fromTo(acc, { scale: 1.12 }, { scale: 1, duration: Math.min(.5, D / 6), ease: M.easeIn }, land)
         .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: Math.min(.45, D / 6), ease: M.easeIn }, land + .05)
@@ -1125,7 +1169,7 @@ MotionLib.register('roulette-de-mots-accent', ({ span, vie, esc }) => {
 MotionLib.register('texte-fantome', ({ span, fr }) => ({
   cat: 'Texte & titres', name: 'Texte fantôme', duree: 3,
   use: 'Transition entre deux idées, phrase de passage, « puis… », « ensuite… »',
-  desc: 'Phrase de 34 px (réf. 480×270, ≥ --titre-min, passe à la ligne en 9:16) qui entre de 60 % de sa largeur par la droite, flou 10 → 0 px (M.dur × 1,5, M.easeIn), suivie de deux échos d\'accent (0,4 et 0,2, retards 0,08 et 0,16 s) ; dérive +2 → -2 % ; sortie vers la gauche dans le flou, échos qui traînent (M.easeOut).',
+  desc: 'Phrase de 34 px (réf. 480×270, ≥ --titre-min, passe à la ligne en 9:16) qui entre de 60 % de sa largeur par la droite, flou 10 → 0 px (M.dur × 1,5, M.easeIn), suivie de deux échos d\'accent (0,4 et 0,2, retards 0,08 et 0,16 s) ; dérive +2 → -2 % ; sortie vers la gauche dans le flou, échos qui reviennent en 0,08 s puis traînent (M.easeOut).',
   params: { texte: 'Puis on *automatise*' },
   html: p => { const h = fr.rich(p.texte, 'tx-a'); return `<div class="tx"><div class="tx-t fa"><span class="fa-e" aria-hidden="true">${h}</span><span class="fa-e" aria-hidden="true">${h}</span><span class="fa-m">${h}</span></div></div>`; },
   build(r, tl, _T, p, M) {
@@ -1136,6 +1180,8 @@ MotionLib.register('texte-fantome', ({ span, fr }) => ({
       tl.fromTo(el, { xPercent: 60, opacity: 0, filter: 'blur(10px)' }, { xPercent: 2, opacity: a, filter: 'blur(0px)', duration: dIn, ease: M.easeIn }, lag);
       if (el !== m) tl.to(el, { opacity: 0, duration: .25, ease: M.easeOut }, lag + dIn);
       else tl.fromTo(el, { xPercent: 2 }, { xPercent: -2, duration: D - dIn - dOut, ease: 'none', immediateRender: false }, dIn);
+      // Échos : ils reviennent en 0,08 s juste avant la sortie (pas d'apparition sèche)
+      if (el !== m) tl.fromTo(el, { xPercent: -2, opacity: 0 }, { opacity: a, duration: .08, ease: 'none', immediateRender: false }, D - dOut + lag - .08);
       tl.fromTo(el, { xPercent: -2, opacity: el === m ? 1 : a }, { xPercent: -60, opacity: 0, filter: 'blur(10px)', duration: dOut - lag, ease: M.easeOut, immediateRender: false }, D - dOut + lag);
     });
   },

@@ -9,7 +9,7 @@ MotionLib.register('roulette-de-mots-accent', ({ span, vie, esc }) => {
   return {
     cat: 'Texte & titres', name: 'Roulette de mots → accent', duree: 3.5,
     use: 'Lister des outils, des options ou des idées et atterrir sur le bon',
-    desc: 'Phrase de 34 px (réf. 480×270, ≥ --titre-min) dont la fin est un rouleau de mots masqué en haut et en bas ; défilement power3.inOut (≤ 38 % du clip, ≤ 1,5 s) avec flou vertical proportionnel à la vitesse (≤ 0,12 em) ; arrêt sur le mot clé en accent (×1,12 → 1, M.easeIn), case resserrée à sa largeur et trait d\'accent qui se tire dessous ; push-in 1,2 %/s ; entrée et sortie de 0,3 em (M.easeIn / M.easeOut). Case sous la phrase en 9:16 si besoin.',
+    desc: 'Phrase de 34 px (réf. 480×270, ≥ --titre-min) dont la fin est un rouleau de mots masqué en haut et en bas ; défilement power3.inOut (≤ 38 % du clip, ≤ 1,5 s) avec flou vertical proportionnel à la vitesse (≤ 0,12 em) ; arrêt sur le mot clé en accent (×1,12 → 1, M.easeIn), case resserrée à sa largeur et trait d\'accent qui se tire dessous ; push-in 1,2 %/s ; entrée et sortie de 0,3 em (M.easeIn / M.easeOut). Case sous la phrase en 9:16 si besoin ; la phrase est réduite (quitte à passer sous --titre-min) si le mot le plus large du rouleau dépasse 88 % de la largeur (78 % en 9:16).',
     params: { texte: 'Montez avec', mots: 'Premiere, DaVinci, CapCut, After Effects', accent: 'Claude' },
     signature: { ease: 'power3.inOut', raison: 'Un rouleau de machine à sous démarre, file puis freine : l\'accélération et le freinage doivent se voir.' },
     html: p => {
@@ -23,6 +23,13 @@ MotionLib.register('roulette-de-mots-accent', ({ span, vie, esc }) => {
       const em = () => parseFloat(getComputedStyle(t).fontSize) || 34, E = gsap.parseEase('power3.inOut');
       const d = Math.min(M.dur, D / 4), dOut = Math.min(M.dur, D / 5), t0 = d * .5, spin = Math.min(1.5, D * .38), land = t0 + spin;
       gsap.set(r.querySelector('.ro-k'), { display: 'inline-flex', flexDirection: 'column' });
+      // Ajustement : le mot le plus large du rouleau tient dans la largeur utile (88 %, 78 % en 9:16), quitte à passer sous --titre-min
+      const fit = () => {
+        t.style.fontSize = '';
+        const max = (box.clientWidth < box.clientHeight ? .78 : .88) * box.clientWidth * .96, wMax = Math.max(...[...reel.children].map(c => c.scrollWidth));
+        if (wMax > max) t.style.fontSize = em() * max / wMax + 'px';
+      };
+      fit(); document.fonts && document.fonts.ready.then(fit);
       tl.fromTo(t, { y: () => .3 * em(), opacity: 0 }, { y: 0, opacity: 1, duration: d, ease: M.easeIn }, 0)
         .fromTo(acc, { scale: 1.12 }, { scale: 1, duration: Math.min(.5, D / 6), ease: M.easeIn }, land)
         .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: Math.min(.45, D / 6), ease: M.easeIn }, land + .05)

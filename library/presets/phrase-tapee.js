@@ -6,7 +6,7 @@
 MotionLib.register('phrase-tapee', ({ span, vie, fr, icon }) => ({
   cat: 'Texte & titres', name: 'Phrase tapée', duree: 3.5,
   use: 'Prompt d\'IA, recherche, message de chat, « je demande à l\'outil… »',
-  desc: 'Barre de saisie en verre (88 % de large au plus, coins --radius-sm) ; texte de 16 px (réf. 480×270, ≥ --texte-min, 20 px et deux lignes équilibrées en 9:16) tapé à 0,045 s/lettre au plus (≤ 45 % du clip), mot clé en accent ; curseur qui suit la frappe puis clignote (0,8 s) ; bouton d\'envoi enfoncé ×0,9 avec onde ×1,25 ; push-in 1,5 %/s ; entrée flou 8 px (M.dur, M.easeIn), sortie 0,4 em vers le haut (M.easeOut).',
+  desc: 'Barre de saisie en verre (88 % de large au plus, coins --radius-sm) ; texte de 16,3 px dans les deux formats (réf. 480×270, soit 65 px en sortie, ≥ --texte-min ; deux lignes équilibrées en 9:16 si la phrase ne tient pas) tapé à 0,045 s/lettre au plus (≤ 45 % du clip), mot clé en accent ; curseur qui suit la frappe puis clignote (0,8 s) ; bouton d\'envoi enfoncé ×0,9 avec onde ×1,25 ; push-in 1,5 %/s ; entrée flou 8 px (M.dur, M.easeIn), sortie 0,4 em vers le haut (M.easeOut).',
   params: { texte: 'Monte-moi une vidéo de *30 secondes*', bouton: true },
   html: p => `<div class="tx"><div class="glass ty"><div class="ty-txt">${fr.rich(p.texte, 'tx-a')}<i class="ty-car"></i></div>${p.bouton ? `<div class="ty-go" style="position:relative">${icon('send')}<i class="ty-ring"></i></div>` : ''}</div></div>`,
   build(r, tl, _T, p, M) {

@@ -293,6 +293,7 @@
 /* phrase-en-travelling : ligne unique qui défile, mots lus en gris, pictogramme en pastille */
 .pt{position:absolute;inset:0;container-type:size;overflow:hidden;--tmin:calc(var(--titre-min,72px) / 4);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 92%,transparent)}
 .pt-l{position:absolute;left:0;top:50%;white-space:nowrap;font-family:var(--font-title);font-weight:var(--title-weight);letter-spacing:var(--title-tracking);color:var(--text);line-height:1.1;font-size:max(var(--tmin),min(7.4cqmax,11cqw))}
+@container (aspect-ratio < 1){.pt-l{font-size:var(--tmin)}}
 .pt-ico{display:inline-grid;place-items:center;width:1.05em;height:1.05em;margin:0 .08em;border-radius:.28em;vertical-align:-.16em;color:#fff;background:linear-gradient(180deg,var(--accent-light),var(--accent));box-shadow:0 0 .5em var(--glow)}.pt-ico .ml-ico{width:.62em;height:.62em}
 /* phrase-tapee : barre de saisie en verre, curseur, bouton d'envoi */
 .ty{box-sizing:border-box;display:flex;align-items:center;gap:2.4cqmax;max-width:88cqw;padding:2.2cqmax 2.2cqmax 2.2cqmax 3.4cqmax;border-radius:var(--radius-sm)}

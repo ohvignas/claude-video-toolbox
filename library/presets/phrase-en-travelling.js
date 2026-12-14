@@ -8,7 +8,7 @@
 MotionLib.register('phrase-en-travelling', ({ span, vie, fr, icon }) => ({
   cat: 'Texte & titres', name: 'Phrase en travelling', duree: 3.5,
   use: 'Phrase longue sur une ligne, énumération d\'étapes, slogan qui se lit en défilant',
-  desc: 'Ligne unique de 36 px (réf. 480×270, ≥ --titre-min ; 30 px en 9:16) ; chaque mot apparaît (0,3 em, M.dur / 2, M.easeIn) et la caméra glisse pour le poser à 62 % de la largeur (0,4 s, M.easeIn) ; fin de phrase centrée au dernier mot (les mots qui précèdent s\'effacent) ; mots lus en gris (--muted) qui se dissolvent dans le bord gauche en fondu (14 %) ; pictogramme en pastille d\'accent posé avec rebond (back.out(2.5), -30° → 0) ; dérive 1,5 %/s ; sortie : glisse de 6 % et s\'efface (M.easeOut).',
+  desc: 'Ligne unique de 36 px (réf. 480×270, ≥ --titre-min ; en 9:16 au plancher --titre-min, 18 px, pour qu\'une plus grande part de la phrase reste lisible) ; chaque mot apparaît (0,3 em, M.dur / 2, M.easeIn) et la caméra glisse pour le poser à 62 % de la largeur (0,4 s, M.easeIn) ; fin de phrase centrée au dernier mot (les mots qui précèdent s\'effacent) ; mots lus en gris (--muted) qui se dissolvent dans le bord gauche en fondu (14 %) ; pictogramme en pastille d\'accent posé avec rebond (back.out(2.5), -30° → 0) ; dérive 1,5 %/s ; sortie : glisse de 6 % et s\'efface (M.easeOut).',
   params: { texte: 'Écrivez, filmez, montez et *publiez* votre vidéo', icone: 'clapperboard', apres: 99 },
   signature: { ease: 'back.out(2.5)', raison: 'Le pictogramme se pose comme une pastille aimantée : un léger dépassement le fait claquer.' },
   html: (p, esc) => {

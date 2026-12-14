@@ -30,6 +30,9 @@ Claude installe tout seul ce qui manque (ffmpeg, Node, uv), le plugin, le plugin
 
 Ensuite : redémarre Claude Code → tape `/mcp` pour brancher tes comptes → tape `/video-setup`. C'est prêt.
 
+**Pas encore de compte ?** [ElevenLabs](https://try.elevenlabs.io/qjpi2lbnpyvn) (voix, musique) · [HeyGen](https://www.heygen.com/?sid=rewardful&utm_content=creator&utm_medium=affiliatebase&via=antoine-vigneau) (avatar) · [Higgsfield](https://higgsfield.ai?fpr=antoine-202303) (plans vidéo, optionnel) · [OpenRouter](https://openrouter.ai) (vidéo, voix, musique à l'usage).
+<sub>Les liens ElevenLabs, HeyGen et Higgsfield sont des liens de parrainage : ils soutiennent le projet, sans surcoût pour toi.</sub>
+
 ---
 
 ## 🧭 Comment ça se passe

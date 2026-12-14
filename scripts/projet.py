@@ -127,10 +127,11 @@ if __name__ == "__main__":
         ap.add_argument("--format", default="16:9"); ap.add_argument("--type", default="creation")
         ap.add_argument("--style", default=None, help="style guide à appliquer (style.py list)")
         o = ap.parse_args(a); d = new(o.name, o.format, o.type); print(d)
+        import style
         if o.style:
-            import style; style.apply(o.style, d); print(f"style : {o.style}")
+            style.apply(o.style, d); print(f"style : {o.style}")
         else:
-            print("ATTENTION : aucun style lié. Choisis-en un (style.py list) ou crée-le (/video-style), puis style.py apply <style>")
+            style.apply("defaut", d); print("style : defaut (par défaut — /video-style pour créer celui d'un client)")
     elif cmd == "current":
         p = find(a[1] if len(a) > 1 else None)
         print(p if p else "aucun projet : projet.py new \"nom\""); sys.exit(0 if p else 1)

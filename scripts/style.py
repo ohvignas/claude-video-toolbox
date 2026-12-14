@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import projet
 
 TPL = pathlib.Path(__file__).resolve().parent.parent / "templates" / "style"
+BUNDLED = pathlib.Path(__file__).resolve().parent.parent / "styles"   # designs livrés avec le plugin (lecture seule)
 SUBS = {"logo": "logos", "police": "polices", "son": "sons", "reference": "references", "modele": "modeles"}
 EXT = {"logo": (), "police": (".ttf", ".otf", ".woff", ".woff2"), "son": (".mp3", ".wav", ".aiff", ".aif", ".m4a", ".aac", ".flac", ".ogg"),
        "reference": (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".mov", ".pdf"), "modele": (".html",)}
@@ -27,19 +28,30 @@ def styles_root():
     return d
 
 
+def is_bundled(d):
+    return pathlib.Path(d).resolve().parent == BUNDLED.resolve()
+
+
 def sdir(name):
-    d = styles_root() / projet.slug(name)
-    if not d.exists():
-        cands = [p for p in styles_root().glob("*") if p.is_dir() and projet.slug(name) in p.name] if styles_root().exists() else []
-        if len(cands) == 1:
-            return cands[0]
-        sys.exit(f"style introuvable : {name}. Styles : {', '.join(p.name for p in all_styles()) or 'aucun'}")
-    return d
+    """Dossier d'un style : celui de l'utilisateur d'abord, puis le livré ; sinon le seul nom qui contient `name`."""
+    slug = projet.slug(name)
+    if (styles_root() / slug).is_dir():
+        return styles_root() / slug
+    if (BUNDLED / slug / "style.json").exists():
+        return BUNDLED / slug
+    cands = [p for p in all_styles() if slug in p.name]
+    if len(cands) == 1:
+        return cands[0]
+    sys.exit(f"style introuvable : {name}. Styles : {', '.join(p.name for p in all_styles()) or 'aucun'}")
 
 
 def all_styles():
-    r = styles_root()
-    return sorted(p for p in r.glob("*") if (p / "style.json").exists()) if r.exists() else []
+    """Styles de l'utilisateur puis styles livrés (un style de l'utilisateur de même nom masque le livré)."""
+    out = {}
+    for r in (BUNDLED, styles_root()):
+        if r.exists():
+            out.update({p.name: p for p in r.glob("*") if (p / "style.json").exists()})
+    return [out[k] for k in sorted(out)]
 
 
 def load(d):
@@ -57,9 +69,14 @@ def new(name, base=None):
         sys.exit(f"existe déjà : {d}")
     if base:
         shutil.copytree(sdir(base), d)
-        s = load(d); s["nom"] = name; s["version"] = 1; save(d, s)
+        s = load(d); s["nom"] = name; s["version"] = 1
+        if s.get("statut") == "livré":
+            s["statut"] = "brouillon"
+        save(d, s)
         md = (d / "STYLE.md").read_text(encoding="utf-8")
-        (d / "STYLE.md").write_text(re.sub(r"^# Style guide : .*$", f"# Style guide : {name}", md, count=1, flags=re.M), encoding="utf-8")
+        md = re.sub(r"^# Style guide : .*$", f"# Style guide : {name}", md, count=1, flags=re.M)
+        md = re.sub(r"^statut: livré.*$", "statut: brouillon", md, count=1, flags=re.M)
+        (d / "STYLE.md").write_text(md, encoding="utf-8")
         return d
     d.mkdir(parents=True)
     for sub in SUBS.values():
@@ -103,7 +120,10 @@ def image_palette(img, n=5):
 
 
 def add(name, files, kind=None):
-    d = sdir(name); s = load(d); notes = []
+    d = sdir(name)
+    if is_bundled(d):
+        sys.exit(f"{d.name} est un style livré (lecture seule). Crée le tien : style.py new \"Mon client\" --from {d.name}")
+    s = load(d); notes = []
     for f in map(pathlib.Path, files):
         if not f.exists():
             notes.append(f"introuvable : {f}"); continue
@@ -134,8 +154,14 @@ def add(name, files, kind=None):
     return notes
 
 
+def norm_hex(h):
+    """#abc ou #aabbcc -> #AABBCC (majuscules, 6 chiffres)."""
+    h = h.strip().lstrip("#").upper()
+    return "#" + (("".join(ch * 2 for ch in h)) if len(h) == 3 else h)
+
+
 def lum(h):
-    h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    h = norm_hex(h).lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 
@@ -145,7 +171,7 @@ def contrast(a, b):
     return round((la + 0.05) / (lb + 0.05), 2)
 
 
-HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
+HEX = re.compile(r"^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$")   # #RGB ou #RRGGBB
 
 
 # --- Tokens de design dérivés (stdlib seule) -------------------------------
@@ -183,7 +209,8 @@ def _gam(c):
 
 
 def _oklab(h):
-    r, g, b = (_lin(int(h.lstrip("#")[i:i + 2], 16) / 255) for i in (0, 2, 4))
+    h = norm_hex(h)
+    r, g, b = (_lin(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5))
     l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
     m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
     s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
@@ -233,13 +260,13 @@ def _rgba(h, a):
 
 def tokens(s, with_source=False):
     """Tokens de design (clés sans `--`) d'un style. with_source=True -> (tokens, origine de chacun : design|couleurs|calcul|defaut)."""
-    c = {k: v.upper() for k, v in (s.get("couleurs") or {}).items() if hex_ok(v)}
+    c = {k: norm_hex(v) for k, v in (s.get("couleurs") or {}).items() if hex_ok(v)}
     pol = s.get("polices") or {}
     design = {str(k).lstrip("-"): str(v) for k, v in (s.get("design") or {}).items() if v not in (None, "")}
     # les valeurs `design` des entrées de base (bg, text, accent, surface) alimentent le calcul des dérivés
     for dk, ck in (("bg", "fond"), ("text", "texte"), ("accent", "accent"), ("surface", "carte")):
         if hex_ok(design.get(dk)):
-            c[ck] = design[dk].upper()
+            c[ck] = norm_hex(design[dk])
     t, src = dict(DEFAUT_TOKENS), {k: "defaut" for k in DEFAUT_TOKENS}
 
     def put(k, v, origin):
@@ -338,8 +365,8 @@ def palette(s):
     """Couleurs hex du style : `couleurs` puis tokens couleur (dérivés compris), sans doublon. rgba(), var(), dégradés et transparent ignorés."""
     out = []
     for h in list((s.get("couleurs") or {}).values()) + list(tokens(s).values()):
-        if hex_ok(h) and h.upper() not in out:
-            out.append(h.upper())
+        if hex_ok(h) and norm_hex(h) not in out:
+            out.append(norm_hex(h))
     return out
 
 
@@ -368,7 +395,8 @@ def apply(name, proj=None):
     (dst / "design.md").write_text(design_md(s), encoding="utf-8")
     print(tokens_table(s))
     shutil.copy2(d / "STYLE.md", dst / "STYLE.md")
-    pm = p / "PROJET.md"; txt = pm.read_text(encoding="utf-8"); line = f"style: {d.name} (v{s['version']}) → {d}"
+    pm = p / "PROJET.md"; txt = pm.read_text(encoding="utf-8")
+    line = f"style: {d.name} (v{s['version']}) → " + ("livré" if is_bundled(d) else str(d))   # jamais de chemin du plugin
     txt = re.sub(r"^style:.*$", line, txt, flags=re.M) if re.search(r"^style:", txt, re.M) else txt.replace("\n## Brief", f"{line}\n\n## Brief", 1)
     pm.write_text(txt, encoding="utf-8")
     g = d / "glossaire.txt"
@@ -377,12 +405,19 @@ def apply(name, proj=None):
     return p, dst
 
 
-def current(path=None):
+def linked(path=None):
+    """(projet, style lié dans PROJET.md ou None)."""
     p = projet.find(path, fallback=False) or projet.find(path)
     if not p:
         return None, None
     m = re.search(r"^style:\s*(\S+)", (p / "PROJET.md").read_text(encoding="utf-8"), re.M)
     return p, (m.group(1) if m and m.group(1) not in ("aucun", "-") else None)
+
+
+def current(path=None):
+    """(projet, style) ; sans style lié, le style par défaut `defaut`."""
+    p, n = linked(path)
+    return (p, n or "defaut") if p else (None, None)
 
 
 def check_video(video, name=None, every=1.0, limit=0.03):
@@ -422,7 +457,7 @@ if __name__ == "__main__":
         if not ss:
             print(f"aucun style dans {styles_root()} : style.py new \"nom\"")
         for d in ss:
-            s = load(d); st = "validé" if "statut: validé" in (d / "STYLE.md").read_text(encoding="utf-8") else "brouillon"
+            s = load(d); st = "livré" if is_bundled(d) else "validé" if "statut: validé" in (d / "STYLE.md").read_text(encoding="utf-8") else "brouillon"
             print(f"{d.name}\tv{s['version']}\t{st}\t{s['couleurs'].get('primaire') or '—'}\t{s['polices']['titre']['famille']}")
     elif c == "new":
         base = a[a.index("--from") + 1] if "--from" in a else None
@@ -436,14 +471,21 @@ if __name__ == "__main__":
         for h, r in image_palette(a[1], n):
             print(h, f"{int(r*100)} %")
     elif c == "css":
+        if len(a) < 2:
+            sys.exit("usage : style.py css <style>")
         s = load(sdir(a[1])); print(css(s, [(pp.get("famille"), pp.get("fichier"), pp.get("graisse", 400)) for pp in s["polices"].values() if pp.get("fichier")]), end="")
     elif c == "check":
         sys.exit(0 if check(a[1]) else 1)
     elif c == "apply":
         p, dst = apply(a[1], a[2] if len(a) > 2 else None); print(f"{p.name} ← style {a[1]} ({dst})")
     elif c == "current":
-        p, n = current(a[1] if len(a) > 1 else None)
-        print(f"{p} : style {n}" if n else f"{p or 'aucun projet'} : AUCUN STYLE"); sys.exit(0 if n else 1)
+        p, n = linked(a[1] if len(a) > 1 else None)
+        if n:
+            print(f"{p} : style {n}")
+        elif p:
+            print(f"{p} : style defaut (par défaut : aucun style lié ; /video-style pour créer celui d'un client)")
+        else:
+            print("aucun projet : projet.py new \"nom\""); sys.exit(1)
     elif c == "check-video":
         sys.exit(0 if check_video(a[1], a[a.index("--style") + 1] if "--style" in a else None) else 1)
     elif c == "path":

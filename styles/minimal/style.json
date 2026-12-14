@@ -1,0 +1,93 @@
+{
+  "nom": "Minimal",
+  "version": 1,
+  "maj": "2026-12-14",
+  "couleurs": {
+    "primaire": "#E6007E",
+    "secondaire": "#8A8A96",
+    "accent": "#E6007E",
+    "fond": "#0E0E10",
+    "texte": "#F2F2F2"
+  },
+  "polices": {
+    "titre": {
+      "famille": "Inter",
+      "fichier": "",
+      "graisse": 700
+    },
+    "texte": {
+      "famille": "Inter",
+      "fichier": "",
+      "graisse": 400
+    }
+  },
+  "logo": {
+    "fichier": "logos/logo.png",
+    "fichier_fond_sombre": "logos/logo.png",
+    "position": "bas-droite",
+    "largeur_px": 160,
+    "marge_px": 48,
+    "apparition": "fin"
+  },
+  "design": {
+    "bg": "#0E0E10",
+    "text": "#F2F2F2",
+    "accent": "#E6007E",
+    "glow": "transparent",
+    "halo-strength": "0%",
+    "card-shadow": "none",
+    "btn-shadow": "none",
+    "card-bg": "var(--surface)",
+    "card-edge": "linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08))",
+    "btn-bg": "var(--accent)",
+    "font-title": "\"Inter\", sans-serif",
+    "font-body": "\"Inter\", sans-serif",
+    "title-weight": "700"
+  },
+  "texte": {
+    "titre_min_px": 72,
+    "texte_min_px": 36,
+    "casse": "phrase"
+  },
+  "mouvement": {
+    "energie": "posee",
+    "ease_entree": "power3.out",
+    "ease_sortie": "power2.in",
+    "amortissement": 1.0,
+    "duree_entree_s": 0.5,
+    "stagger_s": 0.08
+  },
+  "montage": {
+    "plan_moyen_s": 2.5,
+    "transitions": [
+      "coupe franche"
+    ],
+    "marge_coupe_s": 0.15
+  },
+  "sous_titres": {
+    "mots_par_carton": 2,
+    "casse": "phrase",
+    "police": "titre",
+    "couleur": "texte",
+    "surlignage": "accent",
+    "position": "bas, au-dessus de la zone réservée de la plateforme (9:16 : bas du texte au-dessus de y=1248, rien sous y=840 à droite de x=780)",
+    "taille_px": 64
+  },
+  "son": {
+    "voix_elevenlabs": "21m00Tcm4TlvDq8ikWAM",
+    "musique": "",
+    "volume_musique_db": -18,
+    "lufs": -14
+  },
+  "generation": {
+    "suffixe_prompt": "fond sombre uni, sans lueur ni ombre, typographie Inter, un seul accent rose",
+    "negatif": "texte illisible, logo déformé, filigrane",
+    "modeles_preferes": [],
+    "ratio": "16:9"
+  },
+  "formats": [
+    "16:9",
+    "9:16"
+  ],
+  "statut": "livré"
+}

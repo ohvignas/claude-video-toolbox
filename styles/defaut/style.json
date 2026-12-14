@@ -1,0 +1,111 @@
+{
+  "nom": "Défaut",
+  "version": 1,
+  "maj": "2026-12-14",
+  "couleurs": {
+    "primaire": "#E6007E",
+    "secondaire": "#7B3CFF",
+    "accent": "#E6007E",
+    "fond": "#07070B",
+    "texte": "#F4F4F4"
+  },
+  "polices": {
+    "titre": {
+      "famille": "Montserrat",
+      "fichier": "",
+      "graisse": 800
+    },
+    "texte": {
+      "famille": "Poppins",
+      "fichier": "",
+      "graisse": 400
+    }
+  },
+  "logo": {
+    "fichier": "logos/logo.png",
+    "fichier_fond_sombre": "logos/logo.png",
+    "position": "bas-droite",
+    "largeur_px": 160,
+    "marge_px": 48,
+    "apparition": "fin"
+  },
+  "design": {
+    "bg": "#07070B",
+    "surface": "#121218",
+    "surface-2": "#1C1C24",
+    "line": "rgba(255,255,255,.10)",
+    "text": "#F4F4F4",
+    "muted": "#A9A9B8",
+    "accent": "#E6007E",
+    "accent-light": "#FF4FA8",
+    "accent-dark": "#8A004B",
+    "accent-2": "#7B3CFF",
+    "success": "#2BD67B",
+    "warning": "#FFB547",
+    "glow": "rgba(230,0,126,.55)",
+    "font-title": "\"Montserrat\", sans-serif",
+    "font-body": "\"Poppins\", sans-serif",
+    "font-mono": "\"JetBrains Mono\", monospace",
+    "title-weight": "800",
+    "title-tracking": "-0.035em",
+    "radius": "24px",
+    "radius-sm": "14px",
+    "card-bg": "linear-gradient(180deg,var(--surface-2),var(--surface))",
+    "card-edge": "linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 40%,color-mix(in srgb,var(--accent) 50%,transparent))",
+    "card-border-width": "1px",
+    "card-shadow": "inset 0 1px 0 rgba(255,255,255,.18),0 20px 50px -20px var(--glow)",
+    "btn-bg": "linear-gradient(180deg,var(--accent-light),var(--accent) 55%,var(--accent-dark))",
+    "btn-text": "#fff",
+    "btn-border": "0 solid transparent",
+    "btn-shadow": "inset 0 1px 0 rgba(255,255,255,.45),0 10px 30px -10px var(--glow)",
+    "dot": "color-mix(in srgb,var(--accent-light) 30%,transparent)",
+    "halo-strength": "45%",
+    "text-halo": "color-mix(in srgb,var(--text) 28%,transparent)"
+  },
+  "texte": {
+    "titre_min_px": 72,
+    "texte_min_px": 36,
+    "casse": "phrase"
+  },
+  "mouvement": {
+    "energie": "vive",
+    "ease_entree": "expo.out",
+    "ease_sortie": "power2.in",
+    "amortissement": 0.8,
+    "duree_entree_s": 0.6,
+    "stagger_s": 0.07
+  },
+  "montage": {
+    "plan_moyen_s": 2.5,
+    "transitions": [
+      "coupe franche"
+    ],
+    "marge_coupe_s": 0.15
+  },
+  "sous_titres": {
+    "mots_par_carton": 2,
+    "casse": "phrase",
+    "police": "titre",
+    "couleur": "texte",
+    "surlignage": "accent",
+    "position": "bas, au-dessus de la zone réservée de la plateforme (9:16 : bas du texte au-dessus de y=1248, rien sous y=840 à droite de x=780)",
+    "taille_px": 64
+  },
+  "son": {
+    "voix_elevenlabs": "21m00Tcm4TlvDq8ikWAM",
+    "musique": "",
+    "volume_musique_db": -18,
+    "lufs": -14
+  },
+  "generation": {
+    "suffixe_prompt": "fond sombre, lueur rose magenta, lumière nette, aspect motion design premium",
+    "negatif": "texte illisible, logo déformé, filigrane",
+    "modeles_preferes": [],
+    "ratio": "16:9"
+  },
+  "formats": [
+    "16:9",
+    "9:16"
+  ],
+  "statut": "livré"
+}

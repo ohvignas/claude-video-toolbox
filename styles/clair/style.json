@@ -1,0 +1,111 @@
+{
+  "nom": "Clair",
+  "version": 1,
+  "maj": "2026-12-14",
+  "couleurs": {
+    "primaire": "#E6007E",
+    "secondaire": "#5C5C5C",
+    "accent": "#E6007E",
+    "fond": "#F4F4F4",
+    "texte": "#1A1A1A"
+  },
+  "polices": {
+    "titre": {
+      "famille": "Montserrat",
+      "fichier": "",
+      "graisse": 900
+    },
+    "texte": {
+      "famille": "Poppins",
+      "fichier": "",
+      "graisse": 400
+    }
+  },
+  "logo": {
+    "fichier": "logos/logo.png",
+    "fichier_fond_sombre": "logos/logo.png",
+    "position": "bas-droite",
+    "largeur_px": 160,
+    "marge_px": 48,
+    "apparition": "fin"
+  },
+  "design": {
+    "bg": "#F4F4F4",
+    "surface": "#FFFFFF",
+    "surface-2": "#FFFFFF",
+    "line": "rgba(26,26,26,.18)",
+    "text": "#1A1A1A",
+    "muted": "#5C5C5C",
+    "accent": "#E6007E",
+    "accent-light": "#E6007E",
+    "accent-dark": "#E6007E",
+    "accent-2": "#E6007E",
+    "success": "#12B76A",
+    "warning": "#F5B700",
+    "glow": "transparent",
+    "font-title": "\"Montserrat\", sans-serif",
+    "font-body": "\"Poppins\", sans-serif",
+    "font-mono": "\"JetBrains Mono\", monospace",
+    "title-weight": "900",
+    "title-tracking": "-0.035em",
+    "radius": "20px",
+    "radius-sm": "14px",
+    "card-bg": "#FFFFFF",
+    "card-edge": "linear-gradient(#1A1A1A,#1A1A1A)",
+    "card-border-width": "1.5px",
+    "card-shadow": "5px 5px 0 #1A1A1A",
+    "btn-bg": "#E6007E",
+    "btn-text": "#FFFFFF",
+    "btn-border": "1.5px solid #1A1A1A",
+    "btn-shadow": "4px 4px 0 #1A1A1A",
+    "dot": "#C9C9C9",
+    "halo-strength": "0%",
+    "fonts-url": "https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+  },
+  "texte": {
+    "titre_min_px": 72,
+    "texte_min_px": 36,
+    "casse": "phrase"
+  },
+  "mouvement": {
+    "energie": "vive",
+    "ease_entree": "expo.out",
+    "ease_sortie": "power2.in",
+    "amortissement": 0.8,
+    "duree_entree_s": 0.5,
+    "stagger_s": 0.07
+  },
+  "montage": {
+    "plan_moyen_s": 2.5,
+    "transitions": [
+      "coupe franche"
+    ],
+    "marge_coupe_s": 0.15
+  },
+  "sous_titres": {
+    "mots_par_carton": 2,
+    "casse": "phrase",
+    "police": "titre",
+    "couleur": "texte",
+    "surlignage": "accent",
+    "position": "bas, au-dessus de la zone réservée de la plateforme (9:16 : bas du texte au-dessus de y=1248, rien sous y=840 à droite de x=780)",
+    "taille_px": 64
+  },
+  "son": {
+    "voix_elevenlabs": "21m00Tcm4TlvDq8ikWAM",
+    "musique": "",
+    "volume_musique_db": -18,
+    "lufs": -14
+  },
+  "generation": {
+    "suffixe_prompt": "fond clair à grille de points, contours noirs francs, ombres pleines décalées, aplats roses, aucun dégradé",
+    "negatif": "texte illisible, logo déformé, filigrane",
+    "modeles_preferes": [],
+    "ratio": "16:9"
+  },
+  "formats": [
+    "16:9",
+    "9:16"
+  ],
+  "statut": "livré"
+}

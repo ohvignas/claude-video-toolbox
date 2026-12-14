@@ -1,5 +1,5 @@
 """Tests de style.py (stdlib unittest) : python3 -m unittest tests/test_style.py"""
-import json, os, sys, unittest
+import json, os, pathlib, shutil, subprocess, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 import style
@@ -105,6 +105,85 @@ class CssDesignTest(unittest.TestCase):
 
     def test_template_has_design_block(self):
         self.assertEqual(json.load(open(TPL_JSON))["design"], {})
+
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+LOGO = ROOT / "assets" / "logo.png"
+
+
+class Hex3Test(unittest.TestCase):
+    def test_three_digit_hex(self):
+        self.assertTrue(style.hex_ok("#fff")); self.assertEqual(style.norm_hex("#fff"), "#FFFFFF")
+        p = style.palette({"couleurs": {"accent": "#abc"}, "polices": {}})
+        self.assertIn("#AABBCC", p); self.assertIn("#FFFFFF", p)   # btn-text par défaut "#fff"
+        self.assertEqual(style.tokens({"couleurs": {"accent": "#abc"}, "polices": {}})["accent"], "#AABBCC")
+        self.assertEqual(style.contrast("#fff", "#000"), 21.0)
+
+
+class BundledTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(); self.root = pathlib.Path(self.tmp) / "Projets video"; self.root.mkdir()
+        self.env = dict(os.environ, VIDEO_TOOLBOX_PROJECTS=str(self.root), VIDEO_TOOLBOX_HOME=str(pathlib.Path(self.tmp) / "vt"), HOME=self.tmp)
+        self._old = os.environ.get("VIDEO_TOOLBOX_PROJECTS"); os.environ["VIDEO_TOOLBOX_PROJECTS"] = str(self.root)
+        self.addCleanup(shutil.rmtree, self.tmp, True); self.addCleanup(self._restore)
+
+    def _restore(self):
+        os.environ.pop("VIDEO_TOOLBOX_PROJECTS", None)
+        if self._old is not None:
+            os.environ["VIDEO_TOOLBOX_PROJECTS"] = self._old
+
+    def run_py(self, *a, cwd=None):
+        return subprocess.run([sys.executable, str(ROOT / "scripts" / a[0]), *a[1:]], capture_output=True, text=True, env=self.env, cwd=cwd)
+
+    def test_bundled_resolves(self):
+        self.assertTrue(style.is_bundled(style.sdir("defaut")))
+        self.assertEqual({"clair", "defaut", "minimal"} - {p.name for p in style.all_styles()}, set())
+
+    def test_user_style_shadows_bundled(self):
+        (self.root / "Styles" / "defaut").mkdir(parents=True); shutil.copy(TPL_JSON, self.root / "Styles" / "defaut" / "style.json")
+        self.assertFalse(style.is_bundled(style.sdir("defaut")))
+        self.assertEqual([p.parent.name for p in style.all_styles() if p.name == "defaut"], ["Styles"])
+
+    def test_add_to_bundled_refuses(self):
+        with self.assertRaises(SystemExit) as e:
+            style.add("defaut", [str(LOGO)])
+        self.assertIn("style.py new", str(e.exception))
+
+    def test_new_from_bundled(self):
+        d = style.new("Client X", base="clair")
+        self.assertFalse(style.is_bundled(d)); self.assertTrue((d / "style.json").exists())
+        self.assertEqual(style.load(d)["statut"], "brouillon"); self.assertNotIn("statut: livré", (d / "STYLE.md").read_text(encoding="utf-8"))
+        self.assertEqual(style.add("Client X", [str(LOGO)])[0].split(" → ")[0], "logo.png")
+
+    def test_new_project_defaults_to_defaut(self):
+        r = self.run_py("projet.py", "new", "essai"); self.assertEqual(r.returncode, 0, r.stderr)
+        p = next(self.root.glob("*-essai")); pm = (p / "PROJET.md").read_text(encoding="utf-8")
+        self.assertIn("style: defaut (v1) → livré", pm); self.assertNotIn(str(ROOT), pm)
+        self.assertTrue((p / "3-montage/style/style.css").exists())
+
+    def test_current_falls_back(self):
+        r = self.run_py("projet.py", "new", "essai", "--style", "minimal"); self.assertEqual(r.returncode, 0, r.stderr)
+        p = next(self.root.glob("*-essai")); pm = p / "PROJET.md"
+        pm.write_text(__import__("re").sub(r"^style:.*$", "style: aucun", pm.read_text(encoding="utf-8"), flags=__import__("re").M), encoding="utf-8")
+        self.assertEqual(style.current(str(p))[1], "defaut")
+        c = self.run_py("style.py", "current", str(p)); self.assertEqual(c.returncode, 0); self.assertIn("par défaut", c.stdout)
+
+    def test_list_marks_bundled(self):
+        r = self.run_py("style.py", "list"); self.assertIn("livré", r.stdout)
+
+    def test_bundled_check_passes(self):
+        for n in ("defaut", "clair", "minimal"):
+            r = self.run_py("style.py", "check", n); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_bundled_designs_match_spec(self):
+        t = style.tokens(style.load(style.sdir("defaut"))); self.assertEqual(t, style.DEFAUT_TOKENS)
+        c = style.tokens(style.load(style.sdir("clair"))); self.assertEqual((c["bg"], c["card-shadow"], c["title-weight"]), ("#F4F4F4", "5px 5px 0 #1A1A1A", "900"))
+        m = style.tokens(style.load(style.sdir("minimal")))
+        self.assertEqual((m["bg"], m["text"], m["glow"], m["halo-strength"], m["card-shadow"]), ("#0E0E10", "#F2F2F2", "transparent", "0%", "none"))
+        self.assertIn("Inter", m["font-title"])
+
+    def test_css_without_argument_prints_usage(self):
+        r = self.run_py("style.py", "css"); self.assertNotEqual(r.returncode, 0); self.assertIn("usage", r.stderr); self.assertNotIn("Traceback", r.stderr)
 
 
 if __name__ == "__main__":

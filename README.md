@@ -35,7 +35,7 @@ Ensuite : redémarre Claude Code → tape `/mcp` pour brancher tes comptes → t
 
 <p align="center"><img src="assets/readme/parcours.jpg" alt="Le parcours en 6 étapes : tu décris, style, brief et horloge, montage HyperFrames, contrôle chiffré, export et publication" width="100%"></p>
 
-Une seule fois au départ : installer, brancher tes comptes (`/mcp`), remplir ta mémoire (`/video-setup`). Ensuite, à chaque vidéo, ces 6 étapes.
+Une seule fois au départ : installer, brancher tes comptes (`/mcp`), remplir ta mémoire (`/video-setup`). Ensuite, à chaque vidéo, ces 6 étapes. Tu as une vidéo qui te plaît ? Donne-la au départ (`/video-inspire <lien>`) : Claude l'analyse et part de là.
 
 Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGen, Higgsfield, OpenRouter…), te montre les modèles avec leurs prix, et c'est toi qui choisis. Ça marche avec Claude Code, et aussi avec Codex, Gemini CLI ou Cursor ([INSTALL.md](INSTALL.md#autre-agent-codex-gemini-cli-cursor)).
 
@@ -47,6 +47,24 @@ Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGe
 - **Tu donnes un logo, une police, un jingle ?** Claude le range seul dans le style et te propose la palette tirée du logo.
 - **Tout suit le style** : couleurs et polices de HyperFrames, logo, mouvement, sous-titres, voix, musique, prompts de génération, ton des textes.
 - **Vérifié par des mesures** : contraste du texte et part de l'image hors palette (PASS sous 3 %), avec les couleurs fautives nommées.
+
+---
+
+## 🔍 S'inspirer d'une vidéo, se faire juger comme un pro
+
+**`/video-inspire <lien ou fichier>`** : colle un lien YouTube, Instagram, X, TikTok, Facebook, Vimeo, LinkedIn (et plus de 1 000 sites) ou donne une vidéo. Claude :
+1. la récupère (yt-dlp) ;
+2. la mesure : chaque coupe à l'image près, durée moyenne des plans, tempo de la musique et coupes sur le temps, volume, palette, texte parlé ;
+3. met toutes ses images sur des planches numérotées ;
+4. la fait regarder en entier, avec le son, par Gemini, qui rend la liste des plans, le rythme, chaque technique de motion (courbe, durée), la typo, les couleurs, le son, les leviers social, et **la recette pour faire pareil** avec nos presets, plus un brief chiffré.
+
+Résultat : `inspiration.md` dans le projet. Environ 0,2 à 1 $ par analyse. On reprend des techniques, jamais les images, la musique ou le logo de l'auteur.
+
+**`/video-review --prix 10000`** : deux jurys qui n'ont rien construit.
+- **Un client exigeant** regarde chaque image et note /10 avec preuve.
+- **Un panel pro IA** : Gemini voit la vidéo entière avec le son et note 17 critères pour 4 métiers (client, chef monteur, réalisateur, social media) : rythme des plans, coupes, son, transitions, cohérence visuelle, finition, accroche, rétention, zones sûres…
+
+La vidéo est corrigée jusqu'à **8/10 sur chaque critère** et « oui, je paie ce prix ». Les deux jurys parlent le même vocabulaire de pro, tiré du skill `metier-video` (termes et repères chiffrés de monteur, réalisateur, motion designer, social media).
 
 ---
 
@@ -82,6 +100,7 @@ flowchart LR
     C --> GE[✨ Générer des plans<br/>OpenRouter · Higgsfield · HeyGen]
     C --> SO[🎙️ Voix, musique<br/>ElevenLabs]
     C --> DE[✂️ Dérush, sous-titres<br/>auto-editor · Whisper]
+    C --> IN[🔍 S'inspirer, juger<br/>yt-dlp · Gemini]
     C --> QA[📏 Contrôler<br/>relecteur indépendant]
     C --> EX[📦 Exporter, publier<br/>FFmpeg · treg]
 ```
@@ -97,6 +116,8 @@ flowchart LR
 | 🧊 3D | Blender | local, aucun compte |
 | 🖼️ Détourage, agrandissement | rembg, Real-ESRGAN | inclus |
 | 📏 Contrôle qualité | motion-qa + `hyperframes check` | inclus |
+| 🔍 Analyser une vidéo de référence | yt-dlp + Gemini (via OpenRouter) | clé OpenRouter au trousseau |
+| ⭐ Revue pro (17 critères, vidéo entière avec le son) | Gemini (via OpenRouter) | clé OpenRouter au trousseau |
 | 📤 Publier | **treg** (YouTube, TikTok, Instagram, Facebook, LinkedIn) | ton compte |
 
 « Ton compte » = tu cliques **Authenticate** dans `/mcp`, comme « Se connecter avec Google ». Aucune clé à copier.
@@ -143,7 +164,7 @@ Au premier lancement, `~/.video-toolbox/` est créé. On y trouve ton profil, ta
 <details>
 <summary><b>🔑 Le coffre de clés</b></summary>
 
-Les connecteurs n'ont pas besoin de clé. Pour les rares scripts qui en demandent une, `/video-keys` ouvre une page locale. La clé part directement dans le trousseau du système (Trousseau macOS, Gestionnaire d'identification Windows, trousseau Linux). Elle n'est jamais écrite dans un fichier ni réaffichée. La page n'écoute que sur ton ordinateur (127.0.0.1), elle est protégée par un jeton unique et se ferme seule après 15 min.
+Les connecteurs n'ont pas besoin de clé. Pour les rares scripts qui en demandent une (l'analyse et la revue Gemini lisent la clé OpenRouter), `/video-keys` ouvre une page locale. La clé part directement dans le trousseau du système (Trousseau macOS, Gestionnaire d'identification Windows, trousseau Linux). Elle n'est jamais écrite dans un fichier ni réaffichée. La page n'écoute que sur ton ordinateur (127.0.0.1), elle est protégée par un jeton unique et se ferme seule après 15 min.
 </details>
 
 <details>
@@ -168,6 +189,7 @@ Au premier lancement, les dépendances s'installent seules en arrière-plan (jou
 
 - La logique du plugin en une page : [`CLAUDE.md`](CLAUDE.md)
 - Les agents (réalisateur, relecteur) : [`AGENTS.md`](AGENTS.md)
+- Le vocabulaire métier donné aux juges : [`skills/metier-video/SKILL.md`](skills/metier-video/SKILL.md), la grille : [`skills/persona-review/grille-pro.md`](skills/persona-review/grille-pro.md)
 - La stack et ses sources de mise à jour : [`stack.json`](stack.json)
 - Les étapes d'installation suivies par Claude : [`INSTALL.md`](INSTALL.md)
 </details>
@@ -177,5 +199,5 @@ Au premier lancement, les dépendances s'installent seules en arrière-plan (jou
 
 Le plugin est sous licence MIT. Les skills tiers sont copiés avec leur licence d'origine : voir [`THIRD_PARTY.md`](THIRD_PARTY.md). mcp-for-blender (GPL-3.0) n'est pas copié : il est lancé depuis sa source, chez l'utilisateur.
 
-**Confidentialité.** Le plugin n'envoie rien de lui-même : pas de télémétrie (HyperFrames est lancé avec `HYPERFRAMES_NO_TELEMETRY=1`). Ta mémoire et tes projets restent sur ton ordinateur, et les clés dans le trousseau du système. Les connecteurs (ElevenLabs, HeyGen, OpenRouter, Higgsfield, treg) reçoivent seulement ce que tu leur demandes de traiter, selon leur propre politique de confidentialité.
+**Confidentialité.** Le plugin n'envoie rien de lui-même : pas de télémétrie (HyperFrames est lancé avec `HYPERFRAMES_NO_TELEMETRY=1`). Ta mémoire et tes projets restent sur ton ordinateur, et les clés dans le trousseau du système. Les connecteurs (ElevenLabs, HeyGen, OpenRouter, Higgsfield, treg) reçoivent seulement ce que tu leur demandes de traiter, selon leur propre politique de confidentialité. `/video-inspire` et `/video-review` envoient la vidéo (copie allégée) et ses planches à Gemini via OpenRouter, seulement quand tu les lances.
 </details>

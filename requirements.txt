@@ -1,4 +1,5 @@
 keyring
+requests
 imageio[ffmpeg]
 numpy
 pillow

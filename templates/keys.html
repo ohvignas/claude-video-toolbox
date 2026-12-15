@@ -31,7 +31,7 @@ footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:s
 <p class="mute">Colle une clé, clique Enregistrer. Le plugin la retrouve tout seul quand un outil en a besoin.</p>
 <div class="safe"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
 <div>Les clés vont directement dans le <b>trousseau sécurisé de ton ordinateur</b> (Trousseau macOS, Gestionnaire d'identification Windows, trousseau Linux). Elles ne sont écrites dans aucun fichier, jamais réaffichées, et cette page n'est accessible que depuis ton ordinateur.</div></div>
-<div id="nokr" hidden class="safe" style="border:1px solid var(--cor)">Le module <code>keyring</code> manque. Lance <code>pip install keyring</code> puis rouvre la page.</div>
+<div id="nokr" hidden class="safe" style="border:1px solid var(--cor)">Le module <code>keyring</code> manque. Demande à Claude de relancer l'installation (<code>scripts/setup.sh</code>), puis rouvre la page.</div>
 
 <h2>Connexion par compte</h2>
 <p class="mute">Rien à coller : tu te connectes une fois depuis Claude Code.</p>
@@ -66,7 +66,7 @@ async function load(){
   row.append(top,el("div","use",k.usage),f,links);box.append(row);
   f.addEventListener("submit",async e=>{e.preventDefault();const v=inp.value.trim();if(!v){msg.textContent="Colle d'abord la clé.";return}
    sv.disabled=true;const r=await api("/api/save",{name:k.env,value:v});sv.disabled=false;inp.value="";
-   if(r.ok){pill(p,r.j.status[k.env]);msg.textContent=k.label+" : clé enregistrée dans le trousseau. Redémarre Claude Code pour que le connecteur la prenne."}else msg.textContent="Erreur : "+(r.j.error||"inconnue")});
+   if(r.ok){pill(p,r.j.status[k.env]);msg.textContent=k.label+" : clé enregistrée dans le trousseau, utilisable tout de suite. Retourne dans le chat et dis « c'est fait »."}else msg.textContent="Erreur : "+(r.j.error||"inconnue")});
   del.addEventListener("click",async()=>{const r=await api("/api/delete",{name:k.env});if(r.ok){pill(p,r.j.status[k.env]);msg.textContent=k.label+" : clé supprimée du trousseau."}});
  }
 }

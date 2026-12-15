@@ -136,14 +136,13 @@ def rapport(review, notes, par_expert, globale, moyenne, cible, prix, meta):
 
 
 def cle():
-    k = os.environ.get("OPENROUTER_API_KEY")
-    if not k:
-        try:
-            import vault
-            k = vault.get("OPENROUTER_API_KEY")
-        except Exception:
-            k = None
-    return k
+    """Trousseau d'abord : une vieille clé restée dans l'environnement ne doit pas masquer la bonne."""
+    try:
+        import vault
+        k = vault.get("OPENROUTER_API_KEY")
+    except Exception:
+        k = None
+    return k or os.environ.get("OPENROUTER_API_KEY")
 
 
 def main():

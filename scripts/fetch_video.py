@@ -51,7 +51,8 @@ def fetch(src, out=None, cookies=None, maxh=1080):
         info = {"source": os.path.abspath(src), "titre": os.path.basename(src), "plateforme": "fichier", "recupere": now}
     else:
         import yt_dlp
-        base = {"quiet": True, "no_warnings": True, "noplaylist": True, "noprogress": True}
+        base = {"quiet": True, "no_warnings": True, "noplaylist": True, "noprogress": True,
+                "js_runtimes": {"deno": {}, "node": {}}}  # YouTube demande un moteur JavaScript : node est déjà installé
         if cookies:
             base["cookiesfrombrowser"] = (cookies,)
         with yt_dlp.YoutubeDL(base) as y:

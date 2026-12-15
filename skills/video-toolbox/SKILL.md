@@ -24,13 +24,13 @@ description: Point d'entrée montage / motion design vidéo dans Claude Code. Ut
 | Publier | treg (YouTube, TikTok, Instagram, Facebook, LinkedIn) | `publish` |
 
 ## Avant toute tâche
-1. Lire la mémoire `~/.video-toolbox/MEMORY.md` (injectée au démarrage). Non remplie → proposer `/video-setup`.
+1. Lire la mémoire `~/.video-toolbox/MEMORY.md` (injectée au démarrage). Non remplie → proposer `/video-start`.
 2. Projet et style : `projet.py current` et `style.py current`. Pas de style client → `defaut` (livré) ; proposer `/video-style` si la vidéo est pour une marque (`style-guide`).
 3. Clé manquante → `/video-keys` (page locale sécurisée). Ne jamais demander une clé dans le chat ni l'écrire dans un fichier.
 4. Génération payante → `model-selection` d'abord, choix de l'utilisateur, coût affiché.
 
 ## Commandes
-`/video-setup` mémoire · `/video-style` style guide · `/video-keys` clés · `/video-new` créer · `/video-inspire` analyser une vidéo de référence (lien ou fichier) · `/video-edit` monter des rushes · `/video-generate` générer sans tournage · `/video-models` modèles IA · `/video-qa` contrôle · `/video-review` revue client image par image, notée /10 · `/video-export` livrer · `/video-publish` mettre en ligne · `/video-update` mettre à jour la stack
+`/video-start` démarrage guidé · `/video-setup` mémoire · `/video-style` style guide · `/video-keys` clés · `/video-new` créer · `/video-inspire` analyser une vidéo de référence (lien ou fichier) · `/video-edit` monter des rushes · `/video-generate` générer sans tournage · `/video-models` modèles IA · `/video-qa` contrôle · `/video-review` revue client image par image, notée /10 · `/video-export` livrer · `/video-publish` mettre en ligne · `/video-update` mettre à jour la stack
 
 ## Règles d'or
 1. L'horloge d'abord (timing / voix off / beats), tout en dérive.

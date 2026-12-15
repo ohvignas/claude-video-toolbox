@@ -8,6 +8,8 @@ Un style guide = la charte d'un client ou d'une marque (couleurs, polices, logo,
 - Logo, police, couleur, jingle, voix donnés par l'utilisateur → `style.py add <style> <fichier>` (pas `1-sources/`).
 - `style.py apply <style>` copie le style dans `3-montage/style/` : tout s'en sert, rien en dur.
 
+Premier lancement ou outil, compte, clé qui manque → `/video-start` (skill `demarrage`) ; prérequis par système : `PREREQUIS.md` (tiré de `dependances.json`).
+
 ## 1. Chaque vidéo = un dossier projet
 `scripts/run projet.py new "<nom>" --format 16:9|9:16|1:1 --style <style>` crée :
 ```
@@ -55,4 +57,4 @@ CLI HyperFrames : toujours `scripts/hf <commande>` (lanceur du plugin officiel, 
 - Mémoire : `~/.video-toolbox/MEMORY.md` (profil, formats, budget, liste des styles). La relire, la tenir à jour.
 
 ## 5. Commandes
-`/video-setup` `/video-style` `/video-new` `/video-inspire` `/video-edit` `/video-generate` `/video-models` `/video-qa` `/video-review` `/video-export` `/video-publish` `/video-keys` `/video-update`
+`/video-start` `/video-setup` `/video-style` `/video-new` `/video-inspire` `/video-edit` `/video-generate` `/video-models` `/video-qa` `/video-review` `/video-export` `/video-publish` `/video-keys` `/video-update`

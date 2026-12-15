@@ -1,0 +1,54 @@
+{
+  "note": "Source unique des prérequis. scripts/doctor.py s'en sert pour vérifier ; PREREQUIS.md en est tiré (doctor.py --md > PREREQUIS.md).",
+  "disque_go": 6,
+  "systemes": {"mac": "macOS", "windows": "Windows 10/11", "linux": "Linux (Debian, Ubuntu)"},
+  "outils": [
+    {"id": "git", "pour": "installer et mettre à jour le plugin (et Git Bash sous Windows, qui lance les scripts)", "obligatoire": true,
+     "mac": "xcode-select --install", "windows": "winget install -e --id Git.Git", "linux": "sudo apt install -y git"},
+    {"id": "ffmpeg", "pour": "encoder, mesurer et exporter les vidéos", "obligatoire": true, "aussi": ["ffprobe"],
+     "mac": "brew install ffmpeg", "windows": "winget install -e --id Gyan.FFmpeg", "linux": "sudo apt install -y ffmpeg"},
+    {"id": "node", "pour": "HyperFrames (création et rendu) et YouTube dans /video-inspire", "obligatoire": true, "min": "22.19.0", "aussi": ["npx"],
+     "mac": "brew install node", "windows": "winget install -e --id OpenJS.NodeJS.LTS", "linux": "curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install -y nodejs"},
+    {"id": "uv", "pour": "Python isolé du plugin et connecteur Blender", "obligatoire": true, "aussi": ["uvx"],
+     "mac": "brew install uv", "windows": "winget install -e --id astral-sh.uv", "linux": "curl -LsSf https://astral.sh/uv/install.sh | sh"},
+    {"id": "blender", "pour": "3D (logos, objets, scènes)", "obligatoire": false,
+     "mac": "brew install --cask blender", "windows": "winget install -e --id BlenderFoundation.Blender", "linux": "sudo snap install blender --classic"},
+    {"id": "realesrgan-ncnn-vulkan", "pour": "agrandir une image ou une vidéo", "obligatoire": false,
+     "mac": "https://github.com/xinntao/Real-ESRGAN/releases", "windows": "https://github.com/xinntao/Real-ESRGAN/releases", "linux": "https://github.com/xinntao/Real-ESRGAN/releases"}
+  ],
+  "systeme_en_plus": {
+    "mac": ["Homebrew (https://brew.sh), pour installer le reste. Son installation demande ton mot de passe."],
+    "windows": ["winget, livré avec Windows 10/11 (« Programme d'installation d'application » dans le Microsoft Store).", "Après une installation winget, fermer puis rouvrir le terminal et Claude Code : sinon l'outil reste introuvable."],
+    "linux": ["Navigateur de rendu : `sudo npx playwright install-deps chromium` installe les bibliothèques système de Chromium.", "Trousseau pour les clés : `sudo apt install -y gnome-keyring libsecret-1-0` (déjà présent sur un bureau GNOME)."]
+  },
+  "python": [
+    {"module": "keyring", "pour": "clés dans le trousseau du système"},
+    {"module": "requests", "pour": "revue et analyse Gemini"},
+    {"module": "imageio", "pour": "lire les vidéos"},
+    {"module": "numpy", "pour": "mesures"},
+    {"module": "PIL", "pour": "planches d'images"},
+    {"module": "matplotlib", "pour": "graphes de mouvement"},
+    {"module": "librosa", "pour": "tempo de la musique"},
+    {"module": "faster_whisper", "pour": "transcription et sous-titres"},
+    {"module": "rembg", "pour": "détourage"},
+    {"module": "auto-editor", "commande": true, "pour": "dérush"},
+    {"module": "yt_dlp", "pour": "récupérer une vidéo de référence"},
+    {"module": "higgsfield_client", "pour": "scripts Higgsfield", "obligatoire": false}
+  ],
+  "a_la_premiere_utilisation": [
+    "Modèle Whisper (sous-titres) : environ 0,5 Go",
+    "Modèle rembg (détourage) : environ 0,2 Go"
+  ],
+  "comptes": [
+    {"id": "openrouter", "nom": "OpenRouter", "pour": "plans vidéo et images IA", "quand": "plans IA", "lien": "https://openrouter.ai"},
+    {"id": "elevenlabs", "nom": "ElevenLabs", "pour": "voix off, musique, bruitages", "quand": "voix ou musique", "lien": "https://try.elevenlabs.io/qjpi2lbnpyvn", "parrainage": true},
+    {"id": "heygen", "nom": "HeyGen", "pour": "avatar présentateur, traduction", "quand": "avatar", "lien": "https://www.heygen.com/?sid=rewardful&utm_content=creator&utm_medium=affiliatebase&via=antoine-vigneau", "parrainage": true},
+    {"id": "treg", "nom": "treg", "pour": "publier sur les réseaux", "quand": "publication", "lien": "https://treg.to/?ref=contact-xkfkg", "parrainage": true},
+    {"id": "higgsfield", "nom": "Higgsfield", "pour": "plans cinéma IA (offre payante)", "quand": "option", "lien": "https://higgsfield.ai?fpr=antoine-202303", "parrainage": true}
+  ],
+  "cles": [
+    {"env": "OPENROUTER_API_KEY", "pour": "/video-review (panel Gemini) et /video-inspire", "recommandee": true},
+    {"env": "ELEVENLABS_API_KEY", "pour": "scripts qui appellent l'API directement", "recommandee": false},
+    {"env": "HF_KEY", "pour": "script higgsfield_gen.py", "recommandee": false}
+  ]
+}

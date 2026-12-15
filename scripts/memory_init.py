@@ -13,7 +13,7 @@ except OSError as e:
 mem = (HOME / "MEMORY.md").read_text()
 if new or "statut: à remplir" in mem:
     ctx = (f"video-toolbox : mémoire utilisateur {'créée' if new else 'présente'} dans {HOME}, pas encore remplie. "
-           "Dès que l'utilisateur parle de vidéo, propose-lui `/video-setup` (questionnaire de 5 min) avant de commencer.")
+           "Démarrage pas terminé : dès le premier message, propose-lui `/video-start` (comptes, clés, mémoire, premier projet). S'il a déjà une demande précise, traite-la d'abord.")
 else:
     models = (HOME / "models.md").read_text() if (HOME / "models.md").exists() else ""
     ctx = (f"video-toolbox — mémoire de l'utilisateur ({HOME}/MEMORY.md). Applique-la à toute tâche vidéo ; "

@@ -16,7 +16,7 @@ def get(name):
     return keyring.get_password(SERVICE, name) if keyring else None
 
 def put(name, value):
-    if not keyring: raise RuntimeError("module keyring absent : pip install keyring")
+    if not keyring: raise RuntimeError("module keyring absent : bash scripts/setup.sh")
     keyring.set_password(SERVICE, name, value)
 
 def delete(name):
@@ -27,5 +27,5 @@ def status():
     return {k["env"]: bool(os.environ.get(k["env"]) or get(k["env"])) for k in REG["keys"]}
 
 if __name__ == "__main__":  # vault.py status
-    if not available(): print("keyring absent : pip install keyring"); sys.exit(1)
+    if not available(): print("keyring absent : bash scripts/setup.sh"); sys.exit(1)
     for k, ok in status().items(): print(("OK " if ok else "-- ") + k)

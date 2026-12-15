@@ -19,12 +19,17 @@ Pas de Premiere, pas d'After Effects, pas de clé à taper dans un terminal.</p>
 Ouvre Claude Code et colle :
 
 ```
-Installe video-toolbox pour moi : lis https://raw.githubusercontent.com/ohvignas/claude-video-toolbox/main/INSTALL.md et suis chaque étape.
+Installe video-toolbox pour moi : lis https://raw.githubusercontent.com/ohvignas/claude-video-toolbox/main/INSTALL.md et suis toutes les étapes jusqu'au bout. Installe ce qui manque sur mon ordinateur, aide-moi à connecter mes comptes et mes clés, puis propose-moi un premier projet pour tester.
 ```
 
-Claude installe tout seul ce qui manque (ffmpeg, Node, uv), le plugin, le plugin officiel HyperFrames et un Python isolé. **Ton Python et tes logiciels ne sont pas touchés.**
+Claude fait tout avec toi, dans la même conversation :
+1. **Installer** ce qui manque sur ton ordinateur (macOS, Windows ou Linux), le plugin, HyperFrames et un Python isolé. Ton Python et tes logiciels ne sont pas touchés. Liste complète : [`PREREQUIS.md`](PREREQUIS.md).
+2. **Connecter tes comptes** : seulement ceux utiles à ce que tu veux faire. Tu cliques dans ton navigateur, aucun mot de passe dans le chat.
+3. **Ranger tes clés** : une page s'ouvre sur ton ordinateur, tu colles la clé, elle part dans le trousseau du système.
+4. **Te présenter** en 3 questions.
+5. **Lancer un premier projet** : un test gratuit de 10 s, ton idée, ou une vidéo que tu aimes.
 
-Ensuite : redémarre Claude Code → tape `/mcp` pour brancher tes comptes → tape `/video-setup`. C'est prêt.
+Tu t'es arrêté en route ? Redémarre Claude Code et tape `/video-start` : il reprend où tu en étais.
 
 **Pas encore de compte ?** [ElevenLabs](https://try.elevenlabs.io/qjpi2lbnpyvn) (voix, musique) · [HeyGen](https://www.heygen.com/?sid=rewardful&utm_content=creator&utm_medium=affiliatebase&via=antoine-vigneau) (avatar) · [Higgsfield](https://higgsfield.ai?fpr=antoine-202303) (plans vidéo, optionnel) · [treg](https://treg.to/?ref=contact-xkfkg) (publication, données) · [OpenRouter](https://openrouter.ai) (vidéo, voix, musique à l'usage).
 <sub>Les liens ElevenLabs, HeyGen, Higgsfield et treg sont des liens de parrainage : ils soutiennent le projet, sans surcoût pour toi.</sub>
@@ -35,7 +40,7 @@ Ensuite : redémarre Claude Code → tape `/mcp` pour brancher tes comptes → t
 
 <p align="center"><img src="assets/readme/parcours.jpg" alt="Le parcours en 6 étapes : tu décris, style, brief et horloge, montage HyperFrames, contrôle chiffré, export et publication" width="100%"></p>
 
-Une seule fois au départ : installer, brancher tes comptes (`/mcp`), remplir ta mémoire (`/video-setup`). Ensuite, à chaque vidéo, ces 6 étapes. Tu as une vidéo qui te plaît ? Donne-la au départ (`/video-inspire <lien>`) : Claude l'analyse et part de là.
+Une seule fois au départ : le prompt d'installation ci-dessus (ou `/video-start`). Ensuite, à chaque vidéo, ces 6 étapes. Tu as une vidéo qui te plaît ? Donne-la au départ (`/video-inspire <lien>`) : Claude l'analyse et part de là.
 
 Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGen, Higgsfield, OpenRouter…), te montre les modèles avec leurs prix, et c'est toi qui choisis. Ça marche avec Claude Code, et aussi avec Codex, Gemini CLI ou Cursor ([INSTALL.md](INSTALL.md#autre-agent-codex-gemini-cli-cursor)).
 
@@ -124,11 +129,12 @@ flowchart LR
 
 ---
 
-## ⌨️ Les 13 commandes
+## ⌨️ Les 14 commandes
 
 | Commande | À quoi ça sert |
 |---|---|
-| `/video-setup` | remplir ta mémoire en 5 min (style, charte, formats, budget) |
+| `/video-start` | démarrage guidé : installation, comptes, clés, premier projet |
+| `/video-setup` | compléter ta mémoire en 5 min (style, charte, formats, budget) |
 | `/video-style` | créer, compléter ou choisir le style guide d'un client |
 | `/video-new` | créer une vidéo ou un motion design |
 | `/video-edit` | monter tes rushes |
@@ -181,7 +187,7 @@ Les connecteurs n'ont pas besoin de clé. Pour les rares scripts qui en demanden
 claude plugin marketplace add ohvignas/claude-video-toolbox
 claude plugin install video-toolbox@video-toolbox
 ```
-Au premier lancement, les dépendances s'installent seules en arrière-plan (journal : `~/.video-toolbox/setup.log`). Prérequis : `ffmpeg`, `node` 22.19+, `uv`.
+Au premier lancement, les dépendances s'installent seules en arrière-plan (journal : `~/.video-toolbox/setup.log`). Prérequis par système : [`PREREQUIS.md`](PREREQUIS.md). Ensuite : `/video-start`.
 </details>
 
 <details>

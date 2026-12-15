@@ -4,7 +4,7 @@
     {
       "env": "OPENROUTER_API_KEY",
       "label": "OpenRouter (scripts)",
-      "usage": "Option : seulement pour les scripts de lot. Le connecteur, lui, se branche par compte.",
+      "usage": "Conseillée : revue vidéo par Gemini (/video-review) et analyse d'une vidéo de référence (/video-inspire). Payé à l'usage. Pour générer des plans, le connecteur se branche par compte.",
       "get": "https://openrouter.ai/settings/keys",
       "hint": "sk-or-..."
     },

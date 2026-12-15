@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
 """Revue IA de la vidéo entière par un panel pro (client, chef monteur, réalisateur, social media).
 
-Gemini (OpenRouter) regarde le film complet AVEC le son, puis chaque planche de frames.py
-(toutes les images numérotées), et note chaque ligne de skills/persona-review/grille-pro.md
-/10 avec preuve (timecode, n° d'image). Sortie JSON validée + rapport markdown.
+Le moteur (moteur_ia.py : GPT-6.3 Astra par Codex, ou Gemini par OpenRouter) regarde le film complet
+AVEC le son, puis chaque planche de frames.py (toutes les images numérotées), et note chaque ligne de
+skills/persona-review/grille-pro.md /10 avec preuve (timecode, n° d'image). Sortie JSON validée + rapport markdown.
 
   gemini_review.py film.mp4 [--persona persona.md] [--contexte PROJET.md STYLE.md]
-                   [--prix 10000] [--cible 8] [--model google/gemini-4-neon] [--effort high]
+                   [--prix 10000] [--cible 8] [--moteur auto|codex|natif|gemini] [--model id] [--effort high]
                    [--frames dossier_frames.py] [--out dossier] [--dry-run]
-Clé : OPENROUTER_API_KEY (variable d'environnement ou trousseau via /video-keys).
-Coût : affiché après l'appel (usage.cost d'OpenRouter) et écrit dans review.json.
+  gemini_review.py --terminer dossier      (moteur natif, dans Codex : valide resultat.json)
+Codex : compris dans l'abonnement ChatGPT, sans clé. Gemini : OPENROUTER_API_KEY (trousseau via /video-keys),
+coût affiché après l'appel et écrit dans review.json.
 """
-import argparse, base64, glob, json, os, re, subprocess, sys, tempfile, time
+import argparse, base64, glob, json, os, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE)
+import moteur_ia as ia
 GRILLE = os.path.join(ROOT, "skills", "persona-review", "grille-pro.md")
 METIER = os.path.join(ROOT, "skills", "metier-video", "SKILL.md")
 
@@ -96,6 +98,8 @@ def build_messages(video_proxy, sheets, frames_index, grille, persona, contexte,
                "3. Compte les plans (coupes franches) et mesure leur durée.\n4. Note les "
                f"{len(CRITERES)} lignes ({', '.join(CRITERES)}), une fois chacune.\n5. Liste tous les constats.\n"
                "6. Verdict prix : le client paie-t-il, oui ou non, et pourquoi.")
+    if video_proxy is None:
+        return [{"role": "system", "content": sysmsg}, {"role": "user", "content": [{"type": "text", "text": "\n\n".join(txt)}]}]
     content = [{"type": "text", "text": "\n\n".join(txt)},
                {"type": "video_url", "video_url": {"url": b64(video_proxy, "video/mp4")}}]
     for i, s in enumerate(sheets, 1):
@@ -119,7 +123,7 @@ def check(review):
 def rapport(review, notes, par_expert, globale, moyenne, cible, prix, meta):
     noms = {"client": "Client", "monteur": "Chef monteur", "realisateur": "Réalisateur / DA", "social": "Social media"}
     L = [f"# Revue panel pro : {meta['video']}", "",
-         f"Modèle : `{meta['model']}` · coût : {meta.get('cout_usd', '?')} $ · {meta['date']}", "",
+         f"Modèle : `{meta['model']}` · coût : {meta.get('cout', '?')} · {meta['date']}" + (f" · {ia.message_son(meta['son_entendu'])}" if "son_entendu" in meta else ""), "",
          f"**Globale : {globale}/10** (moyenne {moyenne}) · cible {cible} · "
          f"verdict {prix} € : **{'OUI' if review['verdict_prix']['paie'] else 'NON'}** : {review['verdict_prix']['raison']}", "",
          "| Expert | Note |", "|---|---|"] + [f"| {noms[e]} | {n} |" for e, n in par_expert.items()]
@@ -145,14 +149,39 @@ def cle():
     return k or os.environ.get("OPENROUTER_API_KEY")
 
 
+def ecrire(review, meta, out, cible, prix):
+    notes, par_expert, globale, moyenne = check(review)
+    meta = {"date": time.strftime("%Y-%m-%d %H:%M"), "prix": prix, "cible": cible, **meta}
+    review["meta"] = meta
+    review["resultat"] = {"par_expert": par_expert, "globale": globale, "moyenne": moyenne,
+                          "cible_atteinte": globale >= cible and review["verdict_prix"]["paie"]}
+    json.dump(review, open(os.path.join(out, "review.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    open(os.path.join(out, "review.md"), "w", encoding="utf-8").write(
+        rapport(review, notes, par_expert, globale, moyenne, cible, prix, meta))
+    n = {g: sum(c["gravite"] == g for c in review["constats"]) for g in ("bloquant", "majeur", "mineur")}
+    print(f"globale {globale}/10 (moy. {moyenne}) · " + " · ".join(f"{e} {v}" for e, v in par_expert.items())
+          + f" · constats {n['bloquant']}/{n['majeur']}/{n['mineur']} · prix {'OUI' if review['verdict_prix']['paie'] else 'NON'}"
+          + f" · {meta['cout']}" + (f" · {ia.message_son(meta['son_entendu'])}" if "son_entendu" in meta else "") + f"\n-> {out}/review.md")
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("video")
+    ap = argparse.ArgumentParser(); ap.add_argument("video", nargs="?")
     ap.add_argument("--persona"); ap.add_argument("--contexte", nargs="*", default=[])
     ap.add_argument("--prix", type=int, default=10000); ap.add_argument("--cible", type=int, default=8)
-    ap.add_argument("--model", default="google/gemini-4-neon"); ap.add_argument("--effort", default="high")
+    ap.add_argument("--moteur", choices=ia.MOTEURS, default="auto")
+    ap.add_argument("--model", help="défaut : le modèle du moteur"); ap.add_argument("--effort", default="high")
     ap.add_argument("--frames", help="dossier de sortie de frames.py (planches) ; lancé s'il manque")
     ap.add_argument("--out"); ap.add_argument("--dry-run", action="store_true", help="prépare tout, n'appelle pas le modèle")
+    ap.add_argument("--terminer", metavar="DOSSIER", help="moteur natif : valide natif/resultat.json et écrit le rapport")
     a = ap.parse_args()
+    if a.terminer:
+        natif = os.path.join(a.terminer, "natif")
+        review, meta = ia.finir_natif(natif)
+        p = json.load(open(os.path.join(natif, "parametres.json"), encoding="utf-8"))
+        ecrire(review, {**meta, "video": p["video"], "planches": p["planches"]}, a.terminer, p["cible"], p["prix"]); return
+    if not a.video:
+        ap.error("donne une vidéo")
+    moteur, exe = ("gemini", None) if a.dry_run else ia.choisir(a.moteur, cle)
 
     film = os.path.splitext(os.path.basename(a.video))[0]
     if a.out:
@@ -172,47 +201,24 @@ def main():
     persona = open(a.persona, encoding="utf-8").read() if a.persona else ""
     contexte = [(os.path.basename(p), open(p, encoding="utf-8").read()[:12000]) for p in a.contexte]
 
-    with tempfile.TemporaryDirectory() as tmp:
-        px = proxy(a.video, tmp)
-        msgs = build_messages(px, sheets, idx, grille, persona, contexte, a.prix, a.cible)
-        poids = len(json.dumps(msgs)) / 1e6
-    print(f"{len(sheets)} planches, proxy + planches : {poids:.1f} Mo envoyés, modèle {a.model}")
+    if moteur == "gemini":
+        with tempfile.TemporaryDirectory() as tmp:
+            msgs = build_messages(proxy(a.video, tmp), sheets, idx, grille, persona, contexte, a.prix, a.cible)
+    else:   # Codex lit les fichiers : le texte suffit
+        msgs = build_messages(None, sheets, idx, grille, persona, contexte, a.prix, a.cible)
     if a.dry_run:
-        print("dry-run : rien envoyé"); return
-    k = cle()
-    if not k:
-        sys.exit("Clé OPENROUTER_API_KEY absente : lance /video-keys (trousseau), jamais dans le chat.")
-
-    import requests
-    body = {"model": a.model, "messages": msgs, "reasoning": {"effort": a.effort},
-            "response_format": {"type": "json_schema", "json_schema": {"name": "revue", "strict": True, "schema": SCHEMA}},
-            "usage": {"include": True}}
-    t0 = time.time()
-    r = requests.post("https://openrouter.ai/api/v1/chat/completions", timeout=900,
-                      headers={"Authorization": "Bearer " + k, "Content-Type": "application/json",
-                               "X-Title": "video-toolbox"}, json=body)
-    if r.status_code != 200:
-        sys.exit(f"OpenRouter {r.status_code} : {r.text[:400]}")
-    data = r.json()
-    txt = data["choices"][0]["message"]["content"]
-    txt = re.sub(r"^```(?:json)?|```$", "", txt.strip(), flags=re.M)
-    review = json.loads(txt)
-    notes, par_expert, globale, moyenne = check(review)
-    u = data.get("usage", {})
-    meta = {"video": os.path.basename(a.video), "model": data.get("model", a.model), "date": time.strftime("%Y-%m-%d %H:%M"),
-            "cout_usd": round(u.get("cost", 0) or 0, 4), "tokens_entree": u.get("prompt_tokens"),
-            "tokens_sortie": u.get("completion_tokens"), "duree_s": round(time.time() - t0, 1),
-            "planches": len(sheets), "prix": a.prix, "cible": a.cible}
-    review["meta"] = meta
-    review["resultat"] = {"par_expert": par_expert, "globale": globale, "moyenne": moyenne,
-                          "cible_atteinte": globale >= a.cible and review["verdict_prix"]["paie"]}
-    json.dump(review, open(os.path.join(out, "review.json"), "w"), ensure_ascii=False, indent=1)
-    open(os.path.join(out, "review.md"), "w", encoding="utf-8").write(
-        rapport(review, notes, par_expert, globale, moyenne, a.cible, a.prix, meta))
-    n = {g: sum(c["gravite"] == g for c in review["constats"]) for g in ("bloquant", "majeur", "mineur")}
-    print(f"globale {globale}/10 (moy. {moyenne}) · " + " · ".join(f"{e} {v}" for e, v in par_expert.items())
-          + f" · constats {n['bloquant']}/{n['majeur']}/{n['mineur']} · prix {'OUI' if review['verdict_prix']['paie'] else 'NON'}"
-          + f" · {meta['cout_usd']} $ · {meta['duree_s']} s\n-> {out}/review.md")
+        print(f"{len(sheets)} planches, proxy + planches : {len(json.dumps(msgs)) / 1e6:.1f} Mo\ndry-run : rien envoyé"); return
+    print(f"{len(sheets)} planches, moteur {moteur}", flush=True)
+    if moteur == "natif":
+        natif = os.path.join(os.path.abspath(out), "natif"); os.makedirs(natif, exist_ok=True)
+        json.dump({"video": os.path.basename(a.video), "planches": len(sheets), "cible": a.cible, "prix": a.prix},
+                  open(os.path.join(natif, "parametres.json"), "w", encoding="utf-8"))
+        ia.preparer_natif(a.video, sheets, ia.texte(msgs), SCHEMA, natif, "gemini_review.py", out); return
+    if moteur == "codex":
+        review, meta = ia.analyser_codex(exe, a.video, sheets, ia.texte(msgs), SCHEMA, a.effort, a.model)
+    else:
+        review, meta = ia.analyser_gemini(msgs, SCHEMA, "revue", cle(), a.effort, a.model)
+    ecrire(review, {**meta, "video": os.path.basename(a.video), "planches": len(sheets)}, out, a.cible, a.prix)
 
 
 if __name__ == "__main__":

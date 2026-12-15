@@ -1,4 +1,4 @@
-# Installer video-toolbox (instructions pour Claude Code)
+# Installer video-toolbox (instructions pour Claude Code et Codex)
 
 Tu installes video-toolbox et tu guides l'utilisateur jusqu'à sa première vidéo. Tu fais le travail, lui clique sur ses réponses.
 
@@ -14,6 +14,7 @@ Pour démarrer, il faut `git`. Vérifie `git --version` ; s'il manque, installe-
 - Une commande avec `sudo` : donne-la à l'utilisateur, il la lance lui-même.
 
 ## 2. Plugins
+Dans Codex, suis la section [Codex](#codex) à la place des étapes 2 et 3.
 ```bash
 claude plugin marketplace add ohvignas/claude-video-toolbox
 claude plugin install video-toolbox@video-toolbox
@@ -29,7 +30,26 @@ Compte 3 à 10 min : lance-le en arrière-plan. Il installe les outils système 
 ## 4. Guider l'utilisateur
 Ne t'arrête pas là. Dis « C'est installé ✅ », puis lis `$P/skills/demarrage/SKILL.md` et continue à l'étape 2 sur 4, dans cette même conversation, avec les phrases et les boutons qu'il donne.
 
-## Autre agent (Codex, Gemini CLI, Cursor…)
+## Codex
+Avec GPT-6.3 Astra, Codex regarde et écoute les vidéos lui-même : `/video-review` et `/video-inspire` marchent sans clé OpenRouter.
+1. Version : `codex --version`, il faut 0.177.3 ou plus pour le son. Sinon `npm install -g @openai/codex@latest` (ou mettre l'app à jour), puis `codex login`.
+2. Plugins :
+```bash
+codex plugin marketplace add ohvignas/claude-video-toolbox
+codex plugin add video-toolbox@video-toolbox
+codex plugin marketplace add heygen-com/hyperframes --sparse .agents --sparse .codex-plugin --sparse skills --sparse assets
+codex plugin add hyperframes@hyperframes
+```
+Garde les `--sparse` : sans eux, Codex télécharge tout le dépôt HyperFrames (plus de 1 Go).
+3. Dépendances (3 à 10 min, réseau et écriture dans `~/.video-toolbox` à autoriser) :
+```bash
+P=$(ls -d "${CODEX_HOME:-$HOME/.codex}"/plugins/cache/video-toolbox/video-toolbox/*/ | sort -V | tail -1); P="${P%/}"
+bash "$P/scripts/setup.sh" --outils
+```
+4. L'utilisateur ouvre une nouvelle conversation, choisit le modèle **GPT-6.3 Astra**, accepte le hook du plugin si Codex le demande (il charge la mémoire), puis écrit « video-start ».
+Particularités de Codex : `$P/AGENTS.md`, section « Dans Codex ».
+
+## Autre agent (Gemini CLI, Cursor…)
 Pas de système de plugins Claude : on clone le dépôt et on le lit.
 ```bash
 git clone https://github.com/ohvignas/claude-video-toolbox ~/video-toolbox
@@ -43,10 +63,9 @@ Connecteurs (connexion par compte, aucune clé) : ajoute les serveurs MCP distan
 | heygen | https://mcp.heygen.com/mcp/v1/ |
 | higgsfield | https://mcp.higgsfield.ai/mcp |
 | treg | https://treg.to/mcp/ |
-- Codex : `codex mcp add <nom> --url <url>`
 - Gemini CLI : `gemini mcp add --transport http <nom> <url>`
 - Autre : section MCP de sa configuration.
 Si l'agent ne gère pas un connecteur : `~/video-toolbox/scripts/run keys_ui.py` ouvre la page locale des clés (trousseau du système).
-Ensuite, lance l'agent dans `~/video-toolbox` : il lit `AGENTS.md` (Codex, Cursor) ou `GEMINI.md` (Gemini), qui renvoient à `CLAUDE.md`. Puis suis `~/video-toolbox/skills/demarrage/SKILL.md` (`$P` = `~/video-toolbox`).
+Ensuite, lance l'agent dans `~/video-toolbox` : il lit `AGENTS.md` (Cursor) ou `GEMINI.md` (Gemini), qui renvoient à `CLAUDE.md`. Puis suis `~/video-toolbox/skills/demarrage/SKILL.md` (`$P` = `~/video-toolbox`).
 
 Règles : ne demande jamais de clé API ni de mot de passe dans le chat. Ne modifie rien en dehors de ce qui est listé ici.

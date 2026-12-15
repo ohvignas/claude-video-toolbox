@@ -23,7 +23,7 @@
   },
   "python": [
     {"module": "keyring", "pour": "clés dans le trousseau du système"},
-    {"module": "requests", "pour": "revue et analyse Gemini"},
+    {"module": "requests", "pour": "revue et analyse par Gemini (option)"},
     {"module": "imageio", "pour": "lire les vidéos"},
     {"module": "numpy", "pour": "mesures"},
     {"module": "PIL", "pour": "planches d'images"},
@@ -47,7 +47,7 @@
     {"id": "higgsfield", "nom": "Higgsfield", "pour": "plans cinéma IA (offre payante)", "quand": "option", "lien": "https://higgsfield.ai?fpr=antoine-202303", "parrainage": true}
   ],
   "cles": [
-    {"env": "OPENROUTER_API_KEY", "pour": "/video-review (panel Gemini) et /video-inspire", "recommandee": true},
+    {"env": "OPENROUTER_API_KEY", "pour": "/video-review et /video-inspire quand Codex (GPT-6.3 Astra) n'est pas là", "recommandee": true},
     {"env": "ELEVENLABS_API_KEY", "pour": "scripts qui appellent l'API directement", "recommandee": false},
     {"env": "HF_KEY", "pour": "script higgsfield_gen.py", "recommandee": false}
   ]

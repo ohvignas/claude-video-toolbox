@@ -1,6 +1,6 @@
 ---
 name: video-toolbox
-description: Point d'entrée montage / motion design vidéo dans Claude Code. Utiliser dès qu'on parle de vidéo, film, boucle, animation, montage, rushes, motion design, sous-titres, avatar, voix off, export YouTube/X/TikTok. Applique la stack (un outil par métier, HyperFrames au centre), la mémoire utilisateur et les règles de qualité.
+description: Point d'entrée montage / motion design vidéo dans Claude Code et Codex. Utiliser dès qu'on parle de vidéo, film, boucle, animation, montage, rushes, motion design, sous-titres, avatar, voix off, export YouTube/X/TikTok. Applique la stack (un outil par métier, HyperFrames au centre), la mémoire utilisateur et les règles de qualité.
 ---
 
 # Video Toolbox — routeur
@@ -23,6 +23,8 @@ description: Point d'entrée montage / motion design vidéo dans Claude Code. Ut
 | Encodage, export | FFmpeg | `ffmpeg`, `render-export` |
 | Publier | treg (YouTube, TikTok, Instagram, Facebook, LinkedIn) | `publish` |
 
+Dans Codex : lire d'abord `AGENTS.md`, section « Dans Codex », à la racine du plugin (deux niveaux au-dessus de ce fichier).
+
 ## Avant toute tâche
 1. Lire la mémoire `~/.video-toolbox/MEMORY.md` (injectée au démarrage). Non remplie → proposer `/video-start`.
 2. Projet et style : `projet.py current` et `style.py current`. Pas de style client → `defaut` (livré) ; proposer `/video-style` si la vidéo est pour une marque (`style-guide`).
@@ -38,5 +40,5 @@ description: Point d'entrée montage / motion design vidéo dans Claude Code. Ut
 3. Mesurer le mouvement, pas des images fixes (`/video-qa`).
 4. Fini = vidéo complète rendue + chaque contrôle chiffré + notes de version.
 5. Le relecteur n'est jamais le constructeur (agent `video-reviewer`).
-6. Avant livraison : `/video-review` (skill `persona-review`) : critique image par image + panel pro IA Gemini (vidéo entière avec le son), 8/10 minimum sur chaque ligne et verdict prix OUI.
-6. Itérer en effort Medium, construire en High.
+6. Avant livraison : `/video-review` (skill `persona-review`) : critique image par image + panel pro IA, GPT-6.3 Astra ou Gemini (vidéo entière avec le son), 8/10 minimum sur chaque ligne et verdict prix OUI.
+7. Itérer en effort Medium, construire en High.

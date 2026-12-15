@@ -50,12 +50,27 @@ def navigateur():
 
 
 def plugin_hyperframes():
-    p = pathlib.Path.home() / ".claude/plugins/cache/hyperframes/hyperframes"
-    return p.exists() and any(p.iterdir())
+    codex = pathlib.Path(os.environ.get("CODEX_HOME", pathlib.Path.home() / ".codex"))
+    ps = [b / "plugins/cache/hyperframes/hyperframes" for b in (pathlib.Path.home() / ".claude", codex)]
+    return any(p.exists() and any(p.iterdir()) for p in ps)
+
+
+def dans_codex():
+    return bool(os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SANDBOX"))
+
+
+def comptes_codex():
+    try:
+        l = {s["name"]: s.get("auth_status") for s in json.loads(sortie(["codex", "mcp", "list", "--json"], timeout=60))}
+    except (ValueError, KeyError, TypeError):
+        l = {}
+    return [{**c, "connecte": l.get(c["id"]) in ("o_auth", "bearer_token"), "connexion": f"codex mcp login {c['id']}"} for c in DEP["comptes"]]
 
 
 def comptes():
     """Connecteurs vus par la CLI. Ceux du compte claude.ai peuvent ne pas y figurer : l'agent regarde aussi ses outils."""
+    if dans_codex():
+        return comptes_codex()
     txt = sortie(["claude", "mcp", "list"], timeout=90)
     r = []
     for c in DEP["comptes"]:
@@ -122,7 +137,7 @@ def etat(avec_comptes=False, test=False):
     outils = [outil(o, s) for o in DEP["outils"]]
     py = [{"id": p["module"], "pour": p["pour"], "ok": bool(shutil.which(p["module"]) if p.get("commande") else importlib.util.find_spec(p["module"])),
            "obligatoire": p.get("obligatoire", True)} for p in DEP["python"]]
-    hf = [{"id": "plugin hyperframes", "pour": "création et rendu", "ok": plugin_hyperframes(), "obligatoire": shutil.which("claude") is not None},
+    hf = [{"id": "plugin hyperframes", "pour": "création et rendu", "ok": plugin_hyperframes(), "obligatoire": bool(shutil.which("claude") or dans_codex())},
           {"id": "navigateur de rendu", "pour": "rendu HyperFrames", "ok": navigateur(), "obligatoire": True}]
     manque = [x["id"] for x in outils + py + hf if x["obligatoire"] and not x["ok"]]
     e = {"systeme": s, "disque_libre_go": libre, "disque_ok": libre >= DEP["disque_go"], "outils": outils, "python": py, "hyperframes": hf,

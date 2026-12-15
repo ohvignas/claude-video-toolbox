@@ -1,0 +1,53 @@
+{
+  "name": "video-toolbox",
+  "version": "1.5.0",
+  "description": "La salle de montage vidéo complète dans Codex : HyperFrames, FFmpeg, ElevenLabs, HeyGen, OpenRouter, treg. GPT-6.3 Astra regarde et écoute tes vidéos lui-même, sans clé.",
+  "author": {
+    "name": "ohvignas",
+    "url": "https://github.com/ohvignas"
+  },
+  "homepage": "https://github.com/ohvignas/claude-video-toolbox",
+  "repository": "https://github.com/ohvignas/claude-video-toolbox",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "montage",
+    "hyperframes",
+    "ffmpeg",
+    "elevenlabs",
+    "openrouter",
+    "heygen",
+    "motion",
+    "style-guide",
+    "treg",
+    "publication",
+    "codex"
+  ],
+  "skills": [
+    "./skills/",
+    "./codex-skills/"
+  ],
+  "mcpServers": "./.mcp.json",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Video toolbox",
+    "shortDescription": "Monter, animer, analyser et juger des vidéos",
+    "longDescription": "Style guide par client, dossier projet rangé, montage HyperFrames, contrôle mesuré, revue pro image et son par GPT-6.3 Astra.",
+    "developerName": "ohvignas",
+    "category": "Creativity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/ohvignas/claude-video-toolbox",
+    "privacyPolicyURL": "https://github.com/ohvignas/claude-video-toolbox#confidentialite",
+    "defaultPrompt": [
+      "Démarre video-toolbox avec video-start",
+      "Analyse cette vidéo pour qu'on s'en inspire",
+      "Juge ma vidéo comme un client exigeant"
+    ],
+    "brandColor": "#7C5CFF",
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png"
+  }
+}

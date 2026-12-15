@@ -1,6 +1,6 @@
 # video-toolbox : la logique en 1 page
 
-Tout le montage vidéo se fait dans Claude Code. Un outil par métier, HyperFrames au centre.
+Tout le montage vidéo se fait dans Claude Code ou Codex (Codex : lire aussi `AGENTS.md`). Un outil par métier, HyperFrames au centre.
 
 ## 0. Toujours un style guide
 Un style guide = la charte d'un client ou d'une marque (couleurs, polices, logo, mouvement, montage, sous-titres, voix, musique, prompts IA, ton, formats, interdits). Dossier : `<Projets video>/Styles/<nom>/` (`STYLE.md` + `style.json` + logos, polices, sons, références).
@@ -37,9 +37,10 @@ Projet courant : `projet.py current`. Les scripts écrivent seuls au bon endroit
 | Son | ElevenLabs ; rythme : `beats.py` |
 | 3D, image | Blender, rembg, Real-ESRGAN |
 | Contrôler | `motion-qa`, `scripts/hf check`, agent `video-reviewer` |
-| Analyser une vidéo de référence | `/video-inspire <lien|fichier>` : yt-dlp (YouTube, Instagram, X, TikTok, Facebook…), mesures, image par image, Gemini, recette chez nous (`inspire.py`) |
+| Analyser une vidéo de référence | `/video-inspire <lien|fichier>` : yt-dlp (YouTube, Instagram, X, TikTok, Facebook…), mesures, image par image, IA avec le son, recette chez nous (`inspire.py`) |
 | Référentiel métier | skill `metier-video` : termes et repères chiffrés de monteur, réalisateur, motion designer, social media |
-| Revue qualité client | `/video-review` : persona client, critique image par image (`frames.py`), note /10, panel pro IA (Gemini voit la vidéo entière avec le son : client, monteur, réalisateur, social media, `gemini_review.py`), boucle jusqu'à 8/10 et au prix visé |
+| Revue qualité client | `/video-review` : persona client, critique image par image (`frames.py`), note /10, panel pro IA (vidéo entière avec le son : client, monteur, réalisateur, social media, `gemini_review.py`), boucle jusqu'à 8/10 et au prix visé |
+| Moteur qui regarde et écoute | GPT-6.3 Astra dans Codex ou par Codex (sans clé), sinon Gemini par OpenRouter (`moteur_ia.py`) |
 | Exporter, publier | `export.sh` (FFmpeg), treg |
 
 ## 3. Le déroulé

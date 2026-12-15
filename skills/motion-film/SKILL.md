@@ -31,6 +31,7 @@ BOUCLE   dernière frame coule dans la première
 - Stagger : lettres 1 frame, mots 60–120 ms, éléments 40–80 ms. Chevauchement 30–50 %.
 - Image 0 = miniature sur les réseaux : le titre ou l'image clé est déjà à l'écran à 0 s, rien n'entre depuis le vide.
 - Animer seulement des transformations (`x`, `y`, `scale`, `rotation`, `opacity`), jamais `top`/`left`/`width` : ces propriétés s'arrondissent au pixel et saccadent au rendu image par image (`hyperframes check` le signale).
+- Un chiffre dit par la voix = le point focal de l'écran : il s'anime et arrive à sa valeur finale sur le mot (± 0,1 s), puis tient ≥ 1,2 s. Un compteur part de 0 à sa première image.
 - Squash : accroupi 1.2×0.75, décollage 0.85×1.28, atterrissage 1.25×0.75, volume conservé.
 
 Presets : pour titres, transitions, bandeaux, logo, données, fonds, partir du catalogue (skill `motion-presets`). Un ease signature déclaré par un preset n'est pas un écart au style ; le reste des mouvements vient de `STYLE.mouvement` via `M`.
@@ -39,6 +40,7 @@ Presets : pour titres, transitions, bandeaux, logo, données, fonds, partir du c
 35 mm décor, 50 mm action, 85 mm visage. Héros ≥ 170 px de large à 1080p, mesuré par plan. Énergie = coupes sur le temps, pas de zoom. Texte entièrement dans le cadre ou dehors. Collisions supprimées par design (couloirs séparés), pas corrigées.
 
 ## Boucle de travail
+Rushes : couper et valider le montage parlé **avant** d'animer, sinon chaque coupe décale toutes les animations.
 1. Brief + horloge → 2. `${CLAUDE_PLUGIN_ROOT}/scripts/hf snapshot` aux instants QA, **un** tour de correction (cadrage, taille, focus) → 3. `${CLAUDE_PLUGIN_ROOT}/scripts/hf check --json` → 4. rendu `draft` → `/video-qa` → 5. rendu `delivery` → `/video-export`.
 
 ## Fini (à mettre dans le brief)

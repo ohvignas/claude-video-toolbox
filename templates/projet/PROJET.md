@@ -19,6 +19,9 @@ style: aucun
 ## Coûts
 <!-- génération IA : modèle — durée — coût. Total : 0 € -->
 
+## Médias et droits
+<!-- un média par ligne : fichier — source (lien, modèle IA, « fourni par le client ») — licence — plateformes permises — mention à afficher -->
+
 ## Versions livrées
 <!-- date — fichier dans 5-exports — QA OK/KO -->
 

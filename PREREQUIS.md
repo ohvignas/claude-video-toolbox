@@ -64,7 +64,7 @@ Le prompt de départ du [README](README.md) installe tout ça. Cette page sert �
 | Module | À quoi ça sert |
 |---|---|
 | keyring | clés dans le trousseau du système |
-| requests | revue et analyse Gemini |
+| requests | revue et analyse par Gemini (option) |
 | imageio | lire les vidéos |
 | numpy | mesures |
 | PIL | planches d'images |
@@ -101,7 +101,7 @@ Rangées dans le trousseau du système, jamais dans un fichier ni dans le chat.
 
 | Clé | À quoi ça sert | Conseillée |
 |---|---|---|
-| `OPENROUTER_API_KEY` | /video-review (panel Gemini) et /video-inspire | oui |
+| `OPENROUTER_API_KEY` | /video-review et /video-inspire quand Codex (GPT-6.3 Astra) n'est pas là | oui |
 | `ELEVENLABS_API_KEY` | scripts qui appellent l'API directement | option |
 | `HF_KEY` | script higgsfield_gen.py | option |
 

@@ -2,6 +2,18 @@
 
 > Agent autre que Claude Code (Codex, Gemini CLI, Cursor…) : lis d'abord `CLAUDE.md` (toute la logique). `${CLAUDE_PLUGIN_ROOT}` = la racine de ce dépôt. Skills = `skills/*/SKILL.md` (lis celui du métier avant d'agir), commandes = `commands/*.md` (des prompts à suivre). Les deux rôles ci-dessous = deux sous-agents, ou deux passes séparées si ton agent n'en a pas : le relecteur ne réutilise rien du raisonnement du constructeur. Si ton agent sait générer lui-même image, vidéo ou voix, propose-le comme une option de plus, avec son coût, au moment du choix de modèle.
 
+## Dans Codex
+Plugin installé (`INSTALL.md`, « Codex ») : skills `video-toolbox:*` et une commande = un skill (`video-start`, `video-new`, `video-review`…), à appeler avec `$` ou en décrivant la demande. Là où un texte dit `/video-x`, utilise le skill `video-x`.
+- **Racine** : `$P` et `${CLAUDE_PLUGIN_ROOT}` = le dossier du plugin (celui qui contient ce fichier), en chemin absolu. La variable n'existe pas dans le shell.
+- **Regarder et écouter** : GPT-6.3 Astra le fait lui-même, sans OpenRouter ni Gemini ni clé. `gemini_review.py` et `inspire.py` passent seuls en moteur `natif` : ils préparent images, son et grille, tu remplis `natif/resultat.json`, puis `--terminer` valide. Son : Codex 0.177.3 ou plus. Une vidéo jointe dans l'app se regarde directement ; pour une note, passer quand même par le script (toutes les images, témoin sonore).
+- **Agents** (`agents/*.md`) : un sous-agent neuf par rôle, avec le fichier du rôle comme consigne. Sans sous-agents : une passe séparée par rôle, sans relire le raisonnement du constructeur.
+- **Questions à boutons** (`AskUserQuestion`) : l'outil de question de Codex s'il existe, sinon une liste numérotée.
+- **Bac à sable** : le rendu, `~/.video-toolbox` et le dossier des projets sont hors de l'espace de travail, et l'installation a besoin du réseau. Demande l'autorisation pour la commande, avec une phrase simple.
+- **Comptes** : `codex mcp login <nom>` (openrouter, elevenlabs, heygen, higgsfield, treg) à la place de `/mcp`.
+- **Mémoire** : donnée au démarrage si l'utilisateur a accepté le hook du plugin ; sinon lis `CLAUDE.md` et `~/.video-toolbox/MEMORY.md` au début.
+- **Mise à jour** : `codex plugin marketplace upgrade video-toolbox`, puis une nouvelle conversation.
+
+## Les rôles
 Deux agents. Celui qui construit ne valide jamais son propre travail.
 
 Presets d'animation : `library/` + skill `motion-presets` (catalogue `library/CATALOG.md`).

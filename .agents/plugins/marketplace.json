@@ -1,0 +1,20 @@
+{
+  "name": "video-toolbox",
+  "interface": {
+    "displayName": "Video toolbox"
+  },
+  "plugins": [
+    {
+      "name": "video-toolbox",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Creativity"
+    }
+  ]
+}

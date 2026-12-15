@@ -4,6 +4,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Claude_Code-plugin-D97757" alt="Plugin Claude Code">
+  <img src="https://img.shields.io/badge/Codex-plugin-000000" alt="Plugin Codex">
   <img src="https://img.shields.io/badge/licence-MIT-2ea44f" alt="Licence MIT">
   <img src="https://img.shields.io/badge/gratuit-open_source-blue" alt="Gratuit et open source">
   <img src="https://img.shields.io/badge/moteur-HyperFrames-FF5E3A" alt="Moteur HyperFrames">
@@ -16,7 +17,7 @@ Pas de Premiere, pas d'After Effects, pas de clé à taper dans un terminal.</p>
 
 ## 🚀 Installer en 1 prompt
 
-Ouvre Claude Code et colle :
+Ouvre Claude Code (ou Codex avec GPT-6.3 Astra) et colle :
 
 ```
 Installe video-toolbox pour moi : lis https://raw.githubusercontent.com/ohvignas/claude-video-toolbox/main/INSTALL.md et suis toutes les étapes jusqu'au bout. Installe ce qui manque sur mon ordinateur, aide-moi à connecter mes comptes et mes clés, puis propose-moi un premier projet pour tester.
@@ -44,7 +45,7 @@ Tu t'es arrêté en route ? Tape `/video-start`.
 
 Une seule fois au départ : le prompt d'installation ci-dessus (ou `/video-start`). Ensuite, à chaque vidéo, ces 6 étapes. Tu as une vidéo qui te plaît ? Donne-la au départ (`/video-inspire <lien>`) : Claude l'analyse et part de là.
 
-Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGen, Higgsfield, OpenRouter…), te montre les modèles avec leurs prix, et c'est toi qui choisis. Ça marche avec Claude Code, et aussi avec Codex, Gemini CLI ou Cursor ([INSTALL.md](INSTALL.md#autre-agent-codex-gemini-cli-cursor)).
+Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGen, Higgsfield, OpenRouter…), te montre les modèles avec leurs prix, et c'est toi qui choisis. Ça marche avec Claude Code, [Codex](INSTALL.md#codex), et aussi Gemini CLI ou Cursor ([INSTALL.md](INSTALL.md#autre-agent-gemini-cli-cursor)).
 
 ## 🎨 Un style guide par client
 
@@ -63,13 +64,13 @@ Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGe
 1. la récupère (yt-dlp) ;
 2. la mesure : chaque coupe à l'image près, durée moyenne des plans, tempo de la musique et coupes sur le temps, volume, palette, texte parlé ;
 3. met toutes ses images sur des planches numérotées ;
-4. la fait regarder en entier, avec le son, par Gemini, qui rend la liste des plans, le rythme, chaque technique de motion (courbe, durée), la typo, les couleurs, le son, les leviers social, et **la recette pour faire pareil** avec nos presets, plus un brief chiffré.
+4. la fait regarder en entier, avec le son, par une IA (GPT-6.3 Astra ou Gemini), qui rend la liste des plans, le rythme, chaque technique de motion (courbe, durée), la typo, les couleurs, le son, les leviers social, et **la recette pour faire pareil** avec nos presets, plus un brief chiffré.
 
-Résultat : `inspiration.md` dans le projet. Environ 0,2 à 1 $ par analyse. On reprend des techniques, jamais les images, la musique ou le logo de l'auteur.
+Résultat : `inspiration.md` dans le projet. Sans surcoût avec ton abonnement ChatGPT (par Codex), sinon environ 0,2 à 1 $ par analyse (Gemini). On reprend des techniques, jamais les images, la musique ou le logo de l'auteur.
 
 **`/video-review --prix 10000`** : deux jurys qui n'ont rien construit.
 - **Un client exigeant** regarde chaque image et note /10 avec preuve.
-- **Un panel pro IA** : Gemini voit la vidéo entière avec le son et note 17 critères pour 4 métiers (client, chef monteur, réalisateur, social media) : rythme des plans, coupes, son, transitions, cohérence visuelle, finition, accroche, rétention, zones sûres…
+- **Un panel pro IA** : GPT-6.3 Astra (par Codex, sans clé) ou Gemini voit la vidéo entière avec le son et note 17 critères pour 4 métiers (client, chef monteur, réalisateur, social media) : rythme des plans, coupes, son, transitions, cohérence visuelle, finition, accroche, rétention, zones sûres…
 
 La vidéo est corrigée jusqu'à **8/10 sur chaque critère** et « oui, je paie ce prix ». Les deux jurys parlent le même vocabulaire de pro, tiré du skill `metier-video` (termes et repères chiffrés de monteur, réalisateur, motion designer, social media).
 
@@ -107,7 +108,7 @@ flowchart LR
     C --> GE[✨ Générer des plans<br/>OpenRouter · Higgsfield · HeyGen]
     C --> SO[🎙️ Voix, musique<br/>ElevenLabs]
     C --> DE[✂️ Dérush, sous-titres<br/>auto-editor · Whisper]
-    C --> IN[🔍 S'inspirer, juger<br/>yt-dlp · Gemini]
+    C --> IN[🔍 S'inspirer, juger<br/>yt-dlp · GPT-6.3 Astra ou Gemini]
     C --> QA[📏 Contrôler<br/>relecteur indépendant]
     C --> EX[📦 Exporter, publier<br/>FFmpeg · treg]
 ```
@@ -123,8 +124,8 @@ flowchart LR
 | 🧊 3D | Blender | local, aucun compte |
 | 🖼️ Détourage, agrandissement | rembg, Real-ESRGAN | inclus |
 | 📏 Contrôle qualité | motion-qa + `hyperframes check` | inclus |
-| 🔍 Analyser une vidéo de référence | yt-dlp + Gemini (via OpenRouter) | clé OpenRouter au trousseau |
-| ⭐ Revue pro (17 critères, vidéo entière avec le son) | Gemini (via OpenRouter) | clé OpenRouter au trousseau |
+| 🔍 Analyser une vidéo de référence | yt-dlp + GPT-6.3 Astra (par Codex), sinon Gemini | abonnement ChatGPT, sinon clé OpenRouter |
+| ⭐ Revue pro (17 critères, vidéo entière avec le son) | GPT-6.3 Astra (par Codex), sinon Gemini | abonnement ChatGPT, sinon clé OpenRouter |
 | 📤 Publier | **treg** (YouTube, TikTok, Instagram, Facebook, LinkedIn) | ton compte |
 
 « Ton compte » = tu cliques **Authenticate** dans `/mcp`, comme « Se connecter avec Google ». Aucune clé à copier.
@@ -143,7 +144,7 @@ flowchart LR
 | `/video-generate` | créer une vidéo sans tournage, avec l'IA |
 | `/video-models` | voir les meilleurs modèles IA du moment, avec prix et classement |
 | `/video-qa` | contrôler la vidéo avec des mesures |
-| `/video-inspire` | colle un lien (YouTube, Instagram, X, TikTok, Facebook…) ou une vidéo : analyse pro image par image + Gemini, et la recette pour faire pareil |
+| `/video-inspire` | colle un lien (YouTube, Instagram, X, TikTok, Facebook…) ou une vidéo : analyse pro image par image avec le son, et la recette pour faire pareil |
 | `/video-review` | revue client image par image + panel pro IA (vidéo entière avec le son), notée /10, corrigée jusqu'à 8/10 et au prix visé |
 | `/video-export` | exporter pour YouTube, vertical, X, GIF ou master |
 | `/video-publish` | publier sur les réseaux |
@@ -172,7 +173,7 @@ Au premier lancement, `~/.video-toolbox/` est créé. On y trouve ton profil, ta
 <details>
 <summary><b>🔑 Le coffre de clés</b></summary>
 
-Les connecteurs n'ont pas besoin de clé. Pour les rares scripts qui en demandent une (l'analyse et la revue Gemini lisent la clé OpenRouter), `/video-keys` ouvre une page locale. La clé part directement dans le trousseau du système (Trousseau macOS, Gestionnaire d'identification Windows, trousseau Linux). Elle n'est jamais écrite dans un fichier ni réaffichée. La page n'écoute que sur ton ordinateur (127.0.0.1), elle est protégée par un jeton unique et se ferme seule après 15 min.
+Les connecteurs n'ont pas besoin de clé. Pour les rares scripts qui en demandent une (l'analyse et la revue, quand Codex n'est pas là, lisent la clé OpenRouter), `/video-keys` ouvre une page locale. La clé part directement dans le trousseau du système (Trousseau macOS, Gestionnaire d'identification Windows, trousseau Linux). Elle n'est jamais écrite dans un fichier ni réaffichée. La page n'écoute que sur ton ordinateur (127.0.0.1), elle est protégée par un jeton unique et se ferme seule après 15 min.
 </details>
 
 <details>
@@ -202,10 +203,12 @@ Au premier lancement, les dépendances s'installent seules en arrière-plan (jou
 - Les étapes d'installation suivies par Claude : [`INSTALL.md`](INSTALL.md)
 </details>
 
+<a id="confidentialite"></a>
+
 <details>
 <summary><b>📜 Licences et confidentialité</b></summary>
 
 Le plugin est sous licence MIT. Les skills tiers sont copiés avec leur licence d'origine : voir [`THIRD_PARTY.md`](THIRD_PARTY.md). mcp-for-blender (GPL-3.0) n'est pas copié : il est lancé depuis sa source, chez l'utilisateur.
 
-**Confidentialité.** Le plugin n'envoie rien de lui-même : pas de télémétrie (HyperFrames est lancé avec `HYPERFRAMES_NO_TELEMETRY=1`). Ta mémoire et tes projets restent sur ton ordinateur, et les clés dans le trousseau du système. Les connecteurs (ElevenLabs, HeyGen, OpenRouter, Higgsfield, treg) reçoivent seulement ce que tu leur demandes de traiter, selon leur propre politique de confidentialité. `/video-inspire` et `/video-review` envoient la vidéo (copie allégée) et ses planches à Gemini via OpenRouter, seulement quand tu les lances.
+**Confidentialité.** Le plugin n'envoie rien de lui-même : pas de télémétrie (HyperFrames est lancé avec `HYPERFRAMES_NO_TELEMETRY=1`). Ta mémoire et tes projets restent sur ton ordinateur, et les clés dans le trousseau du système. Les connecteurs (ElevenLabs, HeyGen, OpenRouter, Higgsfield, treg) reçoivent seulement ce que tu leur demandes de traiter, selon leur propre politique de confidentialité. `/video-inspire` et `/video-review` envoient la vidéo (copie allégée) et ses planches à une seule IA, seulement quand tu les lances : OpenAI (par ton compte Codex) ou Gemini via OpenRouter.
 </details>

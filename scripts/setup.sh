@@ -44,7 +44,10 @@ else
 fi
 
 echo "== HyperFrames (plugin officiel HeyGen, mis à jour par HeyGen)"
-if command -v claude >/dev/null; then
+if { [ -n "${CODEX_THREAD_ID:-}" ] || ! command -v claude >/dev/null; } && command -v codex >/dev/null; then
+  codex plugin marketplace add heygen-com/hyperframes --sparse .agents --sparse .codex-plugin --sparse skills --sparse assets >/dev/null 2>&1
+  codex plugin add hyperframes@hyperframes >/dev/null 2>&1 && ok "plugin HyperFrames pour Codex" || ko "plugin HyperFrames : codex plugin add hyperframes@hyperframes"
+elif command -v claude >/dev/null; then
   claude plugin marketplace add heygen-com/hyperframes >/dev/null 2>&1
   if claude plugin list 2>/dev/null | grep -q "hyperframes@hyperframes"; then
     claude plugin update hyperframes@hyperframes >/dev/null 2>&1; ok "plugin HyperFrames (à jour)"

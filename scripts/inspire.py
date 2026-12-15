@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
-"""Analyse pro d'une vidéo de référence pour s'en inspirer : mesures + image par image + Gemini.
+"""Analyse pro d'une vidéo de référence pour s'en inspirer : mesures + image par image + IA avec le son.
 
   inspire.py <lien|fichier.mp4> [--objectif "ce qu'on veut faire"] [--out dossier]
-             [--model google/gemini-4-neon] [--effort high] [--cookies-navigateur chrome] [--sans-ia]
+             [--moteur auto|codex|natif|gemini] [--effort high] [--cookies-navigateur chrome] [--sans-ia]
+  inspire.py --terminer dossier      (moteur natif, dans Codex : valide natif/resultat.json)
 1. Récupère la vidéo (fetch_video.py : YouTube, Instagram, X, TikTok, Facebook… ou fichier).
 2. Mesure : coupes et plans à l'image près (hf measure cuts), durée moyenne de plan, BPM et temps
    (librosa), loudness, palette (images clés), transcription horodatée (faster-whisper).
 3. Image par image : toutes les images sur des planches numérotées (frames.py).
-4. Gemini regarde la vidéo entière avec le son + toutes les planches + les mesures, avec le
+4. Le moteur (moteur_ia.py : GPT-6.3 Astra par Codex, ou Gemini) regarde la vidéo entière avec le son + toutes les planches + les mesures, avec le
    référentiel métier (skill metier-video) et le catalogue de presets, et rend une analyse de pro :
    structure, liste des plans, rythme, techniques de motion avec courbes et durées, typo, couleurs,
    son, sous-titres, leviers social, ce qui fait « pro », et la recette pour le refaire chez nous.
 Sortie : inspiration.md (lisible), inspiration.json, mesures.json, planche-cles.jpg, frames/ (planches).
-Coût : ~0,2 à 1 $ selon la durée, affiché et écrit dans inspiration.json.
+Coût : compris dans l'abonnement ChatGPT (Codex), ou ~0,2 à 1 $ (Gemini), affiché et écrit dans inspiration.json.
 """
 import argparse, glob, json, os, re, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE)
-import fetch_video, gemini_review as gr
+import fetch_video, gemini_review as gr, moteur_ia as ia
 
 METIER = os.path.join(ROOT, "skills", "metier-video", "SKILL.md")
 CATALOG = os.path.join(ROOT, "library", "CATALOG.md")
@@ -63,8 +64,8 @@ def probe(v):
 
 def mesures(v, d, info):
     m = {"video": info}
-    r = run([os.path.join(HERE, "hf"), "measure", "cuts", v], timeout=900)
     try:
+        r = run(["bash", os.path.join(HERE, "hf"), "measure", "cuts", v], timeout=900)
         cuts = json.loads(r.stdout[r.stdout.index("{"):])
         shots = cuts.get("shots", [])
         m["plans"] = {"nombre": len(shots), "duree_moyenne_s": round(info["duree_s"] / max(1, len(shots)), 2),
@@ -140,7 +141,7 @@ def planches(v, d, info):
     src, note = v, None
     total = info["duree_s"] * info["fps"]
     if total > MAX_FRAMES:
-        fps = max(2, int(MAX_FRAMES / info["duree_s"]))
+        fps = max(1, int(MAX_FRAMES / info["duree_s"]))
         src = os.path.join(d, f"cadence-{fps}.mp4")
         run(["ffmpeg", "-loglevel", "error", "-y", "-i", v, "-vf", f"fps={fps},scale=-2:540", "-an", src])
         note = f"vidéo longue : planches à {fps} i/s (une image sur {round(info['fps'] / fps, 1)})"
@@ -174,6 +175,8 @@ def messages(v, sheets, m, objectif, note):
                "4. Décris le rythme, chaque technique de motion (où, courbe, durée), la typo, les couleurs, le son, les sous-titres, les leviers social.\n"
                "5. Dis ce qui fait « pro », ce qu'on reprend (recette chez nous), ce qu'on évite, ce qu'on ne copie pas.\n"
                "6. Écris un brief suggéré, chiffré, pour notre vidéo.")
+    if v is None:
+        return [{"role": "system", "content": sysmsg}, {"role": "user", "content": [{"type": "text", "text": "\n\n".join(txt)}]}]
     content = [{"type": "text", "text": "\n\n".join(txt)},
                {"type": "video_url", "video_url": {"url": gr.b64(v, "video/mp4")}}]
     for i, s in enumerate(sheets, 1):
@@ -184,7 +187,7 @@ def messages(v, sheets, m, objectif, note):
 def rapport(a, m, meta, info):
     L = [f"# Analyse de référence : {info.get('titre')}", "",
          f"Source : {info.get('source')} · {info.get('plateforme')} · {info.get('auteur') or ''}  ",
-         f"Modèle : `{meta['model']}` · coût {meta['cout_usd']} $ · {meta['date']}", "",
+         f"Modèle : `{meta['model']}` · coût {meta['cout']} · {meta['date']}" + (f" · {ia.message_son(meta['son_entendu'])}" if "son_entendu" in meta else ""), "",
          f"> {a['resume']}", "", f"Genre : {a['genre']} · public : {a['public_vise']}", "", "## Mesures", "",
          f"- Format : {m['video']['largeur']}x{m['video']['hauteur']}, {m['video']['fps']} i/s, {m['video']['duree_s']} s"]
     p = m.get("plans", {})
@@ -229,52 +232,61 @@ def rapport(a, m, meta, info):
     return "\n".join(L)
 
 
+def ecrire(an, meta, d, m, info):
+    meta = {"date": time.strftime("%Y-%m-%d %H:%M"), **meta}
+    an["meta"] = meta; an["source"] = info
+    json.dump(an, open(os.path.join(d, "inspiration.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    open(os.path.join(d, "inspiration.md"), "w", encoding="utf-8").write(rapport(an, m, meta, info))
+    print(f"4/4 analyse {meta['moteur']} : {len(an['plans'])} plans décrits, {len(an['motion'])} techniques, "
+          f"{len(an['a_reprendre'])} choses à reprendre · {meta['cout']}"
+          + (f" · {ia.message_son(meta['son_entendu'])}" if "son_entendu" in meta else "") + f"\n-> {d}/inspiration.md")
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("source")
+    ap = argparse.ArgumentParser(); ap.add_argument("source", nargs="?")
     ap.add_argument("--objectif", default=""); ap.add_argument("--out")
-    ap.add_argument("--model", default="google/gemini-4-neon"); ap.add_argument("--effort", default="high")
+    ap.add_argument("--moteur", choices=ia.MOTEURS, default="auto")
+    ap.add_argument("--model", help="défaut : le modèle du moteur"); ap.add_argument("--effort", default="high")
     ap.add_argument("--cookies-navigateur", dest="cookies"); ap.add_argument("--sans-ia", action="store_true")
+    ap.add_argument("--terminer", metavar="DOSSIER", help="moteur natif : valide natif/resultat.json et écrit l'analyse")
     a = ap.parse_args()
+    if a.terminer:
+        an, meta = ia.finir_natif(os.path.join(a.terminer, "natif"))
+        lire = lambda f: json.load(open(os.path.join(a.terminer, f), encoding="utf-8"))
+        p = lire("natif/parametres.json")
+        ecrire(an, {**meta, "planches": p["planches"]}, a.terminer, lire("mesures.json"), p["info"]); return
+    if not a.source:
+        ap.error("donne un lien ou un fichier")
 
     d, v, info = fetch_video.fetch(a.source, a.out, a.cookies)
     print(f"1/4 vidéo : {v}")
     pv = probe(v); info.update(pv)
     m = mesures(v, d, pv)
     m["palette"] = palette_et_cles(v, d, pv)
-    json.dump(m, open(os.path.join(d, "mesures.json"), "w"), ensure_ascii=False, indent=1)
+    json.dump(m, open(os.path.join(d, "mesures.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     p = m.get("plans", {})
     print(f"2/4 mesures : {p.get('nombre', '?')} plans, {p.get('duree_moyenne_s', '?')} s/plan, "
           f"{m.get('musique', {}).get('bpm', '?')} BPM, {m.get('loudness_lufs')} LUFS")
     fdir, note = planches(v, d, pv)
     sheets = sorted(glob.glob(os.path.join(fdir, "sheets", "planche_*.jpg")))
-    print(f"3/4 planches : {len(sheets)}" + (f" ({note})" if note else ""))
+    print(f"3/4 planches : {len(sheets)}" + (f" ({note})" if note else ""), flush=True)
     if a.sans_ia:
         print(f"--sans-ia : mesures et planches dans {d}"); return
-    k = gr.cle()
-    if not k:
-        sys.exit("Clé OPENROUTER_API_KEY absente : /video-keys (trousseau). Mesures et planches sont prêtes dans " + d)
-    with tempfile.TemporaryDirectory() as tmp:
-        px = gr.proxy(v, tmp)
-        msgs = messages(px, sheets, m, a.objectif, note)
-    import requests
-    t0 = time.time()
-    r = requests.post("https://openrouter.ai/api/v1/chat/completions", timeout=1200,
-                      headers={"Authorization": "Bearer " + k, "Content-Type": "application/json", "X-Title": "video-toolbox"},
-                      json={"model": a.model, "messages": msgs, "reasoning": {"effort": a.effort}, "usage": {"include": True},
-                            "response_format": {"type": "json_schema", "json_schema": {"name": "analyse", "strict": True, "schema": SCHEMA}}})
-    if r.status_code != 200:
-        sys.exit(f"OpenRouter {r.status_code} : {r.text[:400]}")
-    data = r.json()
-    txt = re.sub(r"^```(?:json)?|```$", "", data["choices"][0]["message"]["content"].strip(), flags=re.M)
-    an = json.loads(txt)
-    u = data.get("usage", {})
-    meta = {"model": data.get("model", a.model), "date": time.strftime("%Y-%m-%d %H:%M"), "cout_usd": round(u.get("cost", 0) or 0, 4),
-            "duree_s": round(time.time() - t0, 1), "planches": len(sheets)}
-    an["meta"] = meta; an["source"] = info
-    json.dump(an, open(os.path.join(d, "inspiration.json"), "w"), ensure_ascii=False, indent=1)
-    open(os.path.join(d, "inspiration.md"), "w", encoding="utf-8").write(rapport(an, m, meta, info))
-    print(f"4/4 analyse Gemini : {len(an['plans'])} plans décrits, {len(an['motion'])} techniques, "
-          f"{len(an['a_reprendre'])} choses à reprendre · {meta['cout_usd']} $ · {meta['duree_s']} s\n-> {d}/inspiration.md")
+    moteur, exe = ia.choisir(a.moteur, gr.cle)
+    if moteur == "gemini":
+        with tempfile.TemporaryDirectory() as tmp:
+            msgs = messages(gr.proxy(v, tmp), sheets, m, a.objectif, note)
+    else:   # Codex lit les fichiers : le texte suffit
+        msgs = messages(None, sheets, m, a.objectif, note)
+    if moteur == "natif":
+        natif = os.path.join(os.path.abspath(str(d)), "natif"); os.makedirs(natif, exist_ok=True)
+        json.dump({"planches": len(sheets), "info": info}, open(os.path.join(natif, "parametres.json"), "w", encoding="utf-8"), ensure_ascii=False, default=str)
+        ia.preparer_natif(v, sheets, ia.texte(msgs), SCHEMA, natif, "inspire.py", d); return
+    if moteur == "codex":
+        an, meta = ia.analyser_codex(exe, v, sheets, ia.texte(msgs), SCHEMA, a.effort, a.model)
+    else:
+        an, meta = ia.analyser_gemini(msgs, SCHEMA, "analyse", gr.cle(), a.effort, a.model)
+    ecrire(an, {**meta, "planches": len(sheets)}, d, m, info)
 
 
 if __name__ == "__main__":

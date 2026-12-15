@@ -46,7 +46,7 @@ Compte utile déjà connecté (`connecte: true`, ou ses outils sont dans la sess
 Page absente ou échec → dire de taper `/mcp`, choisir X, puis « Authenticate ». Vérifier avec `doctor.py --json --comptes` avant de dire « Connecté ✅ ».
 
 ### La clé
-Seulement si la personne a choisi « Créer des vidéos avec l'IA », ou plus tard, au premier `/video-inspire` ou `/video-review`.
+Dans Codex, ou si Codex 0.177.3+ est connecté sur cet ordinateur : GPT-6.3 Astra regarde les vidéos, pas de clé à demander pour `/video-inspire` et `/video-review`. Sinon, seulement si la personne a choisi « Créer des vidéos avec l'IA », ou plus tard, au premier `/video-inspire` ou `/video-review`.
 « Dernière chose : une clé, pour que l'IA puisse regarder tes vidéos et te conseiller. Compte 0,2 à 1 $ par vidéo, seulement quand tu t'en sers. » Boutons : **J'ajoute la clé** / **Plus tard (conseillé)**.
 Lancer `bash "$P/scripts/run" keys_ui.py` en arrière-plan. « Une page s'ouvre : suis les 3 étapes, puis reviens ici. » Boutons : **C'est fait** / **Aucune page ne s'ouvre** (donner l'adresse affichée).
 Vérifier avec `doctor.py --cles` : `valide` → « Ta clé marche ✅ » ; `refusée` → « Cette clé ne marche pas. Crées-en une nouvelle et recolle-la dans la page. »
@@ -68,7 +68,7 @@ C'est tout. Remplir `~/.video-toolbox/MEMORY.md` (créé par `bash "$P/scripts/r
 L'essai échoue → réparer d'abord, sans montrer l'erreur brute.
 
 ## Fin
-« 🎉 Tout est prêt. Redémarre Claude Code, puis tape `/video-new` et décris ta vidéo. »
+« 🎉 Tout est prêt. Redémarre Claude Code, puis tape `/video-new` et décris ta vidéo. » (Codex : « Ouvre une nouvelle conversation, écris video-new et décris ta vidéo. »)
 Ce redémarrage est nécessaire une fois, juste après l'installation : sans lui, les comptes et les commandes `/video-…` ne marchent pas. « Mon idée » avec un compte → le demander avant : « Redémarre Claude Code, puis tape `/video-start`. On reprend ici. »
 
 ## Règles

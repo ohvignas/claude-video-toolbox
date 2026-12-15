@@ -1,6 +1,6 @@
 {
   "name": "video-toolbox",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "description": "La salle de montage vidéo complète dans Claude Code : HyperFrames, ElevenLabs, OpenRouter, HeyGen, treg, FFmpeg. Style guide par client, dossier projet rangé, mémoire, choix de modèle IA avec prix et classement, contrôle qualité mesuré.",
   "author": {
     "name": "ohvignas"
@@ -21,6 +21,6 @@
   "license": "MIT",
   "homepage": "https://github.com/ohvignas/claude-video-toolbox",
   "repository": "https://github.com/ohvignas/claude-video-toolbox",
-  "privacyPolicyUrl": "https://github.com/ohvignas/claude-video-toolbox#-licences-et-confidentialit%C3%A9",
+  "privacyPolicyUrl": "https://github.com/ohvignas/claude-video-toolbox#confidentialite",
   "icon": ".claude-plugin/icon.png"
 }

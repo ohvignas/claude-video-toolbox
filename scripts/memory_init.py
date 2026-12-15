@@ -21,8 +21,11 @@ if new or "statut: à remplir" in mem:
            "Démarrage pas terminé : dès le premier message, propose-lui `/video-start` (comptes, clés, mémoire, premier projet). S'il a déjà une demande précise, traite-la d'abord.")
 else:
     models = (HOME / "models.md").read_text() if (HOME / "models.md").exists() else ""
-    models = extrait(models, 800, HOME / "models.md")
-    mem = extrait(mem, MAX - len(logic) - len(models), HOME / "MEMORY.md")
+    avant, titre, choix = models.partition("## Mes choix")
+    if titre: models = titre + choix.rstrip() + "\n\n" + avant   # les choix passés d'abord : s'il faut couper, c'est le classement
+    place = MAX - len(logic)   # la mémoire passe d'abord, les modèles prennent le reste (800 au moins)
+    models = extrait(models, max(800, place - len(mem)), HOME / "models.md")
+    mem = extrait(mem, place - len(models), HOME / "MEMORY.md")
     ctx = (f"video-toolbox — mémoire de l'utilisateur ({HOME}/MEMORY.md). Applique-la à toute tâche vidéo ; "
            f"mets-la à jour quand l'utilisateur exprime une préférence durable.\n\n{mem}\n\n--- models.md (extrait) ---\n{models}")
 ctx = logic + "\n\n" + ctx

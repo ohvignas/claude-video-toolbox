@@ -21,6 +21,17 @@ class Doctor(unittest.TestCase):
                 with mock.patch.object(doctor, "sortie", return_value=v):
                     self.assertEqual(doctor.outil(o, "mac")["ok"], attendu, v)
 
+    def test_blender_hors_du_path(self):
+        """Blender dans Applications (sans commande « blender ») est trouvé ; absent partout, il est signalé."""
+        o = next(o for o in doctor.DEP["outils"] if o["id"] == "blender")
+        with mock.patch.object(doctor.shutil, "which", return_value=None):
+            with mock.patch.dict(os.environ, {"BLENDER_EXE": sys.executable}):
+                r = doctor.outil(o, "mac")
+                self.assertTrue(r["ok"]); self.assertEqual(r["detail"], sys.executable)
+            with mock.patch.object(doctor, "blender", return_value=None):
+                r = doctor.outil(o, "mac")
+                self.assertFalse(r["ok"]); self.assertIn("absent", r["detail"])
+
     def test_comptes(self):
         txt = ("plugin:video-toolbox:openrouter: https://mcp.openrouter.ai/mcp (HTTP) - ! Needs authentication\n"
                "claude.ai HeyGen: https://mcp.heygen.com/mcp (HTTP) - ✔ Connected\n"

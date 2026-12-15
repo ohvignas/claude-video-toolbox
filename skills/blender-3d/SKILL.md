@@ -6,8 +6,9 @@ description: Construire modèles, costumes, props et rendus 3D via Blender headl
 # Blender par script
 
 ```bash
-blender -b --factory-startup -P build.py          # construit + exporte
-blender -b scene.blend -E CYCLES -o //out/f_#### -a   # rendu séquence
+B="$(python3 "${CLAUDE_PLUGIN_ROOT}/skills/blender-core/scripts/run_in_blender.py" --which)"   # marche même si « blender » n'est pas dans le PATH
+"$B" -b --factory-startup -P build.py          # construit + exporte
+"$B" -b scene.blend -E CYCLES -o //out/f_#### -a   # rendu séquence
 ```
 Workflow : script → export GLB (`bpy.ops.export_scene.gltf(filepath=..., export_format='GLB')`) → rendu d'une planche (face, 3/4, profil, dos, variantes) → **la regarder soi-même**, corriger 2 fois max. Juger « à taille téléphone ».
 

@@ -34,9 +34,23 @@ def num(v):
     return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
 
 
+def blender():
+    """Blender installé depuis le site officiel n'est pas dans le PATH : même recherche que le lanceur des skills Blender."""
+    try:
+        f = HERE.parent / "skills" / "blender-core" / "scripts" / "run_in_blender.py"
+        spec = importlib.util.spec_from_file_location("run_in_blender", f)
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        return m.find_blender()
+    except Exception:
+        return None
+
+
 def outil(o, s):
     absents = [b for b in [o["id"], *o.get("aussi", [])] if not shutil.which(b)]
-    ok, detail = not absents, ("absent : " + ", ".join(absents) if absents else "")
+    trouve = blender() if absents == ["blender"] else None
+    if trouve:
+        absents = []
+    ok, detail = not absents, ("absent : " + ", ".join(absents) if absents else trouve or "")
     if ok and o.get("min"):
         m = re.search(r"\d+\.\d+\.\d+", sortie([o["id"], "--version"]))
         ok = bool(m) and num(m.group()) >= num(o["min"])

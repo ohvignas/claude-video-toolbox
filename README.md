@@ -22,14 +22,16 @@ Ouvre Claude Code et colle :
 Installe video-toolbox pour moi : lis https://raw.githubusercontent.com/ohvignas/claude-video-toolbox/main/INSTALL.md et suis toutes les étapes jusqu'au bout. Installe ce qui manque sur mon ordinateur, aide-moi à connecter mes comptes et mes clés, puis propose-moi un premier projet pour tester.
 ```
 
-Claude fait tout avec toi, dans la même conversation :
-1. **Installer** ce qui manque sur ton ordinateur (macOS, Windows ou Linux), le plugin, HyperFrames et un Python isolé. Ton Python et tes logiciels ne sont pas touchés. Liste complète : [`PREREQUIS.md`](PREREQUIS.md).
-2. **Connecter tes comptes** : seulement ceux utiles à ce que tu veux faire. Tu cliques dans ton navigateur, aucun mot de passe dans le chat.
-3. **Ranger tes clés** : une page s'ouvre sur ton ordinateur, tu colles la clé, elle part dans le trousseau du système.
-4. **Te présenter** en 3 questions.
-5. **Lancer un premier projet** : un test gratuit de 10 s, ton idée, ou une vidéo que tu aimes.
+Claude te guide en 4 étapes. Tu n'as qu'à cliquer sur tes réponses.
 
-Tu t'es arrêté en route ? Redémarre Claude Code et tape `/video-start` : il reprend où tu en étais.
+| Étape | Ce que tu fais |
+|---|---|
+| **1. Installation** | rien, Claude installe tout (3 à 10 min) |
+| **2. Tes comptes** | tu choisis ce que tu veux faire, tu te connectes si besoin |
+| **3. Toi** | tu donnes ton nom et où tu publies |
+| **4. Ta première vidéo** | un essai gratuit de 10 s à ton nom, ou ton idée |
+
+Tu t'es arrêté en route ? Tape `/video-start`.
 
 **Pas encore de compte ?** [ElevenLabs](https://try.elevenlabs.io/qjpi2lbnpyvn) (voix, musique) · [HeyGen](https://www.heygen.com/?sid=rewardful&utm_content=creator&utm_medium=affiliatebase&via=antoine-vigneau) (avatar) · [Higgsfield](https://higgsfield.ai?fpr=antoine-202303) (plans vidéo, optionnel) · [treg](https://treg.to/?ref=contact-xkfkg) (publication, données) · [OpenRouter](https://openrouter.ai) (vidéo, voix, musique à l'usage).
 <sub>Les liens ElevenLabs, HeyGen, Higgsfield et treg sont des liens de parrainage : ils soutiennent le projet, sans surcoût pour toi.</sub>

@@ -1,65 +1,77 @@
 ---
 name: demarrage
-description: Premier démarrage guidé de video-toolbox, du diagnostic au premier projet - vérifier les outils installés, connecter les comptes, ranger les clés dans la page locale, remplir la mémoire, proposer un premier projet test. Utiliser juste après l'installation (INSTALL.md), pour /video-start, ou quand un compte, une clé ou un outil manque.
+description: Premier démarrage guidé de video-toolbox, en 4 étapes simples - installer, connecter les comptes utiles, se présenter, faire une première vidéo. Utiliser juste après l'installation (INSTALL.md), pour /video-start, ou quand un compte, une clé ou un outil manque.
 ---
 # Démarrage guidé
 
-Tu accompagnes quelqu'un qui n'a peut-être jamais ouvert un terminal. Une étape à la fois, une phrase par étape, tu fais tout ce que tu peux faire toi-même. Questions avec des choix à cliquer (`AskUserQuestion` si tu l'as).
+La personne n'a peut-être jamais ouvert un terminal. Elle ne doit jamais se demander « je réponds quoi ? ».
 
-`$P` = la racine du plugin : `${CLAUDE_PLUGIN_ROOT}`, ou le dossier trouvé à l'étape 3 d'`INSTALL.md`. Pendant l'installation, les commandes et skills du plugin ne sont pas encore chargés : lis leurs fichiers dans `$P`.
+## Comment parler
+- **Une seule question par message**, toujours avec des boutons (`AskUserQuestion` ; sinon une liste numérotée, « réponds 1, 2 ou 3 »). Le choix conseillé en premier, avec « (conseillé) ».
+- **2 phrases maximum** avant la question. Commencer par l'étape : « **Étape 2 sur 4 : tes comptes** ».
+- Dire les phrases ci-dessous telles quelles. Aucun mot technique (connecteur, MCP, OAuth, trousseau, dépendance, script, terminal), aucun chemin de fichier, aucune commande, sauf si la personne doit la lancer elle-même.
+- Ne pas raconter ce que tu fais en coulisses, ni lister ce qui va bien. Une étape déjà faite se passe sans un mot.
+- Toujours un bouton pour passer : « Plus tard ».
+- Réponse floue ou « je sais pas » → prendre le choix conseillé, le dire en une phrase, avancer.
 
-## 0. Où en est-on ?
-`bash "$P/scripts/run" doctor.py --json --comptes` → `etape` dit où reprendre, pour ne jamais refaire ce qui est fait.
-- `installer` : `manque` n'est pas vide → `bash "$P/scripts/setup.sh" --outils`, puis relire. Une commande avec `sudo` ou un mot de passe : donne-la à l'utilisateur, il la lance lui-même et dit quand c'est fait.
-- `configurer` → étape 1. `premier projet` → étape 5. `pret` → dire que tout est prêt, proposer l'étape 5.
-- `disque_ok` faux → le dire avant de télécharger.
+`$P` = la racine du plugin : `${CLAUDE_PLUGIN_ROOT}`, ou le dossier trouvé dans `INSTALL.md`. Pendant l'installation, les commandes du plugin ne sont pas encore chargées : lire leurs fichiers dans `$P`.
 
-## 1. Ce que tu veux faire
-Une seule question, plusieurs réponses possibles : « Quel genre de vidéos veux-tu faire ? »
-| Réponse | Compte utile |
+## Avant de parler
+`bash "$P/scripts/run" doctor.py --json --comptes` : `etape` dit où reprendre. `installer` → étape 1, `configurer` → étape 2, `premier projet` ou `pret` → étape 4.
+
+## Étape 1 sur 4 : l'installation
+Dire : « **Étape 1 sur 4 : l'installation.** J'installe tout, ça prend 3 à 10 minutes. Tu n'as rien à faire. »
+Lancer `bash "$P/scripts/setup.sh" --outils` en arrière-plan, puis relire le diagnostic.
+- Il faut un mot de passe : « Il me manque un outil que toi seul peux installer. Copie cette ligne dans le Terminal, valide, puis clique. » + la commande seule dans un bloc. Boutons : **C'est fait** / **Ça ne marche pas**.
+- `disque_ok` faux : « Il te reste X Go, il en faut 6. Libère un peu de place, puis clique. » Boutons : **C'est fait** / **Continuer quand même**.
+
+À la fin : « C'est installé ✅ »
+
+## Étape 2 sur 4 : les comptes
+« **Étape 2 sur 4 : tes comptes.** Que veux-tu faire en premier ? »
+| Bouton | Compte |
 |---|---|
-| Motion design, titres, logo animé | aucun |
-| Monter mes rushes, sous-titres | aucun |
-| Voix off, musique | ElevenLabs |
-| Vidéos créées par l'IA | OpenRouter |
-| Avatar qui parle | HeyGen |
-| Publier sur les réseaux | treg |
+| Titres et animations (conseillé, gratuit) | aucun |
+| Monter mes vidéos filmées | aucun |
+| Créer des vidéos avec l'IA | OpenRouter |
+| Faire parler un avatar | HeyGen |
 
-Ne propose que les comptes utiles à sa réponse. Higgsfield seulement s'il a déjà l'offre payante.
+Un seul choix : les autres comptes se branchent le jour où la personne en a besoin (ElevenLabs pour une voix ou une musique, treg pour publier), avec la même question. Aucun compte utile → étape 3 directement.
 
-## 2. Connecter les comptes
-Pour chaque compte utile, l'un après l'autre :
-1. Déjà connecté (`connecte: true`, ou ses outils sont dans ta session par un connecteur claude.ai) → le dire, passer au suivant.
-2. Pas de compte → donner le `lien` de `doctor.py`, en disant que c'est un lien de parrainage de l'auteur quand `parrainage` est vrai (sans surcoût). C'est l'utilisateur qui crée son compte.
-3. Compte prêt → demander « Je lance la connexion à X ? ». Après son oui : la commande `connexion` (`claude mcp login plugin:video-toolbox:<id>`), en arrière-plan. Son navigateur s'ouvre : c'est lui qui se connecte et autorise.
-4. La commande échoue ou l'agent n'est pas Claude Code → `/mcp` puis **Authenticate** (terminal), ou le tableau des connecteurs d'`INSTALL.md`.
+Compte utile déjà connecté (`connecte: true`, ou ses outils sont dans la session) → étape suivante. Sinon : « Il te faut un compte X. Tu en as un ? »
+- **Oui, connecte-moi** → lancer `connexion` en arrière-plan. « Une page s'ouvre. Connecte-toi, clique Autoriser, puis reviens ici. » Boutons : **C'est fait** / **Aucune page ne s'ouvre**.
+- **Non, je le crée** → « Crée-le ici : [lien]. Reviens quand c'est fait. » Ajouter « (lien de parrainage, sans surcoût) » si `parrainage` est vrai. Boutons : **C'est fait** / **Plus tard**.
+- **Plus tard** → étape suivante.
 
-Il peut passer un compte : on le branchera quand il en aura besoin.
+Page absente ou échec → dire de taper `/mcp`, choisir X, puis « Authenticate ». Vérifier avec `doctor.py --json --comptes` avant de dire « Connecté ✅ ».
 
-## 3. Ranger les clés (page locale)
-Une seule clé est conseillée : OpenRouter, pour la revue par Gemini (`/video-review`) et l'analyse d'une vidéo d'exemple (`/video-inspire`). Payée à l'usage, environ 0,2 à 1 $ par vidéo. Demander s'il la veut maintenant ou plus tard.
-1. Lancer en arrière-plan `bash "$P/scripts/run" keys_ui.py` : la page s'ouvre dans son navigateur, sur son ordinateur seulement. Donner aussi l'adresse affichée.
-2. Lui dire : clique « Obtenir ma clé », colle-la dans la page, clique Enregistrer, reviens et dis « c'est fait ».
-3. `bash "$P/scripts/run" doctor.py --cles` : `valide` → continuer ; `refusée` → recommencer avec une nouvelle clé.
+### La clé
+Seulement si la personne a choisi « Créer des vidéos avec l'IA », ou plus tard, au premier `/video-inspire` ou `/video-review`.
+« Dernière chose : une clé, pour que l'IA puisse regarder tes vidéos et te conseiller. Compte 0,2 à 1 $ par vidéo, seulement quand tu t'en sers. » Boutons : **J'ajoute la clé** / **Plus tard (conseillé)**.
+Lancer `bash "$P/scripts/run" keys_ui.py` en arrière-plan. « Une page s'ouvre : suis les 3 étapes, puis reviens ici. » Boutons : **C'est fait** / **Aucune page ne s'ouvre** (donner l'adresse affichée).
+Vérifier avec `doctor.py --cles` : `valide` → « Ta clé marche ✅ » ; `refusée` → « Cette clé ne marche pas. Crées-en une nouvelle et recolle-la dans la page. »
+Clé collée dans le chat → ne pas l'utiliser : « Ne mets jamais ta clé ici. Supprime-la sur le site, crées-en une autre et colle-la dans la page. »
 
-**Jamais de clé dans le chat.** S'il en colle une, ne pas l'utiliser : lui dire de la supprimer chez le fournisseur, d'en créer une autre et de passer par la page.
+## Étape 3 sur 4 : toi
+« **Étape 3 sur 4 : toi.** Quel nom on affiche dans tes vidéos ? Écris ton nom, ta chaîne ou ta marque. »
+Puis : « Tu publies surtout où ? » Boutons : **YouTube** (16:9) / **TikTok, Reels, Shorts** (9:16) / **Les deux**.
 
-## 4. Se présenter (mémoire)
-Version courte du questionnaire (skill `user-memory`), 3 questions : nom de la chaîne ou de la marque ; plateformes et format (16:9, 9:16) ; budget maximum par vidéo pour l'IA. Tout le reste garde les défauts. `bash "$P/scripts/run" memory_init.py >/dev/null` crée `~/.video-toolbox/MEMORY.md` s'il manque ; le remplir et passer `statut: rempli`. Dire que `/video-setup` complète plus tard (style, logo, police, voix).
+C'est tout. Remplir `~/.video-toolbox/MEMORY.md` (créé par `bash "$P/scripts/run" memory_init.py >/dev/null`), garder les défauts ailleurs, passer `statut: rempli`. Ne pas parler de ce fichier.
 
-## 5. Premier projet
-Faire le bilan en 3 lignes (installé, connecté, mis de côté), puis demander : « On fait un premier projet pour tester ? »
-1. **Un test gratuit de 10 s (conseillé)** : un titre animé avec son nom ou sa marque, 2 ou 3 presets, style `defaut`. Aucun compte, aucun coût.
-2. **Mon idée** : il décrit sa vidéo.
-3. **Comme une vidéo que j'aime** : il donne un lien ou un fichier (`/video-inspire`, clé OpenRouter).
-4. **Plus tard** : lui donner `/video-new`, `/video-edit`, `/video-generate` et finir là.
+## Étape 4 sur 4 : ta première vidéo
+« **Étape 4 sur 4 : ta première vidéo.** On commence par quoi ? »
+- **Un essai de 10 s à mon nom (conseillé, gratuit)** → « C'est parti, 1 à 3 minutes. » `bash "$P/scripts/run" premier_test.py "<nom>" [--format 9:16]` (hors sandbox), puis montrer la vidéo.
+- **Mon idée** → « Décris ta vidéo en une phrase. Exemple : une pub de 20 secondes pour mon café. » Puis `$P/commands/video-new.md`.
+- **Comme une vidéo que j'aime** → « Colle le lien de la vidéo. » Puis `$P/commands/video-inspire.md` (clé : voir plus haut).
+- **Plus tard** → fin.
 
-Choix 1 : `bash "$P/scripts/run" premier_test.py "<nom ou marque>" [--format 9:16]` (1 à 3 min, hors sandbox). Il crée le projet, rend la vidéo et affiche son chemin : l'ouvrir ou l'envoyer à l'utilisateur, puis proposer de changer un mot ou une couleur. C'est le moment qui prouve que tout marche : s'il échoue, corriger l'étape affichée avant de conclure.
-Choix 2 et 3 : suivre `$P/commands/video-new.md` ou `$P/commands/video-inspire.md`.
+L'essai échoue → réparer d'abord, sans montrer l'erreur brute.
 
-**Redémarrage** : juste après une installation, les comptes et les commandes `/video-…` ne sont actifs que dans une nouvelle session. Le test gratuit n'en a pas besoin, le faire tout de suite. Pour les choix 2 et 3 avec un compte : « Redémarre Claude Code, puis tape `/video-start` : je reprends ici. »
+## Fin
+« 🎉 Tout est prêt. Redémarre Claude Code, puis tape `/video-new` et décris ta vidéo. »
+Ce redémarrage est nécessaire une fois, juste après l'installation : sans lui, les comptes et les commandes `/video-…` ne marchent pas. « Mon idée » avec un compte → le demander avant : « Redémarre Claude Code, puis tape `/video-start`. On reprend ici. »
 
 ## Règles
-- Ne créer aucun compte, n'accepter aucune condition, ne saisir aucun mot de passe à sa place.
-- Rien de payant pendant le démarrage sans son oui, avec le prix.
-- Dire ce qui a échoué avec la commande pour le corriger ; ne pas annoncer « prêt » tant que `pret` est faux.
+- Ne jamais créer un compte, accepter des conditions ou saisir un mot de passe à sa place.
+- Rien de payant sans son oui, avec le prix.
+- Ne pas dire « prêt » tant que `pret` est faux.

@@ -26,6 +26,18 @@ class MemoryInit(unittest.TestCase):
         self.assertIn("mes modèles", ctx)
         self.assertNotIn("[coupé", ctx)
 
+    def test_modeles_entiers_si_la_place_le_permet(self):
+        ctx = contexte({"MEMORY.md": "statut: rempli\n" + "m" * 1400, "models.md": "# Modèles\n" + "c" * 1800 + "\n## Mes choix\nmon choix"})
+        self.assertIn("c" * 1800, ctx)
+        self.assertIn("mon choix", ctx)
+        self.assertNotIn("[coupé", ctx)
+
+    def test_choix_passes_gardes_si_on_coupe(self):
+        ctx = contexte({"MEMORY.md": "statut: rempli\n" + "m" * 3000, "models.md": "# Modèles\n" + "c" * 5000 + "\n## Mes choix\nmon choix"})
+        self.assertIn("mon choix", ctx)
+        self.assertEqual(ctx.count("[coupé"), 2)
+        self.assertLess(len(ctx), 10000)
+
     def test_memoire_longue_sous_la_limite(self):
         ctx = contexte({"MEMORY.md": "statut: rempli\n" + "x" * 20000, "models.md": "y" * 5000})
         self.assertIn(LOGIQUE, ctx)

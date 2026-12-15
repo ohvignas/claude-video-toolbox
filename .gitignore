@@ -9,3 +9,11 @@ tests/render/*/assets/
 tests/render/*/style/
 library/.styles/
 tests/render/*/.hyperframes/
+# Secrets : jamais dans le dépôt (clés au trousseau via /video-keys)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets*
+credentials*

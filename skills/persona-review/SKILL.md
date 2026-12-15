@@ -10,9 +10,10 @@ description: Revue qualité d'une vidéo par un client exigeant, image par image
 1. **Persona** (agent `video-persona`, une fois par vidéo) : le client qui paie (nom, rôle, marque, ce qu'il attend pour ce prix, ses références, ce qui le fait refuser la livraison) + le spectateur cible (plateforme, patience en s, ce qu'il doit retenir). Sources citées (`PROJET.md`, `STYLE.md`, brief) ; le reste marqué `hypothèse`.
 2. **Planches** : `${CLAUDE_PLUGIN_ROOT}/scripts/run frames.py <film.mp4>` → toutes les images sur des planches numérotées (n° + timecode), une clé pleine résolution toutes les 2 s, coupes et flashs détectés en pleine résolution, transitions listées. `frames.json` est l'index.
 3. **Critique** (agent `video-critic`, contexte neuf) : joue le client, parcourt **toutes** les planches dans l'ordre, ouvre les clés et les pics, écoute le son par la mesure. Constats `V-n` avec n° d'image.
-4. **Note** (agent `video-scorer`, contexte neuf, n'a ni construit ni critiqué) : 10 dimensions /10 avec preuve, note globale = la plus faible, verdict prix.
-5. **Plan de correction** : le constructeur (jamais le critique ni le noteur) corrige les `V-n` par gravité, rerend (`--workers 1`, un rendu à la fois), relance `/video-qa`.
-6. Retour à 2 sur le nouveau rendu. Arrêt : cible atteinte sur **chaque** dimension + verdict prix « oui » ; ou plafond d'itérations ; ou `BLOQUÉ` honnête.
+4. **Panel pro IA** (`scripts/gemini_review.py`, grille `grille-pro.md`) : Gemini regarde la vidéo **entière avec le son**, puis toutes les planches, et note 17 lignes au nom de quatre métiers : client, chef monteur (durée des plans, raccords, montage son, structure), réalisateur / DA (cohérence visuelle, cadrage, transitions, langage graphique, finition), social media (accroche 1,5 s, rétention, son coupé, zones sûres, appel à l'action). Notes sur la **qualité** (8 = pro solide accepté sans retouche), constats `G-n` avec timecode et correction chiffrée. C'est le seul relecteur qui entend le son et voit le mouvement réel. Chaque bloquant et majeur est vérifié à l'image avant correction.
+5. **Note** (agent `video-scorer`, contexte neuf, n'a ni construit ni critiqué) : 10 dimensions /10 avec preuve, note globale = la plus faible, verdict prix.
+6. **Plan de correction** : le constructeur (jamais le critique ni le noteur) corrige les `V-n` et `G-n` par gravité, rerend (`--workers 1`, un rendu à la fois), relance `/video-qa`.
+7. Retour à 2 sur le nouveau rendu. Arrêt : cible atteinte sur **chaque** ligne des deux grilles (noteur et panel IA) + deux verdicts prix « oui » ; ou plafond d'itérations ; ou `BLOQUÉ` honnête.
 
 ## Grille (/10 chacune)
 | # | Dimension | Preuve type |
@@ -50,6 +51,9 @@ Gravité : **bloquant** (refus de livraison : faute, flash, texte illisible, log
   persona.md
   iteration-1/ critique.md  notes.md  corrections.md  (planches dans 4-controle/revue-<film>/)
   iteration-2/ ...
+4-controle/revue-ia/
+  iter-N/ review.md  review.json (notes, constats G-n, coût)   frames/ proxy
+  corrections.md
   synthese.md   tableau des notes par itération, constats restants, statut honnête
 ```
 Modèles : `templates/` à côté de ce fichier.

@@ -45,7 +45,7 @@ Une seule fois au départ : installer, brancher tes comptes (`/mcp`), remplir ta
 | *« ok, le 2e »* | génère les plans, la voix, la musique, monte tout avec titres animés | un premier rendu |
 | *« le logo plus gros, coupe à 18 s »* | corrige | la version 2 |
 | `/video-qa` | un relecteur indépendant mesure tout : images figées, mouvement, son | un tableau ✅ / ❌ chiffré |
-| `/video-review --prix 10000` | un client exigeant regarde **chaque image**, note 10 critères /10 avec preuve, puis la vidéo est corrigée et revue | 8/10 minimum partout, et « oui, je paie ce prix » |
+| `/video-review --prix 10000` | un client exigeant regarde **chaque image**, puis un panel pro IA (Gemini voit la vidéo entière **avec le son** : client, chef monteur, réalisateur, social media) note 17 critères /10 avec preuve ; la vidéo est corrigée et revue | 8/10 minimum partout, et « oui, je paie ce prix » |
 | `/video-export vertical` | encode au bon format, volume à −14 LUFS | `pub-cafe_9x16.mp4` |
 | `/video-publish tiktok instagram` | prépare titres et descriptions, attend ton **oui** pour chaque réseau | les liens publiés |
 
@@ -137,7 +137,7 @@ flowchart LR
 
 ---
 
-## ⌨️ Les 12 commandes
+## ⌨️ Les 13 commandes
 
 | Commande | À quoi ça sert |
 |---|---|
@@ -148,7 +148,8 @@ flowchart LR
 | `/video-generate` | créer une vidéo sans tournage, avec l'IA |
 | `/video-models` | voir les meilleurs modèles IA du moment, avec prix et classement |
 | `/video-qa` | contrôler la vidéo avec des mesures |
-| `/video-review` | revue client image par image, notée /10, corrigée jusqu'à 8/10 et au prix visé |
+| `/video-inspire` | colle un lien (YouTube, Instagram, X, TikTok, Facebook…) ou une vidéo : analyse pro image par image + Gemini, et la recette pour faire pareil |
+| `/video-review` | revue client image par image + panel pro IA (vidéo entière avec le son), notée /10, corrigée jusqu'à 8/10 et au prix visé |
 | `/video-export` | exporter pour YouTube, vertical, X, GIF ou master |
 | `/video-publish` | publier sur les réseaux |
 | `/video-keys` | ranger une clé dans le trousseau (rarement utile) |

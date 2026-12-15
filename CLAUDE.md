@@ -35,11 +35,13 @@ Projet courant : `projet.py current`. Les scripts écrivent seuls au bon endroit
 | Son | ElevenLabs ; rythme : `beats.py` |
 | 3D, image | Blender, rembg, Real-ESRGAN |
 | Contrôler | `motion-qa`, `scripts/hf check`, agent `video-reviewer` |
-| Revue qualité client | `/video-review` : persona client, critique image par image (`frames.py`), note /10, boucle jusqu'à 8/10 et au prix visé |
+| Analyser une vidéo de référence | `/video-inspire <lien|fichier>` : yt-dlp (YouTube, Instagram, X, TikTok, Facebook…), mesures, image par image, Gemini, recette chez nous (`inspire.py`) |
+| Référentiel métier | skill `metier-video` : termes et repères chiffrés de monteur, réalisateur, motion designer, social media |
+| Revue qualité client | `/video-review` : persona client, critique image par image (`frames.py`), note /10, panel pro IA (Gemini voit la vidéo entière avec le son : client, monteur, réalisateur, social media, `gemini_review.py`), boucle jusqu'à 8/10 et au prix visé |
 | Exporter, publier | `export.sh` (FFmpeg), treg |
 
 ## 3. Le déroulé
-style guide → brief chiffré → horloge (`timing.json`) → construire → captures + 1 tour de correction → `scripts/hf check` → `scripts/hf preview` (l'utilisateur regarde) → rendu brouillon → `/video-qa` → rendu final → `/video-review` (≥ 8/10, prix justifié) → `/video-export` → `/video-publish`.
+style guide → vidéo de référence (`/video-inspire`) → brief chiffré → horloge (`timing.json`) → construire → captures + 1 tour de correction → `scripts/hf check` → `scripts/hf preview` (l'utilisateur regarde) → rendu brouillon → `/video-qa` → rendu final → `/video-review` (≥ 8/10, prix justifié) → `/video-export` → `/video-publish`.
 CLI HyperFrames : toujours `scripts/hf <commande>` (lanceur du plugin officiel, télémétrie coupée), jamais `npx hyperframes` dans un projet.
 
 ## 4. Règles d'or
@@ -53,4 +55,4 @@ CLI HyperFrames : toujours `scripts/hf <commande>` (lanceur du plugin officiel, 
 - Mémoire : `~/.video-toolbox/MEMORY.md` (profil, formats, budget, liste des styles). La relire, la tenir à jour.
 
 ## 5. Commandes
-`/video-setup` `/video-style` `/video-new` `/video-edit` `/video-generate` `/video-models` `/video-qa` `/video-review` `/video-export` `/video-publish` `/video-keys` `/video-update`
+`/video-setup` `/video-style` `/video-new` `/video-inspire` `/video-edit` `/video-generate` `/video-models` `/video-qa` `/video-review` `/video-export` `/video-publish` `/video-keys` `/video-update`

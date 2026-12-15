@@ -30,7 +30,7 @@ description: Point d'entrée montage / motion design vidéo dans Claude Code. Ut
 4. Génération payante → `model-selection` d'abord, choix de l'utilisateur, coût affiché.
 
 ## Commandes
-`/video-setup` mémoire · `/video-style` style guide · `/video-keys` clés · `/video-new` créer · `/video-edit` monter des rushes · `/video-generate` générer sans tournage · `/video-models` modèles IA · `/video-qa` contrôle · `/video-review` revue client image par image, notée /10 · `/video-export` livrer · `/video-publish` mettre en ligne · `/video-update` mettre à jour la stack
+`/video-setup` mémoire · `/video-style` style guide · `/video-keys` clés · `/video-new` créer · `/video-inspire` analyser une vidéo de référence (lien ou fichier) · `/video-edit` monter des rushes · `/video-generate` générer sans tournage · `/video-models` modèles IA · `/video-qa` contrôle · `/video-review` revue client image par image, notée /10 · `/video-export` livrer · `/video-publish` mettre en ligne · `/video-update` mettre à jour la stack
 
 ## Règles d'or
 1. L'horloge d'abord (timing / voix off / beats), tout en dérive.
@@ -38,5 +38,5 @@ description: Point d'entrée montage / motion design vidéo dans Claude Code. Ut
 3. Mesurer le mouvement, pas des images fixes (`/video-qa`).
 4. Fini = vidéo complète rendue + chaque contrôle chiffré + notes de version.
 5. Le relecteur n'est jamais le constructeur (agent `video-reviewer`).
-6. Avant livraison : `/video-review` (skill `persona-review`), 8/10 minimum sur chaque dimension et verdict prix OUI.
+6. Avant livraison : `/video-review` (skill `persona-review`) : critique image par image + panel pro IA Gemini (vidéo entière avec le son), 8/10 minimum sur chaque ligne et verdict prix OUI.
 6. Itérer en effort Medium, construire en High.

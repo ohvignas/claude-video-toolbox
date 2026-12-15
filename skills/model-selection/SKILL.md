@@ -22,9 +22,9 @@ Higgsfield : prix dans le catalogue https://docs.higgsfield.ai/docs/models.md. H
 
 ## 3. Classement (rafraîchir si le cache a plus de 7 jours)
 Lire les classements publics par vote humain à l'aveugle (récupérer la page, extraire top 10 et scores) :
-- Vidéo : https://artificialanalysis.ai/text-to-video/arena?tab=leaderboard et https://artificialanalysis.ai/image-to-video/arena?tab=leaderboard
-- Image : https://artificialanalysis.ai/text-to-image/arena?tab=leaderboard
-- Secours : https://lmarena.ai/leaderboard
+- Vidéo (avec audio par défaut, le noter) : https://artificialanalysis.ai/video/leaderboard/text-to-video et https://artificialanalysis.ai/video/leaderboard/image-to-video
+- Image : https://artificialanalysis.ai/image/leaderboard/text-to-image
+- Secours : https://arena.ai/leaderboard/video/text-to-video, https://arena.ai/leaderboard/video/image-to-video, https://arena.ai/leaderboard/image/text-to-image (ex-lmarena ; scores non comparables à ceux d'Artificial Analysis : ne pas mélanger les deux sources dans un même classement)
 Écrire dans `models.md` > « Classement en cache » : date, source, rang, modèle, score. Si une page ne se lit pas, le dire et utiliser le cache en précisant sa date.
 
 ## 4. Proposer, l'utilisateur choisit

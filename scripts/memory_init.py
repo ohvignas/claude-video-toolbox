@@ -11,17 +11,21 @@ try:
 except OSError as e:
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": f"video-toolbox : mémoire indisponible ({e})."}})); raise SystemExit(0)
 mem = (HOME / "MEMORY.md").read_text()
+# Logique du plugin (CLAUDE.md du plugin : pas chargé tout seul par Claude Code), toujours transmise en entier
+logic = TPL.parent.parent / "CLAUDE.md"
+logic = logic.read_text(encoding="utf-8") if logic.exists() else ""
+MAX = 8500   # Claude Code n'injecte qu'un aperçu au-delà de 10 000 caractères ; le reste sert aux messages ajoutés plus bas
+def extrait(txt, n, f): return txt if len(txt) <= n else f"{txt[:max(n, 0)]}\n[coupé : lire la suite dans {f}]"
 if new or "statut: à remplir" in mem:
     ctx = (f"video-toolbox : mémoire utilisateur {'créée' if new else 'présente'} dans {HOME}, pas encore remplie. "
            "Démarrage pas terminé : dès le premier message, propose-lui `/video-start` (comptes, clés, mémoire, premier projet). S'il a déjà une demande précise, traite-la d'abord.")
 else:
     models = (HOME / "models.md").read_text() if (HOME / "models.md").exists() else ""
+    models = extrait(models, 800, HOME / "models.md")
+    mem = extrait(mem, MAX - len(logic) - len(models), HOME / "MEMORY.md")
     ctx = (f"video-toolbox — mémoire de l'utilisateur ({HOME}/MEMORY.md). Applique-la à toute tâche vidéo ; "
-           f"mets-la à jour quand l'utilisateur exprime une préférence durable.\n\n{mem[:6000]}\n\n--- models.md (extrait) ---\n{models[:2000]}")
-# Logique du plugin (CLAUDE.md du plugin : pas chargé tout seul par Claude Code)
-logic = (TPL.parent.parent / "CLAUDE.md")
-if logic.exists():
-    ctx = logic.read_text(encoding="utf-8")[:4000] + "\n\n" + ctx
+           f"mets-la à jour quand l'utilisateur exprime une préférence durable.\n\n{mem}\n\n--- models.md (extrait) ---\n{models}")
+ctx = logic + "\n\n" + ctx
 # Plug and play : première installation lancée seule, en arrière-plan
 setup = TPL.parent.parent / "scripts" / "setup.sh"
 log, lock = HOME / "setup.log", HOME / "setup.running"

@@ -45,6 +45,7 @@ Une seule fois au départ : installer, brancher tes comptes (`/mcp`), remplir ta
 | *« ok, le 2e »* | génère les plans, la voix, la musique, monte tout avec titres animés | un premier rendu |
 | *« le logo plus gros, coupe à 18 s »* | corrige | la version 2 |
 | `/video-qa` | un relecteur indépendant mesure tout : images figées, mouvement, son | un tableau ✅ / ❌ chiffré |
+| `/video-review --prix 10000` | un client exigeant regarde **chaque image**, note 10 critères /10 avec preuve, puis la vidéo est corrigée et revue | 8/10 minimum partout, et « oui, je paie ce prix » |
 | `/video-export vertical` | encode au bon format, volume à −14 LUFS | `pub-cafe_9x16.mp4` |
 | `/video-publish tiktok instagram` | prépare titres et descriptions, attend ton **oui** pour chaque réseau | les liens publiés |
 
@@ -65,10 +66,10 @@ Copie un prompt, colle-le dans ton agent, regarde-le faire chaque étape.
 | Démo | Format | Ce que ça montre | Coût typique |
 |---|---|---|---|
 | [SaaS IA en motion design](examples/01-saas-motion.md) | 20 s · 16:9 | 100 % motion design : 11 presets, voix, QA | 0 à 0,50 € |
-| [Film institutionnel](examples/02-institutionnel.md) | 60 s · 16:9 | plans vidéo IA (OpenRouter) + 15 presets : titres, bandeaux, chiffres, 3D | 2 à 8 € |
-| [Short avec ton clone HeyGen](examples/03-short-avatar-actu-ia.md) | 35 s · 9:16 | veille IA sourcée, avatar, 12 presets, sous-titres mot à mot | crédits HeyGen |
+| [Film institutionnel](examples/02-institutionnel.md) | 58 s · 16:9 | plans vidéo IA (OpenRouter) + 15 presets : titres, bandeaux, chiffres, 3D | 2 à 8 € |
+| [Short avec ton clone HeyGen](examples/03-short-avatar-actu-ia.md) | 30 s · 9:16 | veille IA sourcée, avatar, 12 presets, sous-titres mot à mot | crédits HeyGen |
 
-Les 3 démos sont montées avec la bibliothèque de presets et le style de chaque client (`orbit`, `helio`, `ma-chaine`), puis validées par un relecteur indépendant (chiffres dans chaque `DEMO.md`).
+Les 3 démos sont montées avec la bibliothèque de presets et le style de chaque client (`orbit`, `helio`, `ma-chaine`), puis passées en revue client `/video-review --prix 10000` : un client exigeant regarde chaque image, note 10 critères /10 avec preuve, et la vidéo est corrigée jusqu'à **8/10 partout** et « oui, je paie 10 000 € » (Orbit 4 → 8, Helio 5 → 8, short 4 → 8 ; tableaux dans chaque `DEMO.md`).
 
 Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGen, Higgsfield, OpenRouter…), te montre les modèles avec leurs prix, et c'est toi qui choisis. Ça marche avec Claude Code, et aussi avec Codex, Gemini CLI ou Cursor ([INSTALL.md](INSTALL.md#autre-agent-codex-gemini-cli-cursor)).
 
@@ -136,7 +137,7 @@ flowchart LR
 
 ---
 
-## ⌨️ Les 11 commandes
+## ⌨️ Les 12 commandes
 
 | Commande | À quoi ça sert |
 |---|---|
@@ -147,6 +148,7 @@ flowchart LR
 | `/video-generate` | créer une vidéo sans tournage, avec l'IA |
 | `/video-models` | voir les meilleurs modèles IA du moment, avec prix et classement |
 | `/video-qa` | contrôler la vidéo avec des mesures |
+| `/video-review` | revue client image par image, notée /10, corrigée jusqu'à 8/10 et au prix visé |
 | `/video-export` | exporter pour YouTube, vertical, X, GIF ou master |
 | `/video-publish` | publier sur les réseaux |
 | `/video-keys` | ranger une clé dans le trousseau (rarement utile) |

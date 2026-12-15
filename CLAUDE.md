@@ -35,15 +35,16 @@ Projet courant : `projet.py current`. Les scripts écrivent seuls au bon endroit
 | Son | ElevenLabs ; rythme : `beats.py` |
 | 3D, image | Blender, rembg, Real-ESRGAN |
 | Contrôler | `motion-qa`, `scripts/hf check`, agent `video-reviewer` |
+| Revue qualité client | `/video-review` : persona client, critique image par image (`frames.py`), note /10, boucle jusqu'à 8/10 et au prix visé |
 | Exporter, publier | `export.sh` (FFmpeg), treg |
 
 ## 3. Le déroulé
-style guide → brief chiffré → horloge (`timing.json`) → construire → captures + 1 tour de correction → `scripts/hf check` → `scripts/hf preview` (l'utilisateur regarde) → rendu brouillon → `/video-qa` → rendu final → `/video-export` → `/video-publish`.
+style guide → brief chiffré → horloge (`timing.json`) → construire → captures + 1 tour de correction → `scripts/hf check` → `scripts/hf preview` (l'utilisateur regarde) → rendu brouillon → `/video-qa` → rendu final → `/video-review` (≥ 8/10, prix justifié) → `/video-export` → `/video-publish`.
 CLI HyperFrames : toujours `scripts/hf <commande>` (lanceur du plugin officiel, télémétrie coupée), jamais `npx hyperframes` dans un projet.
 
 ## 4. Règles d'or
 - Des chiffres, pas des adjectifs : durées en s, tailles en px, amortissement 1.0 / 0.8 / 0.5.
-- Fini = export + QA chiffrée PASS (conformité au style comprise) + `PROJET.md` à jour. Le relecteur n'est jamais celui qui a construit.
+- Fini = export + QA chiffrée PASS (conformité au style comprise) + revue persona ≥ 8/10 sur chaque dimension + `PROJET.md` à jour. Le relecteur n'est jamais celui qui a construit.
 - Génération payante : montrer modèles, prix, classement ; l'utilisateur choisit.
 - Publication : récapitulatif, un « oui » par plateforme, privé par défaut.
 - Jamais de clé dans le chat ou un fichier : connecteurs par compte (`/mcp`), sinon `/video-keys` (trousseau).
@@ -52,4 +53,4 @@ CLI HyperFrames : toujours `scripts/hf <commande>` (lanceur du plugin officiel, 
 - Mémoire : `~/.video-toolbox/MEMORY.md` (profil, formats, budget, liste des styles). La relire, la tenir à jour.
 
 ## 5. Commandes
-`/video-setup` `/video-style` `/video-new` `/video-edit` `/video-generate` `/video-models` `/video-qa` `/video-export` `/video-publish` `/video-keys` `/video-update`
+`/video-setup` `/video-style` `/video-new` `/video-edit` `/video-generate` `/video-models` `/video-qa` `/video-review` `/video-export` `/video-publish` `/video-keys` `/video-update`

@@ -36,3 +36,6 @@ Non copiés : mcp-for-blender (GPL-3.0, lancé via uvx chez l'utilisateur). Conn
 ## Code repris dans la bibliothèque de presets
 - `library/core.js` : pictogrammes Lucide 0.460.0 ← lucide-icons/lucide (ISC, https://lucide.dev/license)
 - `library/assets/hdri/studio_small_09_1k.hdr` : HDRI studio_small_09 ← Poly Haven (CC0, https://polyhaven.com/a/studio_small_09)
+
+## Méthode adaptée
+- `skills/persona-review`, `agents/video-persona.md`, `agents/video-critic.md`, `agents/video-scorer.md` : boucle persona → test → critique → note /10 → correction, adaptée à la vidéo ← ohvignas/persona-loop @ 6a49ba4 (MIT, ILLITH SAS)

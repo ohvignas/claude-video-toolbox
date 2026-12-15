@@ -37,40 +37,6 @@ Ensuite : redémarre Claude Code → tape `/mcp` pour brancher tes comptes → t
 
 Une seule fois au départ : installer, brancher tes comptes (`/mcp`), remplir ta mémoire (`/video-setup`). Ensuite, à chaque vidéo, ces 6 étapes.
 
-### Exemple : une pub de 20 s en vertical
-
-| Tu tapes | Claude fait | Tu obtiens |
-|---|---|---|
-| `/video-generate pub 20 s pour mon café, vertical` | applique le style « Café Lumière », écrit le script et la liste des plans, te montre 5 modèles IA avec **prix et classement** | tu choisis le modèle |
-| *« ok, le 2e »* | génère les plans, la voix, la musique, monte tout avec titres animés | un premier rendu |
-| *« le logo plus gros, coupe à 18 s »* | corrige | la version 2 |
-| `/video-qa` | un relecteur indépendant mesure tout : images figées, mouvement, son | un tableau ✅ / ❌ chiffré |
-| `/video-review --prix 10000` | un client exigeant regarde **chaque image**, puis un panel pro IA (Gemini voit la vidéo entière **avec le son** : client, chef monteur, réalisateur, social media) note 17 critères /10 avec preuve ; la vidéo est corrigée et revue | 8/10 minimum partout, et « oui, je paie ce prix » |
-| `/video-export vertical` | encode au bon format, volume à −14 LUFS | `pub-cafe_9x16.mp4` |
-| `/video-publish tiktok instagram` | prépare titres et descriptions, attend ton **oui** pour chaque réseau | les liens publiés |
-
----
-
-## 🎬 3 démos en 1 prompt
-
-Copie un prompt, colle-le dans ton agent, regarde-le faire chaque étape.
-
-<p align="center">
-  <img src="examples/rendus/01-saas-motion/demo.gif" alt="Démo Orbit : motion design SaaS monté avec les presets" width="49%">
-  <img src="examples/rendus/02-institutionnel/demo.gif" alt="Démo Helio Énergie : film institutionnel avec plans IA et presets" width="49%">
-</p>
-<p align="center">
-  <img src="examples/rendus/03-short-avatar/demo.gif" alt="Démo short 9:16 avec avatar HeyGen et presets" width="220">
-</p>
-
-| Démo | Format | Ce que ça montre | Coût typique |
-|---|---|---|---|
-| [SaaS IA en motion design](examples/01-saas-motion.md) | 20 s · 16:9 | 100 % motion design : 11 presets, voix, QA | 0 à 0,50 € |
-| [Film institutionnel](examples/02-institutionnel.md) | 58 s · 16:9 | plans vidéo IA (OpenRouter) + 15 presets : titres, bandeaux, chiffres, 3D | 2 à 8 € |
-| [Short avec ton clone HeyGen](examples/03-short-avatar-actu-ia.md) | 30 s · 9:16 | veille IA sourcée, avatar, 12 presets, sous-titres mot à mot | crédits HeyGen |
-
-Les 3 démos sont montées avec la bibliothèque de presets et le style de chaque client (`orbit`, `helio`, `ma-chaine`), puis passées en revue client `/video-review --prix 10000` : un client exigeant regarde chaque image, note 10 critères /10 avec preuve, et la vidéo est corrigée jusqu'à **8/10 partout** et « oui, je paie 10 000 € » (Orbit 4 → 8, Helio 5 → 8, short 4 → 8 ; tableaux dans chaque `DEMO.md`).
-
 Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGen, Higgsfield, OpenRouter…), te montre les modèles avec leurs prix, et c'est toi qui choisis. Ça marche avec Claude Code, et aussi avec Codex, Gemini CLI ou Cursor ([INSTALL.md](INSTALL.md#autre-agent-codex-gemini-cli-cursor)).
 
 ## 🎨 Un style guide par client

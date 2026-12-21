@@ -8,6 +8,7 @@ Un style guide = la charte d'un client ou d'une marque (couleurs, polices, logo,
 - Logo, police, couleur, jingle, voix donnés par l'utilisateur → `style.py add <style> <fichier>` (pas `1-sources/`).
 - `style.py apply <style>` copie le style dans `3-montage/style/` : tout s'en sert, rien en dur.
 
+Mise à jour auto chaque jour (`maj_auto.sh`) ; option absente → `/video-update`.
 Premier lancement ou outil, compte, clé qui manque → `/video-start` (skill `demarrage`) ; prérequis par système : `PREREQUIS.md` (tiré de `dependances.json`).
 
 ## 1. Chaque vidéo = un dossier projet
@@ -36,6 +37,7 @@ Projet courant : `projet.py current`. Les scripts écrivent seuls au bon endroit
 | Générer des plans | OpenRouter (Higgsfield en option), avatar HeyGen |
 | Son | ElevenLabs ; rythme : `beats.py` |
 | 3D, image | Blender, rembg, Real-ESRGAN |
+| Rendre | `/video-render` (`rendu.py` : plan, brouillon, final, master, overlay, 4k, batch), `perf_lint.py` avant |
 | Contrôler | `motion-qa`, `scripts/hf check`, agent `video-reviewer` |
 | Analyser une vidéo de référence | `/video-inspire <lien|fichier>` : yt-dlp (YouTube, Instagram, X, TikTok, Facebook…), mesures, image par image, IA avec le son, recette chez nous (`inspire.py`) |
 | Référentiel métier | skill `metier-video` : termes et repères chiffrés de monteur, réalisateur, motion designer, social media |
@@ -44,7 +46,7 @@ Projet courant : `projet.py current`. Les scripts écrivent seuls au bon endroit
 | Exporter, publier | `export.sh` (FFmpeg), treg |
 
 ## 3. Le déroulé
-style guide → vidéo de référence (`/video-inspire`) → brief chiffré → horloge (`timing.json`) → construire → captures + 1 tour de correction → `scripts/hf check` → `scripts/hf preview` (l'utilisateur regarde) → rendu brouillon → `/video-qa` → rendu final → `/video-review` (≥ 8/10, prix justifié) → `/video-export` → `/video-publish`.
+style guide → vidéo de référence (`/video-inspire`) → brief chiffré → horloge (`timing.json`) → construire → captures + 1 tour de correction → `scripts/hf check` → `scripts/hf preview` (l'utilisateur regarde) → rendu brouillon (`/video-render plan|brouillon`) → `/video-qa` → rendu final → `/video-review` (≥ 8/10, prix justifié) → `/video-export` → `/video-publish`.
 CLI HyperFrames : toujours `scripts/hf <commande>` (lanceur du plugin officiel, télémétrie coupée), jamais `npx hyperframes` dans un projet.
 
 ## 4. Règles d'or
@@ -58,4 +60,4 @@ CLI HyperFrames : toujours `scripts/hf <commande>` (lanceur du plugin officiel, 
 - Mémoire : `~/.video-toolbox/MEMORY.md` (profil, formats, budget, liste des styles). La relire, la tenir à jour.
 
 ## 5. Commandes
-`/video-start` `/video-setup` `/video-style` `/video-new` `/video-inspire` `/video-edit` `/video-generate` `/video-models` `/video-qa` `/video-review` `/video-export` `/video-publish` `/video-keys` `/video-update`
+`/video-start` `/video-setup` `/video-style` `/video-new` `/video-inspire` `/video-edit` `/video-generate` `/video-models` `/video-render` `/video-qa` `/video-review` `/video-export` `/video-publish` `/video-keys` `/video-update`

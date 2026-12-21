@@ -41,7 +41,16 @@ Presets : pour titres, transitions, bandeaux, logo, données, fonds, partir du c
 
 ## Boucle de travail
 Rushes : couper et valider le montage parlé **avant** d'animer, sinon chaque coupe décale toutes les animations.
-1. Brief + horloge → 2. `${CLAUDE_PLUGIN_ROOT}/scripts/hf snapshot` aux instants QA, **un** tour de correction (cadrage, taille, focus) → 3. `${CLAUDE_PLUGIN_ROOT}/scripts/hf check --json` → 4. rendu `draft` → `/video-qa` → 5. rendu `delivery` → `/video-export`.
+1. Brief + horloge → 2. `${CLAUDE_PLUGIN_ROOT}/scripts/hf snapshot` aux instants QA, **un** tour de correction (cadrage, taille, focus) → 3. `${CLAUDE_PLUGIN_ROOT}/scripts/run perf_lint.py` puis `${CLAUDE_PLUGIN_ROOT}/scripts/hf check --json` → 4. `rendu.py plan --start … --end …` pour un plan retouché, `rendu.py brouillon` pour le film → `/video-qa` → 5. `rendu.py final` → `/video-export` (`/video-render` fait 4 et 5).
+
+## Vitesse de rendu (à respecter en écrivant)
+Le rendu capture chaque image dans Chrome : ce qui coûte à l'écran coûte × nombre d'images. Chiffres HyperFrames : une seule propriété CSS lourde a fait passer 300 images 1080p de 9,8 s à 25,0 s.
+- `backdrop-filter` : 3 au plus dans le film, jamais animé plein cadre ; `filter: blur()` ≤ 20 px, et un fond flou statique = une image pré-rendue.
+- Pas de dizaines d'éléments ombrés (`box-shadow`) qui bougent en même temps : ombre sur le parent ou image.
+- Images à la taille d'affichage (≤ 3840 px de large pour du 1080p) ; vidéos sources en fichiers locaux, jamais pilotées par `play()`/`currentTime`, animer un `div` qui les enveloppe.
+- Un seul `@font-face` par police, à la racine. Carton sans timeline : `data-no-timeline` sur la racine (sinon ~45 s d'attente par rendu).
+- Flou de mouvement : `data-motion-blur="on"` sur la racine (`-shutter 240` subtil, `720` + `-samples 64` fort), seulement pour la livraison ; il coûte 1,5 à 3× le rendu. Les brouillons le coupent (`rendu.py brouillon`).
+- Variantes (prénom, prix, langue, format) : `data-composition-variables` + `rendu.py batch`, jamais une copie de la composition par variante (référence `render-export/references/hyperframes-rendu.md` §4).
 
 ## Fini (à mettre dans le brief)
 > Fini = la vidéo complète est rendue, chaque contrôle passe avec son chiffre, les notes de version sont écrites. Rendu raté, police manquante, timeout = obstacle ordinaire : corrige et continue. Stop seulement pour un asset que seul l'utilisateur peut fournir.

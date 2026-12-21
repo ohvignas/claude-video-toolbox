@@ -9,6 +9,8 @@ créée: {{DATE}}
 
 ## Projets
 dossier_projets: défaut
+mise_a_jour_auto: oui
+<!-- oui = chaque jour, en arrière-plan : dernière version de HyperFrames, du plugin et des dépendances. non = seulement avec /video-update. -->
 <!-- défaut = ~/Movies/Projets video (Mac) ou ~/Videos/Projets video. Mettre un chemin pour changer. -->
 
 ## Formats habituels

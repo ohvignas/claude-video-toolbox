@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Hook SessionStart : crée la mémoire utilisateur au premier lancement et l'injecte dans le contexte."""
-import json, os, pathlib, datetime
+import json, os, pathlib, datetime, re
 HOME = pathlib.Path(os.environ.get("VIDEO_TOOLBOX_HOME", pathlib.Path.home() / ".video-toolbox"))
 TPL = pathlib.Path(__file__).resolve().parent.parent / "templates" / "memory"
 new = not (HOME / "MEMORY.md").exists()
@@ -58,6 +58,26 @@ try:
     age = (datetime.date.today() - datetime.date.fromisoformat(lu.read_text().strip())).days if lu.exists() else None
 except ValueError:
     age = None
-if (age is None or age > 14) and not lock.exists():
-    ctx += f"\n\nvideo-toolbox : stack pas mise à jour depuis {'jamais' if age is None else str(age) + ' jours'}. Propose `/video-update` une fois, à un moment calme."
+# Mise à jour automatique (HyperFrames = dernière CLI, plugin, dépendances) : en arrière-plan, au plus une fois par 24 h
+auto = os.environ.get("VIDEO_TOOLBOX_AUTO_UPDATE", "1") != "0" and not re.search(r"^mise_a_jour_auto:\s*(non|no|off|0)", (HOME / "MEMORY.md").read_text(), re.M | re.I)
+etat = HOME / "maj.json"
+try:
+    e = json.loads(etat.read_text()) if etat.exists() else {}
+    if e.get("change") and not e.get("annonce"):
+        h, v = e.get("hyperframes", {}), e.get("video_toolbox", {})
+        ctx += (f"\n\nvideo-toolbox : mise à jour automatique faite ({e.get('date')}) : HyperFrames {h.get('avant') or 'aucun'} → {h.get('apres')}, "
+                f"video-toolbox {v.get('avant') or '?'} → {v.get('apres')}. Dis-le en une ligne à l'utilisateur, et que les nouveaux skills ne sont chargés qu'après un redémarrage de Claude Code.")
+        e["annonce"] = True; etat.write_text(json.dumps(e, ensure_ascii=False, indent=1))
+except (OSError, ValueError):
+    pass
+maj = TPL.parent.parent / "scripts" / "maj_auto.sh"
+if auto and (HOME / "venv").exists() and not lock.exists() and maj.exists():
+    import subprocess
+    try:
+        subprocess.Popen(["bash", "-c", f'bash "{maj}" >> "{HOME / "maj.log"}" 2>&1'],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        pass
+elif not auto and (age is None or age > 14) and not lock.exists():
+    ctx += f"\n\nvideo-toolbox : stack pas mise à jour depuis {'jamais' if age is None else str(age) + ' jours'} (mise à jour automatique coupée). Propose `/video-update` une fois, à un moment calme."
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": ctx}}))

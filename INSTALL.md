@@ -25,7 +25,7 @@ claude plugin install video-toolbox@video-toolbox
 P=$(ls -d "$HOME"/.claude/plugins/cache/video-toolbox/video-toolbox/*/ | sort -V | tail -1); P="${P%/}"
 bash "$P/scripts/setup.sh" --outils
 ```
-Compte 3 à 10 min : lance-le en arrière-plan. Il installe les outils système manquants, crée le Python isolé `~/.video-toolbox/venv` (le Python de l'utilisateur n'est pas touché), installe le plugin officiel HyperFrames et le navigateur de rendu, puis affiche un bilan. Chaque ligne `--` sans « (option) » est un manque : corrige-le et relance, jusqu'à ne plus lire « Il manque ».
+Compte 3 à 10 min : lance-le en arrière-plan. Il installe les outils système manquants, crée le Python isolé `~/.video-toolbox/venv` (le Python de l'utilisateur n'est pas touché), installe le plugin officiel HyperFrames et le navigateur de rendu, toujours en dernière version (HyperFrames compris), puis affiche un bilan. Ensuite tout se met à jour seul chaque jour (`scripts/maj_auto.sh`). Chaque ligne `--` sans « (option) » est un manque : corrige-le et relance, jusqu'à ne plus lire « Il manque ».
 
 ## 4. Guider l'utilisateur
 Ne t'arrête pas là. Dis « C'est installé ✅ », puis lis `$P/skills/demarrage/SKILL.md` et continue à l'étape 2 sur 4, dans cette même conversation, avec les phrases et les boutons qu'il donne.

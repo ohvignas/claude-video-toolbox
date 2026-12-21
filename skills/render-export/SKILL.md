@@ -6,12 +6,23 @@ description: Rendre la vidéo (HyperFrames) puis l'exporter pour YouTube, X, Ree
 # Rendu et export
 
 ## Rendu (HyperFrames)
-- Itération : `${CLAUDE_PLUGIN_ROOT}/scripts/hf render --quality draft -o out.mp4` (lanceur du plugin HyperFrames officiel ; jamais `npx hyperframes` dans le projet)
-- Final : `${CLAUDE_PLUGIN_ROOT}/scripts/hf render --quality delivery -o out.mp4`
-- Vérifier : fichier non vide, `ffprobe` donne la durée et la taille attendues, regarder des images décodées.
+Toujours `${CLAUDE_PLUGIN_ROOT}/scripts/run rendu.py <profil>` depuis le projet (choisit les flags, retire ceux que la CLI installée ne connaît pas, vérifie durée, taille et nombre d'images, range dans `3-montage/renders/`, journalise le temps de rendu dans `4-controle/rendus.jsonl`). Référence complète (flags, vitesse, formats, variables, erreurs, éditeur) : `references/hyperframes-rendu.md`.
+
+| Besoin | Profil |
+|---|---|
+| Vérifier un plan | `plan --start 12 --end 15` (sinon `scripts/hf snapshot --range 12,15 --frames 8`) |
+| Itérer | `brouillon` (draft, flou de mouvement coupé) |
+| Livrer | `final` (delivery, keyframe toutes les 2 s) ; `--net` pour texte fin/UI (PNG + 4:4:4, master seulement) |
+| Master montage | `master` (ProRes 422 HQ) |
+| Incrustation | `overlay` (WebM alpha) ou `alpha-mov` (ProRes 4444) |
+| Netteté 4K | `4k` (supersampling, ~4× plus lent) |
+| N variantes | `batch lignes.json` (variables de composition, `manifest.json`) |
+| GIF | `gif` |
+
+Avant le premier rendu : `scripts/run perf_lint.py` (ce qui rendra lent ou instable) puis `scripts/hf check --json`. Un rendu à la fois. Rendu lent : lire la ligne `compile · setup · capture · encode` et la référence §2. Rendu raté : référence §6. Rendus cloud (`hf cloud render`, `hf lambda render`) : payants, prix montré, l'utilisateur choisit.
 
 ## Export plateformes
-`bash ${CLAUDE_PLUGIN_ROOT}/scripts/export.sh out.mp4 x|youtube|vertical|gif|master` → encode puis mesure loudness et taille.
+`bash ${CLAUDE_PLUGIN_ROOT}/scripts/export.sh out.mp4 x|youtube|vertical|gif|master [--sans-meta]` → encode puis mesure loudness et taille. `--sans-meta` retire les métadonnées (dont `hyperframes_renderer`/`hyperframes_version`) quand le client ne veut aucune trace d'outil.
 | Cible | Réglages |
 |---|---|
 | X | H.264 High, yuv420p, ≤ 60 fps, AAC 192k, faststart |

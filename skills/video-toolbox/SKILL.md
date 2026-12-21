@@ -20,6 +20,7 @@ description: Point d'entrée montage / motion design vidéo dans Claude Code et 
 | Détourage, upscale | rembg, Real-ESRGAN | `rembg`, `real-esrgan` |
 | Musique → rythme | librosa | `librosa` |
 | Contrôle qualité | motion-qa, hyperframes check, claude-eyes | `motion-qa`, `eyes` |
+| Rendu (profils, vitesse, formats, variantes) | HyperFrames CLI + `rendu.py`, `perf_lint.py` | `render-export` (+ `references/hyperframes-rendu.md`) |
 | Encodage, export | FFmpeg | `ffmpeg`, `render-export` |
 | Publier | treg (YouTube, TikTok, Instagram, Facebook, LinkedIn) | `publish` |
 
@@ -32,7 +33,7 @@ Dans Codex : lire d'abord `AGENTS.md`, section « Dans Codex », à la racine du
 4. Génération payante → `model-selection` d'abord, choix de l'utilisateur, coût affiché.
 
 ## Commandes
-`/video-start` démarrage guidé · `/video-setup` mémoire · `/video-style` style guide · `/video-keys` clés · `/video-new` créer · `/video-inspire` analyser une vidéo de référence (lien ou fichier) · `/video-edit` monter des rushes · `/video-generate` générer sans tournage · `/video-models` modèles IA · `/video-qa` contrôle · `/video-review` revue client image par image, notée /10 · `/video-export` livrer · `/video-publish` mettre en ligne · `/video-update` mettre à jour la stack
+`/video-start` démarrage guidé · `/video-setup` mémoire · `/video-style` style guide · `/video-keys` clés · `/video-new` créer · `/video-inspire` analyser une vidéo de référence (lien ou fichier) · `/video-edit` monter des rushes · `/video-generate` générer sans tournage · `/video-models` modèles IA · `/video-qa` contrôle · `/video-render` rendre par profil (plan, brouillon, final, master, overlay, 4k, batch) · `/video-review` revue client image par image, notée /10 · `/video-export` livrer · `/video-publish` mettre en ligne · `/video-update` mettre à jour la stack
 
 ## Règles d'or
 1. L'horloge d'abord (timing / voix off / beats), tout en dérive.

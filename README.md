@@ -27,7 +27,7 @@ Claude te guide en 4 étapes. Tu n'as qu'à cliquer sur tes réponses.
 
 | Étape | Ce que tu fais |
 |---|---|
-| **1. Installation** | rien, Claude installe tout (3 à 10 min) |
+| **1. Installation** | rien, Claude installe tout en **dernière version** (3 à 10 min), puis le tient à jour seul chaque jour |
 | **2. Tes comptes** | tu choisis ce que tu veux faire, tu te connectes si besoin |
 | **3. Toi** | tu donnes ton nom et où tu publies |
 | **4. Ta première vidéo** | un essai gratuit de 10 s à ton nom, ou ton idée |
@@ -143,6 +143,7 @@ flowchart LR
 | `/video-edit` | monter tes rushes |
 | `/video-generate` | créer une vidéo sans tournage, avec l'IA |
 | `/video-models` | voir les meilleurs modèles IA du moment, avec prix et classement |
+| `/video-render` | rendre la vidéo : un plan, un brouillon, le final, un master, une incrustation transparente, la 4K ou une série de variantes, avec contrôle et chrono |
 | `/video-qa` | contrôler la vidéo avec des mesures |
 | `/video-inspire` | colle un lien (YouTube, Instagram, X, TikTok, Facebook…) ou une vidéo : analyse pro image par image avec le son, et la recette pour faire pareil |
 | `/video-review` | revue client image par image + panel pro IA (vidéo entière avec le son), notée /10, corrigée jusqu'à 8/10 et au prix visé |
@@ -179,7 +180,9 @@ Les connecteurs n'ont pas besoin de clé. Pour les rares scripts qui en demanden
 <details>
 <summary><b>🔄 Les mises à jour</b></summary>
 
-- **Toi** : `/video-update` met à jour le plugin, HyperFrames, les dépendances et le classement des modèles. Claude te le propose seul après 14 jours.
+- **Automatique, tous les jours** : à l'ouverture de Claude Code (ou Codex), le plugin installe en arrière-plan **la dernière version** de tout : HyperFrames (CLI et plugin officiel de HeyGen), video-toolbox lui-même, les dépendances Python et le navigateur de rendu. Une vérification par 24 h, sans te ralentir ; Claude te dit au démarrage suivant ce qui a changé (redémarre Claude Code pour charger les nouveaux skills). Journal : `~/.video-toolbox/maj.log`.
+- **Tout le monde sur la même version** : le plugin est construit et testé sur la dernière CLI HyperFrames. Si une option manque, c'est que ta copie n'est pas encore à jour : `/video-update` force la mise à jour tout de suite.
+- **Couper l'automatique** : écris `mise_a_jour_auto: non` dans `~/.video-toolbox/MEMORY.md` (ou `VIDEO_TOOLBOX_AUTO_UPDATE=0`) ; `/video-update` reste disponible à la main.
 - **Le dépôt** : chaque lundi, une GitHub Action récupère les dernières versions des skills officiels et ouvre une pull request.
 </details>
 
@@ -190,7 +193,7 @@ Les connecteurs n'ont pas besoin de clé. Pour les rares scripts qui en demanden
 claude plugin marketplace add ohvignas/claude-video-toolbox
 claude plugin install video-toolbox@video-toolbox
 ```
-Au premier lancement, les dépendances s'installent seules en arrière-plan (journal : `~/.video-toolbox/setup.log`). Prérequis par système : [`PREREQUIS.md`](PREREQUIS.md). Ensuite : `/video-start`.
+Au premier lancement, les dépendances s'installent seules en arrière-plan, **toujours en dernière version** (HyperFrames compris ; journal : `~/.video-toolbox/setup.log`), puis se mettent à jour seules chaque jour. Prérequis par système : [`PREREQUIS.md`](PREREQUIS.md). Ensuite : `/video-start`.
 </details>
 
 <details>

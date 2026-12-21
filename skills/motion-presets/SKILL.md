@@ -8,7 +8,7 @@ description: Bibliothèque de presets d'animation (titres, transitions, bandeaux
 Les presets sont dans `${CLAUDE_PLUGIN_ROOT}/library/`. Un preset = un fichier `library/presets/<id>.js`. Il prend couleurs, polices et mouvement du style du projet (`3-montage/style/`, voir `style-guide`) : rien n'est écrit en dur. Sans style client, le projet utilise `defaut` (livré).
 
 ## 1. Lire le catalogue
-Lire `library/CATALOG.md` (généré) : sommaire par catégorie, puis par preset l'id, l'effet en chiffres, l'usage, la durée, les réglages `data-…` et `◆` pour la 3D. Ne jamais citer de preset de mémoire : seuls les ids du catalogue existent.
+Lire `library/CATALOG.md` (généré) : sommaire par catégorie, puis par preset l'id, l'effet en chiffres, l'usage, la durée, les réglages `data-…` et `◆` pour la 3D. Ne jamais citer de preset de mémoire : seuls les ids du catalogue existent. Rien ne convient : chercher ensuite dans le registre HyperFrames (`${CLAUDE_PLUGIN_ROOT}/scripts/hf catalog --query "<effet>" --json`, puis `hf add <nom>`) avant d'écrire une animation à la main.
 
 ## 2. Proposer
 Pour chaque moment du brief (intro, titre, transition, chiffre, bandeau, logo, fin), proposer **2 ou 3 presets** du catalogue avec une phrase de différence chacun (« `x` : arrive d'un coup, 0,6 s ; `y` : lent, lumineux, 1,2 s »). L'utilisateur choisit ; s'il hésite : `${CLAUDE_PLUGIN_ROOT}/scripts/galerie` (§6). Le brief chiffré (`/video-new`) note l'id dans la colonne « preset » du tableau des plans. Pas de répétition : deux plans voisins n'ont pas le même preset ; viser des caractères différents.

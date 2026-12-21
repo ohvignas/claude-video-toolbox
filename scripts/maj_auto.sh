@@ -35,7 +35,9 @@ echo "HyperFrames installé : ${HF_AVANT:-aucun} ; dernière publiée : ${NPM_DE
 if command -v claude >/dev/null && [ -z "${CODEX_THREAD_ID:-}" ]; then
   claude plugin marketplace update video-toolbox >/dev/null 2>&1
   claude plugin update video-toolbox@video-toolbox 2>&1 | tail -1
-  claude plugin marketplace update hyperframes >/dev/null 2>&1
+  # marketplace d'abord (sinon `plugin update` compare avec un catalogue périmé), puis le plugin = la CLI
+  claude plugin marketplace update hyperframes 2>&1 | grep -v "LFS" | tail -1
+  claude plugin update hyperframes@hyperframes 2>&1 | tail -1
 fi
 if command -v codex >/dev/null && { [ -n "${CODEX_THREAD_ID:-}" ] || ! command -v claude >/dev/null; }; then
   codex plugin marketplace upgrade video-toolbox >/dev/null 2>&1

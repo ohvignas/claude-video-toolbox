@@ -4,7 +4,7 @@ description: Render stills, animation frames or previews in Blender Cycles, EEVE
 license: MIT
 metadata:
   author: blender-agent-skills
-  version: "2.0.0"
+  version: "2.1.1"
 ---
 
 # Render stills, frames and previews
@@ -24,6 +24,25 @@ Read `engine`, `device` for Cycles, `res`, `view`, `files` and `sec_per_image`. 
 | `CYCLES` | Final products, indirect light, reflections, glass and volumes | CPU works headlessly. GPU requests probe an actual supported backend, falling back to CPU. |
 | `BLENDER_EEVEE` | Fast previews, Shader to RGB, stylized animation | Needs graphics support even in the background. Check screen-dependent reflections and shadow stability in motion. |
 | `BLENDER_WORKBENCH` | Shape, playblasts and contact sheets | Requires a graphics context. It cannot certify the final material or lights. |
+
+## Without a usable GPU
+
+A Cycles GPU request falls back to CPU when the probe finds no supported backend. Read `device` on a proof before a long job.
+
+- Render one representative frame at final settings and multiply `sec_per_image` by the frame count. Report the estimate before starting a long CPU render.
+- Before sending work to another machine, farm or cloud service, show the user the expected time and cost and get their approval.
+- There, test about 10 consecutive frames first and estimate the full range again from them.
+- Send a packed copy saved under a new name (`bpy.ops.file.pack_all()`), never the original `.blend`. Check that linked libraries and caches travel with it. Keep API keys out of the scene, scripts and logs.
+
+## Inspect a detail at delivery scale
+
+For a close-up of a small region, render only that part of the existing camera view. Use the same engine, exposure and intended pixel dimensions as the final still. The example below renders the middle half on both axes at 1:1 scale.
+
+```bash
+python skills/blender-core/scripts/run_in_blender.py --blend shot.blend --tool render_batch -- --engine CYCLES --res 1920 1080 --percent 100 --samples 24 --frames 1 --region 0.25 0.25 0.75 0.75 --out //review/detail.png
+```
+
+`--region` takes normalized left, bottom, right and top coordinates from the lower left. It supports PNG, JPEG and single-layer EXR stills. Read `full_res` for the full frame and `res` for the first saved crop, here 960 × 540. The tool restores the previous render border. Allow extra space for filtering and denoising. Judge edge-dependent compositor effects in a full render.
 
 ## Choose settings from the image
 

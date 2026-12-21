@@ -2,29 +2,29 @@
 
 Skills copiés tels quels, licence d'origine dans chaque dossier (LICENSE.upstream). Mise à jour automatique chaque semaine (.github/workflows/sync-skills.yml) ou à la main : `bash scripts/sync_vendor.sh`.
 
-- `skills/elevenlabs-dubbing` ← elevenlabs/skills @ 19f67eb — MIT
-- `skills/elevenlabs-music` ← elevenlabs/skills @ 19f67eb — MIT
-- `skills/elevenlabs-sound-effects` ← elevenlabs/skills @ 19f67eb — MIT
-- `skills/elevenlabs-speech-to-text` ← elevenlabs/skills @ 19f67eb — MIT
-- `skills/elevenlabs-text-to-speech` ← elevenlabs/skills @ 19f67eb — MIT
-- `skills/elevenlabs-voice-changer` ← elevenlabs/skills @ 19f67eb — MIT
-- `skills/elevenlabs-voice-isolator` ← elevenlabs/skills @ 19f67eb — MIT
+- `skills/elevenlabs-dubbing` ← elevenlabs/skills @ 0b96c47 — MIT
+- `skills/elevenlabs-music` ← elevenlabs/skills @ 0b96c47 — MIT
+- `skills/elevenlabs-sound-effects` ← elevenlabs/skills @ 0b96c47 — MIT
+- `skills/elevenlabs-speech-to-text` ← elevenlabs/skills @ 0b96c47 — MIT
+- `skills/elevenlabs-text-to-speech` ← elevenlabs/skills @ 0b96c47 — MIT
+- `skills/elevenlabs-voice-changer` ← elevenlabs/skills @ 0b96c47 — MIT
+- `skills/elevenlabs-voice-isolator` ← elevenlabs/skills @ 0b96c47 — MIT
 - `skills/gsap-core` ← greensock/gsap-skills @ aed9cfd — MIT
 - `skills/gsap-timeline` ← greensock/gsap-skills @ aed9cfd — MIT
 - `skills/gsap-plugins` ← greensock/gsap-skills @ aed9cfd — MIT
 - `skills/gsap-utils` ← greensock/gsap-skills @ aed9cfd — MIT
 - `skills/gsap-performance` ← greensock/gsap-skills @ aed9cfd — MIT
-- `skills/blender-core` ← EL4CTEO/blender-skills @ ab56338 — MIT
-- `skills/blender-animation` ← EL4CTEO/blender-skills @ ab56338 — MIT
-- `skills/blender-character-rigging` ← EL4CTEO/blender-skills @ ab56338 — MIT
-- `skills/blender-clothing` ← EL4CTEO/blender-skills @ ab56338 — MIT
-- `skills/blender-export-pipelines` ← EL4CTEO/blender-skills @ ab56338 — MIT
-- `skills/blender-lighting-lookdev` ← EL4CTEO/blender-skills @ ab56338 — MIT
-- `skills/blender-pbr-materials` ← EL4CTEO/blender-skills @ ab56338 — MIT
-- `skills/blender-rendering` ← EL4CTEO/blender-skills @ ab56338 — MIT
-- `skills/blender-scene-setup` ← EL4CTEO/blender-skills @ ab56338 — MIT
-- `skills/blender-simulation` ← EL4CTEO/blender-skills @ ab56338 — MIT
-- `skills/blender-stylized-npr` ← EL4CTEO/blender-skills @ ab56338 — MIT
+- `skills/blender-core` ← EL4CTEO/blender-skills @ 164b01d — MIT
+- `skills/blender-animation` ← EL4CTEO/blender-skills @ 164b01d — MIT
+- `skills/blender-character-rigging` ← EL4CTEO/blender-skills @ 164b01d — MIT
+- `skills/blender-clothing` ← EL4CTEO/blender-skills @ 164b01d — MIT
+- `skills/blender-export-pipelines` ← EL4CTEO/blender-skills @ 164b01d — MIT
+- `skills/blender-lighting-lookdev` ← EL4CTEO/blender-skills @ 164b01d — MIT
+- `skills/blender-pbr-materials` ← EL4CTEO/blender-skills @ 164b01d — MIT
+- `skills/blender-rendering` ← EL4CTEO/blender-skills @ 164b01d — MIT
+- `skills/blender-scene-setup` ← EL4CTEO/blender-skills @ 164b01d — MIT
+- `skills/blender-simulation` ← EL4CTEO/blender-skills @ 164b01d — MIT
+- `skills/blender-stylized-npr` ← EL4CTEO/blender-skills @ 164b01d — MIT
 - `skills/eyes` ← moritzkremb/claude-eyes @ a540961 — MIT
 - `skills/video-use` ← browser-use/video-use @ 43cfc56 — MIT
 

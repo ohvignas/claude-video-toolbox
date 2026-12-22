@@ -12,9 +12,27 @@ description: Revue qualité d'une vidéo par un client exigeant, image par image
 3. **Critique** (agent `video-critic`, contexte neuf) : joue le client, parcourt **toutes** les planches dans l'ordre, ouvre les clés et les pics, écoute le son par la mesure. Constats `V-n` avec n° d'image.
 4. **Panel pro IA** (`scripts/gemini_review.py`, grille `grille-pro.md`) : GPT-6.3 Astra (par Codex, sans clé) ou Gemini (OpenRouter) regarde la vidéo **entière avec le son**, puis toutes les planches, et note 17 lignes au nom de quatre métiers : client, chef monteur (durée des plans, raccords, montage son, structure), réalisateur / DA (cohérence visuelle, cadrage, transitions, langage graphique, finition), social media (accroche 1,5 s, rétention, son coupé, zones sûres, appel à l'action). Notes sur la **qualité** (8 = pro solide accepté sans retouche), constats `G-n` avec timecode et correction chiffrée. C'est le seul relecteur qui entend le son et voit le mouvement réel. Chaque bloquant et majeur est vérifié à l'image à ± 1 s avant correction : un modèle peut se tromper de timecode.
 5. **Note** (agent `video-scorer`, contexte neuf, n'a ni construit ni critiqué) : 10 dimensions /10 avec preuve, note globale = la plus faible, verdict prix.
-6. **Plan de correction** : le constructeur (jamais le critique ni le noteur) corrige les `V-n` et `G-n` par gravité, rerend (`--workers 1`, un rendu à la fois), relance `/video-qa`.
+6. **Corriger par passages** (`scripts/run passages.py`), jamais en refaisant tout le film. Voir « Les passages ».
 7. **Leçon** : un constat confirmé qui vaudrait pour d'autres vidéos devient une règle chiffrée d'une ligne dans le `STYLE.md` du client ou la mémoire, après accord de l'utilisateur. Le même défaut ne doit pas revenir.
-8. Retour à 2 sur le nouveau rendu. Arrêt : cible atteinte sur **chaque** ligne des deux grilles (noteur et panel IA) + deux verdicts prix « oui » ; ou plafond d'itérations ; ou `BLOQUÉ` honnête.
+8. **Un seul rendu complet**, quand `passages.py etat` l'autorise. Puis `/video-qa` et un contrôle des seuls plans corrigés dans le film rendu. Pas de nouvelle critique générale. Arrêt : cible atteinte, ou 4 passages faits, ou un passage inutile : statut honnête, et l'utilisateur décide de ce qui reste.
+
+## Les passages
+4 au plus par vidéo, comptés par le script : le compteur ne repart pas après un rendu.
+1. `passages.py defauts liste.json` : tous les constats confirmés des juges, chacun avec son plan, sa gravité et sa correction exacte.
+2. `passages.py ouvrir` : donne les seuls plans avec un bloquant ou un majeur. Le constructeur corrige **tous** ces défauts d'un coup ; il ne touche pas aux plans validés. Les mineurs se corrigent en même temps s'ils sont dans ces plans.
+3. `passages.py planches` : images de ces plans, sans rendu. Mouvement à juger : `rendu.py plan --start --end`.
+4. Un agent neuf regarde les planches et écrit `validation.json` : résolu ou non, avec la preuve, et tout défaut créé par la correction.
+5. `passages.py clore validation.json` : le passage est utile s'il reste moins de bloquants, ou autant de bloquants et moins de majeurs. Inutile : arrêt.
+`rendu.py` refuse le film entier tant qu'un plan bloque, et un second rendu final sans passage entre les deux. Un défaut que l'utilisateur garde : `passages.py accepter <id> "<raison>"`.
+
+## Revue du storyboard (avant le montage)
+Corriger un plan prend une minute, corriger un film rendu une heure. Un agent neuf reçoit `persona.md`, `plans.json`, le storyboard et une image par plan, sans explication du constructeur.
+- Il note les dimensions 1 à 7 et 9 ; son : seulement les `sons` prévus ; finition : `N/A (pas de rendu)`.
+- Pour chaque plan sous 8 : le défaut, puis la correction exacte (technique, texte, instant, taille).
+- Un plan sans image ne se note pas : le storyboard est renvoyé.
+- Il signale toute diapositive : texte seul, cartes alignées, sujet petit, technique répétée.
+- Cible 8 partout, 2 tours au plus, puis montrer à l'utilisateur ce qui reste.
+Fichier : `4-controle/revue-storyboard/tour-N.md`. Un constat qui vaut pour d'autres vidéos devient une règle de `plans.py` ou de `STYLE.md`.
 
 ## Grille (/10 chacune)
 | # | Dimension | Preuve type |
@@ -36,13 +54,13 @@ Gravité : **bloquant** (refus de livraison : faute, flash, texte illisible, log
 
 ## Règles de preuve
 - Pas de note, pas de constat sans preuve : n° d'image + planche, clé ou pic, valeur mesurée, ligne de commande.
-- Une hausse de note entre deux itérations exige une preuve nouvelle sur le nouveau rendu.
+- Une hausse de note exige une preuve nouvelle, sur les planches du passage ou sur le rendu final.
 - Statuts : `PROUVÉ`, `NON PROUVÉ` (ce qui manque), `BLOQUÉ` (ce qui casse, ce qui a été essayé, hypothèse).
 - Le verdict prix est un « oui / non » argumenté par les constats restants, jamais un adjectif.
 
 ## Garde-fous
 - **Contexte neuf** : critique et noteur ne construisent pas, ne corrigent pas, ne lisent pas l'historique du constructeur.
-- **Budget** : 3 itérations par défaut, 5 max. Même constat qui survit 3 itérations, ou aucune hausse en 2 → `BLOQUÉ`.
+- **Budget** : 4 passages de correction au plus, chacun doit améliorer le film (`passages.py`).
 - **Génération payante** : si une correction exige de régénérer un plan IA, montrer modèles et prix, l'utilisateur choisit.
 - **Vitesse** : planches 48 images, une seule lecture par planche ; pleine résolution seulement pour les clés, pics et images suspectes.
 
@@ -50,8 +68,9 @@ Gravité : **bloquant** (refus de livraison : faute, flash, texte illisible, log
 ```
 4-controle/revue-persona/
   persona.md
-  iteration-1/ critique.md  notes.md  corrections.md  (planches dans 4-controle/revue-<film>/)
-  iteration-2/ ...
+  iteration-1/ critique.md  notes.md  (planches dans 4-controle/revue-<film>/)
+4-controle/passages/
+  etat.json   1/ … 4/ plan-<id>.jpg  validation.json
 4-controle/revue-ia/
   iter-N/ review.md  review.json (notes, constats G-n, coût)   frames/ proxy
   corrections.md

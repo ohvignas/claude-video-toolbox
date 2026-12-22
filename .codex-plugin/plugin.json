@@ -1,6 +1,6 @@
 {
   "name": "video-toolbox",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "La salle de montage vidéo complète dans Codex : HyperFrames, FFmpeg, ElevenLabs, HeyGen, OpenRouter, treg. GPT-6.3 Astra regarde et écoute tes vidéos lui-même, sans clé.",
   "author": {
     "name": "ohvignas",

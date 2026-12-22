@@ -9,6 +9,7 @@ description: Point d'entrée montage / motion design vidéo dans Claude Code et 
 
 | Métier | Outil | Skills |
 |---|---|---|
+| **Choix des techniques, plan complet, montage premium (par défaut)** | video-toolbox (`plans.py`, `library/premium/`) | `direction-premium` |
 | Style guide (charte client/marque) | video-toolbox | `style-guide` |
 | Création, motion, montage final, titres, sous-titres | **HyperFrames** | `hyperframes:hyperframes` (lire en premier), `hyperframes:hyperframes-cli`, `hyperframes:hyperframes-registry`, `gsap-*`, règles `motion-film` |
 | Presets d'animation (titres, transitions, bandeaux, logo, données) | video-toolbox (`library/`) | `motion-presets` |
@@ -27,15 +28,17 @@ description: Point d'entrée montage / motion design vidéo dans Claude Code et 
 Dans Codex : lire d'abord `AGENTS.md`, section « Dans Codex », à la racine du plugin (deux niveaux au-dessus de ce fichier).
 
 ## Avant toute tâche
+0. Savoir où on en est : `${CLAUDE_PLUGIN_ROOT}/scripts/run circuit.py suite` (étape, commande, rôle, skills). Le circuit complet : `circuit.py` sans argument.
 1. Lire la mémoire `~/.video-toolbox/MEMORY.md` (injectée au démarrage). Non remplie → proposer `/video-start`.
 2. Projet et style : `projet.py current` et `style.py current`. Pas de style client → `defaut` (livré) ; proposer `/video-style` si la vidéo est pour une marque (`style-guide`).
 3. Clé manquante → `/video-keys` (page locale sécurisée). Ne jamais demander une clé dans le chat ni l'écrire dans un fichier.
 4. Génération payante → `model-selection` d'abord, choix de l'utilisateur, coût affiché.
 
 ## Commandes
-`/video-start` démarrage guidé · `/video-setup` mémoire · `/video-style` style guide · `/video-keys` clés · `/video-new` créer · `/video-inspire` analyser une vidéo de référence (lien ou fichier) · `/video-edit` monter des rushes · `/video-generate` générer sans tournage · `/video-models` modèles IA · `/video-qa` contrôle · `/video-render` rendre par profil (plan, brouillon, final, master, overlay, 4k, batch) · `/video-review` revue client image par image, notée /10 · `/video-export` livrer · `/video-publish` mettre en ligne · `/video-update` mettre à jour la stack
+`/video-start` démarrage guidé · `/video-setup` mémoire · `/video-style` style guide · `/video-keys` clés · `/video-new` créer · `/video-plan` décider les techniques et faire noter le plan · `/video-inspire` analyser une vidéo de référence (lien ou fichier) · `/video-edit` monter des rushes · `/video-generate` générer sans tournage · `/video-models` modèles IA · `/video-qa` contrôle · `/video-render` rendre par profil (plan, brouillon, final, master, overlay, 4k, batch) · `/video-review` revue client image par image, notée /10 · `/video-export` livrer · `/video-publish` mettre en ligne · `/video-update` mettre à jour la stack
 
 ## Règles d'or
+0. Toute création passe par `direction-premium` : le plugin choisit seul la meilleure technique pour chaque plan et écrit `plans.json`. L'utilisateur valide le storyboard et le prix.
 1. L'horloge d'abord (timing / voix off / beats), tout en dérive.
 2. Des chiffres, pas d'adjectifs (hex, mm, K, bpm, amortissement, cubic-bezier).
 3. Mesurer le mouvement, pas des images fixes (`/video-qa`).

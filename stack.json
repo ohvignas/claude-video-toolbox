@@ -3,6 +3,15 @@
   "principe": "Un outil par métier. Tout se fait dans Claude Code.",
   "metiers": [
     {
+      "metier": "Direction : circuit, technique de chaque plan, contrôle avant rendu",
+      "outil": "circuit.py + plans.py + prevol.mjs",
+      "skills": [
+        "direction-premium",
+        "persona-review"
+      ],
+      "maj": "livré avec le plugin"
+    },
+    {
       "metier": "Création, motion design, montage final, titres, sous-titres",
       "outil": "HyperFrames",
       "skills": [

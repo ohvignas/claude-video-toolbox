@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "video-toolbox",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "source": "./",
       "description": "Salle de montage vidéo complète dans Claude Code",
       "displayName": "Video toolbox",

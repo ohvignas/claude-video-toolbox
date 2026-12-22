@@ -14,8 +14,9 @@ Plugin installé (`INSTALL.md`, « Codex ») : skills `video-toolbox:*` et une c
 - **Mise à jour** : `codex plugin marketplace upgrade video-toolbox`, puis une nouvelle conversation.
 
 ## Les rôles
-Deux agents. Celui qui construit ne valide jamais son propre travail.
+Cinq agents, à leur place dans le circuit (`scripts/run circuit.py`) : `video-director` décide, `video-persona` joue le client, `video-reviewer` mesure, `video-critic` critique, `video-scorer` note. Celui qui construit ne valide jamais son propre travail.
 
+Techniques de chaque plan : skill `direction-premium`, à charger avant toute création.
 Presets d'animation : `library/` + skill `motion-presets` (catalogue `library/CATALOG.md`).
 
 ## video-director (réalisateur)
@@ -29,5 +30,5 @@ Presets d'animation : `library/` + skill `motion-presets` (catalogue `library/CA
 - Ne fait pas : modifier un fichier, dire « ça a l'air bon » sans chiffre.
 
 ## Passage de relais
-director construit → reviewer mesure → director corrige ce qui est FAIL → reviewer remesure → livraison quand tout est PASS.
+director construit → reviewer mesure → director corrige les seuls plans FAIL (`scripts/run passages.py`, 4 passages au plus) → reviewer revérifie ces plans → un rendu complet → livraison quand tout est PASS.
 Tout est noté dans `PROJET.md` du projet. La logique complète : `CLAUDE.md`.

@@ -5,6 +5,8 @@ description: Règles de direction pour tout film ou boucle motion fait avec Hype
 
 # Direction motion (appliquée à HyperFrames)
 
+Le choix des techniques et le plan se font avant, avec `direction-premium`.
+
 Le moteur est HyperFrames (lire le skill `hyperframes`). Ce skill fixe **comment diriger** : HyperFrames rend une timeline en pause image par image, donc chaque image est déterministe — garder cette propriété (pas de `Math.random` non seedé, pas d'état accumulé, pas d'horloge).
 
 ## Brief en 10 cailloux (écrire avant de coder)
@@ -16,7 +18,7 @@ TYPO     police, graisse, taille px, tracking
 PLANS    quoi bouge, de quelle frame à quelle frame
 EASING   cubic-bezier(...) ou ease GSAP nommé, jamais « smooth »
 TENUES   0.3 s par mot + 0.5 s
-INTERDITS glow, dégradés violets, fade-in partout, zooms, whip pans, texte non listé
+INTERDITS glow, dégradés violets, fade-in partout, zoom ou filé sans raison, texte seul sur fond uni, texte non listé
 QA       instants à vérifier en snapshot
 BOUCLE   dernière frame coule dans la première
 ```
@@ -37,7 +39,7 @@ BOUCLE   dernière frame coule dans la première
 Presets : pour titres, transitions, bandeaux, logo, données, fonds, partir du catalogue (skill `motion-presets`). Un ease signature déclaré par un preset n'est pas un écart au style ; le reste des mouvements vient de `STYLE.mouvement` via `M`.
 
 ## Caméra et cadre
-35 mm décor, 50 mm action, 85 mm visage. Héros ≥ 170 px de large à 1080p, mesuré par plan. Énergie = coupes sur le temps, pas de zoom. Texte entièrement dans le cadre ou dehors. Collisions supprimées par design (couloirs séparés), pas corrigées.
+35 mm décor, 50 mm action, 85 mm visage. Héros ≥ 170 px de large à 1080p, mesuré par plan. Énergie = coupes sur le temps et vrais gestes de caméra : filé, plongée ou recul au raccord, avec flou de mouvement, reliés par le sens (`direction-premium`). Pas de zoom lent posé pour meubler. Texte entièrement dans le cadre ou dehors. Collisions supprimées par design (couloirs séparés), pas corrigées.
 
 ## Boucle de travail
 Rushes : couper et valider le montage parlé **avant** d'animer, sinon chaque coupe décale toutes les animations.

@@ -11,7 +11,7 @@ Les presets sont dans `${CLAUDE_PLUGIN_ROOT}/library/`. Un preset = un fichier `
 Lire `library/CATALOG.md` (généré) : sommaire par catégorie, puis par preset l'id, l'effet en chiffres, l'usage, la durée, les réglages `data-…` et `◆` pour la 3D. Ne jamais citer de preset de mémoire : seuls les ids du catalogue existent. Rien ne convient : chercher ensuite dans le registre HyperFrames (`${CLAUDE_PLUGIN_ROOT}/scripts/hf catalog --query "<effet>" --json`, puis `hf add <nom>`) avant d'écrire une animation à la main.
 
 ## 2. Proposer
-Pour chaque moment du brief (intro, titre, transition, chiffre, bandeau, logo, fin), proposer **2 ou 3 presets** du catalogue avec une phrase de différence chacun (« `x` : arrive d'un coup, 0,6 s ; `y` : lent, lumineux, 1,2 s »). L'utilisateur choisit ; s'il hésite : `${CLAUDE_PLUGIN_ROOT}/scripts/galerie` (§6). Le brief chiffré (`/video-new`) note l'id dans la colonne « preset » du tableau des plans. Pas de répétition : deux plans voisins n'ont pas le même preset ; viser des caractères différents.
+Pour chaque moment du brief (intro, titre, transition, chiffre, bandeau, logo, fin), choisir un preset du catalogue pour les plans 2D de `plans.json` ; si l'utilisateur veut choisir, en proposer **2 ou 3** avec une phrase de différence chacun (« `x` : arrive d'un coup, 0,6 s ; `y` : lent, lumineux, 1,2 s »). S'il hésite : `${CLAUDE_PLUGIN_ROOT}/scripts/galerie` (§6). Le brief chiffré (`/video-new`) note l'id dans la colonne « preset » du tableau des plans. Pas de répétition : deux plans voisins n'ont pas le même preset ; viser des caractères différents.
 
 ## 3. Monter
 1. `${CLAUDE_PLUGIN_ROOT}/scripts/run style.py apply <style>` (écrit `3-montage/style/` : `style.css`, `style.js`, `design.md`).

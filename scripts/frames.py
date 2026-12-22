@@ -97,7 +97,7 @@ for r in runs:
         for i in r: spikes.append({"frame": i, "t": tc(i), "type": kind, "part_pixels": round(diffs[i], 4)})
 keep = {f"frame_{s['frame']:05d}.png" for s in spikes}
 for fn in os.listdir(os.path.join(OUT, "spikes")):
-    if fn not in keep: os.remove(os.path.join(OUT, "spikes", fn))
+    if fn not in keep and not fn.startswith("._"): os.remove(os.path.join(OUT, "spikes", fn))
 for s in spikes: s["file"] = f"spikes/frame_{s['frame']:05d}.png"
 
 json.dump({"video": os.path.abspath(a.video), "fps": fps, "frames": n, "duree_s": round(n / fps, 3),

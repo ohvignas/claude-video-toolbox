@@ -1,0 +1,86 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Carte perforée 3D</title>
+<!-- Exemple de référence : carte perforée de métier à tisser. Niveau attendu pour toute scène 3D : vraie matière (fibres, usure, laiton), lumière rasante,
+     profondeur de champ, poussière, caméra qui raconte (dessus, face, dessous). Remplacer l'objet, garder lumière, caméra K et __draw(t).
+     Pré-rendu : node scripts/rendre3d.mjs <dossier> <sortie.mp4> 6.6 -->
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0b090d}#main{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0b090d}canvas{position:absolute;inset:0;width:1920px;height:1080px;display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script></head>
+<body><div id="main" data-composition-id="main" data-start="0" data-duration="6.6" data-width="1920" data-height="1080"><canvas id="c" width="1920" height="1080"></canvas></div>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const rnd=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(1804);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), lin=(t,a,b)=>cl((t-a)/(b-a));
+const io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, out=x=>1-Math.pow(1-x,4), back=x=>1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2);
+const mix=(a,b,k)=>a+(b-a)*k;
+const ren=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+ren.setPixelRatio(1);ren.setSize(1920,1080,false);ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=.92;
+const sc=new THREE.Scene();sc.fog=new THREE.Fog(0x120c08,9,26);
+sc.environment=new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.16;
+const cam=new THREE.PerspectiveCamera(32,16/9,.1,80);
+// papier
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+const papier=cv(512,512,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=90+rnd()*80|0;g.strokeStyle=`rgba(${v},${v},${v},.35)`;g.beginPath();const x=rnd()*w,y=rnd()*h,a=rnd()*6.3,l=3+rnd()*12;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}});papier.repeat.set(.22,.22);
+const vieux=cv(2048,1024,(g,w,h)=>{g.fillStyle='#d9c39a';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){const x=rnd()*w,y=rnd()*h,q=30+rnd()*230,d=rnd()<.62,a=g.createRadialGradient(x,y,0,x,y,q);a.addColorStop(0,d?`rgba(116,74,30,${.05+rnd()*.1})`:`rgba(250,232,196,${.06+rnd()*.1})`);a.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=a;g.fillRect(0,0,w,h)}for(let i=0;i<14000;i++){g.strokeStyle=rnd()<.6?`rgba(86,54,22,${rnd()*.22})`:`rgba(255,244,220,${rnd()*.25})`;g.lineWidth=.6+rnd();g.beginPath();const x=rnd()*w,y=rnd()*h,a=rnd()*6.3,l=3+rnd()*17;g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l*.5+3,y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}const b=80;for(const [x0,y0,x1,y1] of [[0,0,b,0],[w,0,w-b,0],[0,0,0,b],[0,h,0,h-b]]){const a=g.createLinearGradient(x0,y0,x1,y1);a.addColorStop(0,'rgba(62,34,10,.62)');a.addColorStop(1,'rgba(62,34,10,0)');g.fillStyle=a;g.fillRect(0,0,w,h)}});vieux.colorSpace=THREE.SRGBColorSpace;vieux.anisotropy=8;
+const torsade=cv(64,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='#777';g.lineWidth=9;for(let i=-2;i<4;i++){g.beginPath();g.moveTo(i*32,64);g.lineTo(i*32+64,0);g.stroke()}});torsade.repeat.set(1,64);
+const COL=13,RAN=6,P=.92,R=.27,E=.17;
+const X=i=>(i-(COL-1)/2)*P, Z=j=>(j-(RAN-1)/2)*P;
+const motif=["0010000000100","0111000001110","1101100011011","1000110110001","0000011100000","0100100100100"];
+const trou=(i,j)=>motif[j][i]==='1';
+const L=COL*P+1.1,H=RAN*P+1.1,rr=.35,s=new THREE.Shape();
+s.moveTo(-L/2+rr,-H/2);s.lineTo(L/2-rr,-H/2);s.quadraticCurveTo(L/2,-H/2,L/2,-H/2+rr);s.lineTo(L/2,H/2-rr);s.quadraticCurveTo(L/2,H/2,L/2-rr,H/2);s.lineTo(-L/2+rr,H/2);s.quadraticCurveTo(-L/2,H/2,-L/2,H/2-rr);s.lineTo(-L/2,-H/2+rr);s.quadraticCurveTo(-L/2,-H/2,-L/2+rr,-H/2);
+for(let j=0;j<RAN;j++)for(let i=0;i<COL;i++)if(trou(i,j)){const p=new THREE.Path();p.absarc(X(i),-Z(j),R,0,Math.PI*2,true);s.holes.push(p)}
+const mCarte=new THREE.MeshPhysicalMaterial({map:vieux,roughness:.9,bumpMap:papier,bumpScale:3.2,sheen:.2,sheenRoughness:.8,sheenColor:0xfff1d6});
+const g=new THREE.ExtrudeGeometry(s,{depth:E,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:2,curveSegments:28});g.rotateX(-Math.PI/2);g.translate(0,-E/2,0);{const P0=g.attributes.position,U=g.attributes.uv;for(let k=0;k<P0.count;k++)U.setXY(k,(P0.getX(k)+L/2)/L,(P0.getZ(k)+H/2)/H)}
+const carte=new THREE.Mesh(g,mCarte);carte.castShadow=carte.receiveShadow=true;sc.add(carte);
+// cellules
+const gB=new THREE.CylinderGeometry(R*1.0,R*1.0,E+.036,48), gM=new THREE.RingGeometry(R*.8,R*.99,48);gM.rotateX(-Math.PI/2);
+const LF=11,gF=new THREE.CylinderGeometry(.052,.052,LF,12);gF.translate(0,-LF/2-.34,0);const gA=new THREE.CapsuleGeometry(.074,.3,6,16);gA.translate(0,-.2,0);const laiton=new THREE.MeshStandardMaterial({color:0xc9963f,metalness:1,roughness:.32,envMapIntensity:4});
+const mI=new THREE.MeshPhysicalMaterial({color:0xbfae8e,roughness:.6,bumpMap:torsade,bumpScale:2,sheen:.6,sheenColor:0xfff0d0});
+const cel=[];
+for(let j=0;j<RAN;j++)for(let i=0;i<COL;i++){const c={i,j,x:X(i),z:Z(j),t:trou(i,j),d:Math.hypot(X(i),(Z(j)-Z(RAN-2)))};
+ const m=c.t?new THREE.MeshPhysicalMaterial({color:0xe0107c,roughness:.42,bumpMap:torsade,bumpScale:2,sheen:1,sheenRoughness:.4,sheenColor:0xff9ccc,emissive:0xe6007e,emissiveIntensity:0}):mI;
+ c.f=new THREE.Mesh(gF,m);c.f.position.set(c.x,-1.1,c.z);c.f.castShadow=true;c.f.receiveShadow=true;{const q=new THREE.Mesh(gA,laiton);q.castShadow=true;c.f.add(q)}sc.add(c.f);
+ if(c.t){const gb=gB.clone();{const Q=gb.attributes.position,U=gb.attributes.uv;for(let k=0;k<Q.count;k++)U.setXY(k,(Q.getX(k)+c.x+L/2)/L,(Q.getZ(k)+c.z+H/2)/H)}c.b=new THREE.Mesh(gb,mCarte);c.b.position.set(c.x,0,c.z);c.b.castShadow=true;sc.add(c.b);
+  c.m=new THREE.Mesh(gM,new THREE.MeshBasicMaterial({color:0xff2f98,transparent:true,depthWrite:false}));c.m.position.set(c.x,E/2+.028,c.z);sc.add(c.m);
+  c.a=.12+1.35*(i/COL)+.05*j;c.p=1.72+.95*(i/COL)+.03*rnd();c.r=rnd()*2-1;c.l=3.72+c.d*.075}
+ else c.l=4.92+c.d*.045;
+ cel.push(c)}
+// lumière
+const key=new THREE.SpotLight(0xffd6a0,430,40,.5,.9,2);key.position.set(-10.5,6.8,2.5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=5;key.shadow.bias=-.0004;key.shadow.normalBias=.02;sc.add(key,key.target);
+const rim=new THREE.SpotLight(0xffc890,300,40,.7,.9,2);rim.position.set(7,6,-9);sc.add(rim,rim.target);
+const ros=new THREE.PointLight(0xff1f8f,0,14,1.6);sc.add(ros);
+const bas=new THREE.SpotLight(0xffd9b0,0,30,.7,.9,2);bas.position.set(-4,-5,10);sc.add(bas,bas.target);
+const vd=new THREE.Vector3(),cible=new THREE.Vector3();const tf=await new THREE.TextureLoader().loadAsync('assets/fond.jpg');tf.colorSpace=THREE.SRGBColorSpace;const fd=new THREE.Mesh(new THREE.PlaneGeometry(40,22.5),new THREE.MeshBasicMaterial({map:tf,fog:false,color:0x9a8f86}));sc.add(fd);
+// poussière
+const N=420,pp=new Float32Array(N*3),b0=[];for(let k=0;k<N;k++)b0.push([rnd()*18-9,rnd()*10-3,rnd()*14-6,rnd()*6.28]);
+const gp=new THREE.BufferGeometry();gp.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const rond=cv(32,32,(g)=>{const r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32)});
+const pts=new THREE.Points(gp,new THREE.PointsMaterial({map:rond,size:.045,color:0xffd9a8,transparent:true,opacity:.5,fog:true,depthWrite:false,blending:THREE.AdditiveBlending}));pts.frustumCulled=false;sc.add(pts);
+const comp=new EffectComposer(ren,new THREE.WebGLRenderTarget(1920,1080,{type:THREE.HalfFloatType,samples:4}));
+comp.addPass(new RenderPass(sc,cam));const bok=new BokehPass(sc,cam,{focus:8,aperture:.0011,maxblur:.0085});comp.addPass(bok);comp.addPass(new UnrealBloomPass(new THREE.Vector2(960,540),.2,.6,.95));comp.addPass(new OutputPass());
+// caméra : dessus serré, puis de face, puis sous la carte
+const K=[[0,-3.6,6.2,5.6,-2.2,0,.3],[1.7,-.6,7.2,6.8,-.2,0,.2],[2.9,1.2,6.6,8.6,.2,0,.2],[4.45,2.2,3.1,13.2,0,.75,0],[5.35,-.6,-.9,13.4,0,-.1,0],[6.6,-1.5,-1.5,12.7,-.1,-.15,0]];
+const cr=(a,b,c,d,k)=>.5*((2*b)+(c-a)*k+(2*a-5*b+4*c-d)*k*k+(3*b-a-3*c+d)*k*k*k);
+function camera(t){let n=0;while(n<K.length-2&&t>K[n+1][0])n++;const A=K[Math.max(0,n-1)],B=K[n],C=K[n+1],D=K[Math.min(K.length-1,n+2)],k=lin(t,B[0],C[0]);const v=[1,2,3,4,5,6].map(q=>cr(A[q],B[q],C[q],D[q],k));cam.position.set(v[0],v[1],v[2]);cam.lookAt(v[3],v[4],v[5])}
+function draw(t){camera(t);
+ for(const c of cel){
+  if(c.t){const a=lin(t,c.a,c.a+.28),p=lin(t,c.p,c.p+.6),q=t-c.p;
+   c.m.visible=q<0&&a>0;c.m.scale.setScalar(Math.max(.001,back(a)));c.m.material.opacity=a;
+   c.b.visible=q<.6;c.b.position.y=q>0?-9*q*q-.6*q:0;c.b.rotation.set(q>0?c.r*7*q:0,0,q>0?c.r*5*q:0);
+   const l=back(lin(t,c.l,c.l+.62));c.f.position.y=mix(-1.25,1.15+1.25*Math.sin(c.i*.52+.8)*.5+.55*(c.j/RAN),l)+(l>0?.05*Math.sin(t*2.2+c.i*.7):0);
+   c.f.material.emissiveIntensity=.02+.2*out(lin(t,c.l,c.l+.35))}
+  else{const l=out(lin(t,c.l,c.l+.16)),r=lin(t,c.l+.16,c.l+.5);c.f.position.y=mix(-1.25,-E/2-.03,l)-.16*Math.sin(r*Math.PI)*(1-r)}
+ }
+ const lv=lin(t,3.7,4.5);ros.position.set(0,1.6,1.2);ros.intensity=5*lv;bas.intensity=130*lin(t,4.5,5.4);fd.position.copy(cam.position).add(cam.getWorldDirection(vd).multiplyScalar(30));fd.quaternion.copy(cam.quaternion);fd.translateX(-cam.position.x*.35);fd.translateY(-cam.position.y*.12);bok.uniforms.focus.value=cam.position.distanceTo(cible.set(mix(-.6,0,lin(t,1,3)),.2,mix(.4,1.4,lin(t,2.6,4))));
+ carte.position.y=.03*Math.sin(Math.PI*lin(t,4.92,5.2));
+ for(let k=0;k<N;k++){const b=b0[k];pp[k*3]=b[0]+.25*Math.sin(t*.5+b[3]);pp[k*3+1]=b[1]+t*.09;pp[k*3+2]=b[2]+.2*Math.cos(t*.4+b[3])}gp.attributes.position.needsUpdate=true;
+ comp.render()}
+window.__draw=draw;
+draw(0);window.__pret=true;
+</script></body></html>

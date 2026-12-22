@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Montage premium</title>
+<!-- Gabarit : copier library/premium/{premium.css,premium.js,grain.png} dans 3-montage/assets/, ce fichier en 3-montage/index.html.
+     16:9 ci-dessous ; 9:16 : 1080 × 1920 aux trois endroits. -->
+<link rel="stylesheet" href="style/style.css"><script src="style/style.js"></script>
+<link rel="stylesheet" href="assets/premium.css">
+<style>html,body,#main{width:1920px;height:1080px}</style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script></head><body>
+<div id="main" data-composition-id="main" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+ <!-- Plan filmé, titre DERRIÈRE la personne : vidéo, titre, puis la même personne détourée (scripts/detourer.sh) -->
+ <div class="plan" id="p1"><div class="cam" id="c1">
+   <video id="v1" src="assets/plan1.mp4" data-start="0" data-duration="4" data-track-index="0" muted playsinline></video>
+   <div class="t geant" id="a1" style="left:96px;top:170px" data-layout-allow-occlusion><span class="m"><span>1</span></span><span class="m"><span>0</span></span><span class="m"><span>0</span></span></div>
+   <video id="v1d" src="assets/plan1-detoure.webm" data-start="0" data-duration="4" data-track-index="1" muted playsinline data-layout-allow-occlusion></video></div>
+  <div class="vig" data-layout-ignore></div><div class="voile bas" id="s1"></div>
+  <div class="trait" id="t1" style="left:96px;top:818px;width:120px"></div>
+  <div class="t titre" id="n1" style="left:96px;top:850px"><span class="m"><span>Le mot dit</span></span> <span class="m"><span class="accent">par la voix</span></span></div></div>
+ <!-- Image générée en relief : fond, puis sujet détouré -->
+ <div class="plan" id="p2"><div class="cam" id="c2"><img class="z" data-z="0" src="assets/plan2.jpg" alt=""><img class="z" data-z="1" src="assets/plan2-detoure.png" alt=""></div>
+  <div class="vig" data-layout-ignore></div><div class="voile gauche"></div>
+  <div class="t titre" id="n2" style="left:96px;top:440px"><span class="m"><span>La suite</span></span></div></div>
+ <div id="grain" data-layout-ignore></div><div id="noir" data-layout-ignore></div>
+ <audio id="son" src="assets/mix.wav" data-start="0" data-duration="8" data-track-index="5" data-volume="1"></audio>
+</div>
+<script src="assets/premium.js"></script>
+<script>
+const { monte, tombe, trace, sort, voile, relief, file, fin } = Premium;
+tombe('#a1', .1); voile('#s1', 1); trace('#t1', 1.1); monte('#n1', 1.2); sort('#n1', 3.6); sort('#a1', 3.6);
+file(1, 2, 4, 'gauche'); relief('#p2', 4, 4); monte('#n2', 4.3);
+fin(8);
+</script></body></html>

@@ -12,6 +12,8 @@
   rendu.py batch lignes.json               une vidéo par ligne de variables (colonne "name" = nom du fichier ;
                                            manifest.json écrit à côté des vidéos)
 Options : --composition c.html  --out f  --fps 60  --net (PNG + 4:4:4, master très net)
+          --sans-prevol (rendre malgré les défauts trouvés ; à dire dans PROJET.md)
+          --sans-passages (rendre le film entier malgré des plans à corriger, si l'utilisateur le demande)
           --docker (reproductible)  --gpu (encodage matériel)  --dry (affiche la commande)
           après `--` : flags passés tels quels à `hf render`.
 À lancer depuis 3-montage/ (ou n'importe où dans le projet). Les flags que la CLI installée
@@ -155,6 +157,19 @@ def aide_render():
     return txt
 
 
+def prevol(d, o):
+    """Film décrit par plans.json : plan et montage contrôlés avant un rendu long. Renvoie False si le rendu est refusé."""
+    if not (d / "plans.json").exists() or o.get("composition") or o.get("sans-prevol"):
+        return True
+    from plans import verifier
+    err, _ = verifier(json.loads((d / "plans.json").read_text(encoding="utf-8")), float("inf"))
+    if err:
+        print("plans.json refusé :\n  " + "\n  ".join(err)); return False
+    r = subprocess.run(["node", str(R / "prevol.mjs"), str(d)]).returncode
+    if r: print("Rendu refusé par le pré-vol." if r == 1 else "Pré-vol en panne : le réparer, ou --sans-prevol.")
+    return r == 0
+
+
 def main(argv):
     if not argv or argv[0] in ("-h", "--help") or argv[0] not in PROFILS:
         print(__doc__); return 0 if argv and argv[0] in ("-h", "--help") else 2
@@ -166,7 +181,7 @@ def main(argv):
     it = iter(reste)
     for a in it:
         if a in ("--start", "--end", "--composition", "--out", "--fps"): o[a[2:]] = next(it)
-        elif a in ("--net", "--docker", "--gpu", "--dry"): o[a[2:]] = True
+        elif a in ("--net", "--docker", "--gpu", "--dry", "--sans-prevol", "--sans-passages"): o[a[2:]] = True
         elif profil == "batch" and "lignes" not in o: o["lignes"] = str(pathlib.Path(a).resolve())
         else: print(f"argument inconnu : {a}"); return 2
     if profil == "plan" and (o.get("start") is None or o.get("end") is None):
@@ -176,6 +191,11 @@ def main(argv):
 
     md = montage_dir(); pr = projet_de(md)
     nom = (pr.name[11:] if pr and re.match(r"\d{4}-\d{2}-\d{2}-", pr.name) else (pr.name if pr else md.name)) or "video"
+    entier = profil in ("brouillon", "final", "master", "4k") and not o.get("composition") and o.get("start") is None and o.get("end") is None
+    if entier and not o.get("dry") and not o.get("sans-passages"):
+        import passages
+        non = passages.refus_rendu(pr, complet=profil in ("brouillon", "final"))
+        if non: print(f"Rendu refusé : {non}"); return 1
     rendus = md / "renders"
     if not o.get("dry"): rendus.mkdir(exist_ok=True)
     date = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -197,6 +217,8 @@ def main(argv):
     print("$ " + " ".join(cmd[1:]).replace(str(HF), "hf"), file=sys.stderr)
     if o.get("dry"):
         return 0
+    if profil in ("final", "master", "4k") and not prevol(md, o):
+        return 1
     t0 = time.time()
     rc = subprocess.run(cmd, cwd=md).returncode
     dt = round(time.time() - t0, 1)
@@ -213,6 +235,8 @@ def main(argv):
         if info.get("duree") and dt:
             print(f"  vitesse : {dt / info['duree']:.1f} s de rendu par seconde de film (attente du verrou de rendu comprise)")
         ok = all(b for _, b, _ in cs)
+        if ok and entier and profil == "final":
+            import passages; passages.marquer_rendu(pr)
     if pr:
         ctl = pr / "4-controle"; ctl.mkdir(exist_ok=True)
         with open(ctl / "rendus.jsonl", "a", encoding="utf-8") as fh:

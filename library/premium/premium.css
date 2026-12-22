@@ -1,0 +1,20 @@
+/* Socle premium. À charger après style/style.css : les couleurs et polices viennent du style du projet. */
+html,body{margin:0;overflow:hidden;background:var(--bg,#0b090d)}
+#main{position:relative;overflow:hidden;background:var(--bg,#0b090d);color:#fff;font-family:var(--police-texte,system-ui)}
+.plan,.cam,.cam>video,.cam>img,.voile,.vig,#noir{position:absolute;inset:0;width:100%;height:100%}
+.plan{overflow:hidden}.cam{transform-origin:50% 50%}.cam>video,.cam>img{object-fit:cover}
+/* texte masqué : <div class="t titre"><span class="m"><span>Mot</span></span></div> */
+.t{position:absolute;white-space:nowrap;line-height:1.08}
+.m{display:inline-block;overflow:hidden;padding:.06em .06em .12em 0;margin-right:-.06em;vertical-align:top}.m>span{display:inline-block}
+.geant{display:flex;font:800 370px/.86 var(--police-titre,system-ui);letter-spacing:-.045em}
+.titre{font:800 84px/1.08 var(--police-titre,system-ui);letter-spacing:-.025em}
+.etiquette{font:700 52px/1.08 var(--police-titre,system-ui)}
+.texte{font:500 46px/1.25 var(--police-texte,system-ui)}
+.accent{color:var(--accent-light,var(--accent))}
+.trait{position:absolute;height:6px;border-radius:3px;background:var(--accent);transform-origin:0 50%}
+.voile.bas{background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,.66) 20%,transparent 42%)}
+.voile.gauche{background:linear-gradient(90deg,rgba(0,0,0,.92),rgba(0,0,0,.76) 40%,transparent 64%)}
+.voile.droite{background:linear-gradient(270deg,rgba(0,0,0,.92),rgba(0,0,0,.76) 40%,transparent 64%)}
+.vig{background:radial-gradient(ellipse 75% 75% at 50% 48%,transparent 55%,rgba(0,0,0,.55) 100%)}
+#grain{position:absolute;inset:-512px;background:url(grain.png);mix-blend-mode:overlay;opacity:.17;pointer-events:none}
+#noir{background:var(--bg,#0b090d);opacity:0;pointer-events:none}

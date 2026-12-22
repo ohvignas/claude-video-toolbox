@@ -47,6 +47,40 @@ Une seule fois au départ : le prompt d'installation ci-dessus (ou `/video-start
 
 Avant chaque génération, l'agent te demande tes abonnements (ElevenLabs, HeyGen, Higgsfield, OpenRouter…), te montre les modèles avec leurs prix, et c'est toi qui choisis. Ça marche avec Claude Code, [Codex](INSTALL.md#codex), et aussi Gemini CLI ou Cursor ([INSTALL.md](INSTALL.md#autre-agent-gemini-cli-cursor)).
 
+## 🎬 Le niveau premium, par défaut
+
+Tu décris ta vidéo. Le plugin choisit seul la meilleure technique pour **chaque plan** :
+
+| Ton plan montre | Le plugin fait |
+|---|---|
+| une personne, une époque | un plan filmé par IA, avec le titre géant derrière la personne |
+| un objet, un mécanisme | une scène 3D avec une vraie caméra |
+| un lieu, une idée | un plan filmé ou une image en relief |
+| un chiffre, un schéma | du motion design animé |
+| un logiciel | une vraie capture, avec zoom |
+
+Le plan est vérifié par un script, puis noté par un client exigeant **avant** le montage : écran vide, image figée, texte trop petit ou effet diaporama sont refusés. Le rendu final est bloqué tant qu'un défaut grave reste.
+
+**Qui fait quoi :**
+
+| | Étape | Commande | Qui | Skills | Sortie | Feu vert |
+|---|---|---|---|---|---|---|
+| 1 | Cadrer | `/video-new` | video-director | video-toolbox, style-guide, metier-video | `PROJET.md (brief), 3-montage/style/` | brief chiffré |
+| 2 | Écrire et dire | `/video-new` | video-director | elevenlabs, faster-whisper | `3-montage/timing.json` | script : oui de l'utilisateur |
+| 3 | Décider | `/video-plan` | video-director | direction-premium, motion-presets | `3-montage/plans.json` | plans.py verifier : OK |
+| 4 | Noter le plan | `/video-plan` | video-persona, video-scorer | persona-review | `4-controle/revue-storyboard/` | 8/10, puis storyboard et prix : oui de l'utilisateur |
+| 5 | Fabriquer les plans | `/video-generate` | constructeur | rush-gen, model-selection, rembg, blender-3d | `2-generes/` | chaque clip regardé en planche |
+| 6 | Monter | `/video-new` | constructeur | hyperframes:hyperframes, motion-film, gsap-* | `3-montage/index.html` | prevol.mjs : rendu autorisé |
+| 7 | Rendre | `/video-render` | constructeur | render-export | `3-montage/renders/` | contrôles PASS |
+| 8 | Mesurer | `/video-qa` | video-reviewer | motion-qa, eyes | `4-controle/` | tout PASS |
+| 9 | Juger | `/video-review` | video-critic, video-scorer | persona-review | `4-controle/revue-persona/` | 8/10 partout, prix justifié |
+| 10 | Livrer | `/video-export` | constructeur | render-export, ffmpeg | `5-exports/` | fichier mesuré |
+| 11 | Publier | `/video-publish` | constructeur | publish | `6-publication/` | un oui par plateforme |
+
+Tu valides seulement quatre choses : le script, le storyboard, le prix et la publication. Tu reprends un projet ? L'IA lance `circuit.py suite` et sait quoi faire ensuite.
+
+---
+
 ## 🎨 Un style guide par client
 
 <p align="center"><img src="assets/readme/styles.jpg" alt="Un même titre rendu dans les 3 styles livrés : defaut (sombre, rose et violet), clair (crème, ombres franches), minimal (blanc, lignes fines)" width="100%"></p>
@@ -132,7 +166,7 @@ flowchart LR
 
 ---
 
-## ⌨️ Les 14 commandes
+## ⌨️ Les 16 commandes
 
 | Commande | À quoi ça sert |
 |---|---|
@@ -140,17 +174,18 @@ flowchart LR
 | `/video-setup` | compléter ta mémoire en 5 min (style, charte, formats, budget) |
 | `/video-style` | créer, compléter ou choisir le style guide d'un client |
 | `/video-new` | créer une vidéo ou un motion design |
+| `/video-plan` | choisir la meilleure technique pour chaque plan, faire noter le plan par un client exigeant, te montrer le storyboard sur une seule page (tous les visuels, puis chaque scène expliquée) et le prix |
 | `/video-edit` | monter tes rushes |
 | `/video-generate` | créer une vidéo sans tournage, avec l'IA |
 | `/video-models` | voir les meilleurs modèles IA du moment, avec prix et classement |
 | `/video-render` | rendre la vidéo : un plan, un brouillon, le final, un master, une incrustation transparente, la 4K ou une série de variantes, avec contrôle et chrono |
 | `/video-qa` | contrôler la vidéo avec des mesures |
 | `/video-inspire` | colle un lien (YouTube, Instagram, X, TikTok, Facebook…) ou une vidéo : analyse pro image par image avec le son, et la recette pour faire pareil |
-| `/video-review` | revue client image par image + panel pro IA (vidéo entière avec le son), notée /10, corrigée jusqu'à 8/10 et au prix visé |
+| `/video-review` | revue client image par image + panel pro IA (vidéo entière avec le son), notée /10, corrigée plan par plan en 4 passages au plus, puis un seul rendu complet |
 | `/video-export` | exporter pour YouTube, vertical, X, GIF ou master |
 | `/video-publish` | publier sur les réseaux |
 | `/video-keys` | ranger une clé dans le trousseau (rarement utile) |
-| `/video-update` | tout mettre à jour (proposé seul après 14 jours) |
+| `/video-update` | tout mettre à jour maintenant (sinon c'est fait seul chaque jour) |
 
 ---
 

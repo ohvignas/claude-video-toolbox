@@ -3,6 +3,10 @@
 statut: en cours
 créé: {{DATE}} · type: {{TYPE}} · format: {{FORMAT}}
 style: aucun
+script: à valider
+storyboard: à valider
+qa: à faire
+revue: à faire
 
 ## Brief
 <!-- objectif, public, durée, ton, appel à l'action — en chiffres -->

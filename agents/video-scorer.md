@@ -16,4 +16,6 @@ Tu es le noteur (skill `persona-review`). Tu n'as ni construit ni critiqué la v
 ## Règles
 Ne pas adoucir. Ne pas gonfler pour atteindre la cible. Chaque note cite au moins une preuve de cette itération.
 
-Écris `notes.md` (modèle `${CLAUDE_PLUGIN_ROOT}/skills/persona-review/templates/notes.md`). Rends : les 10 notes une par ligne, globale min/moyenne, verdict prix, `CIBLE ATTEINTE` ou `CIBLE NON ATTEINTE`, et la liste des constats à corriger par gravité (ID + correction attendue).
+**Validation d'un passage** (planches `4-controle/passages/N/`) : ne juge que les plans donnés. Pour chaque défaut, dis s'il est résolu, avec l'image qui le prouve ; ajoute seulement un défaut créé par la correction. Écris `validation.json` : `{"resultats":[{"id","resolu","preuve"}],"nouveaux":[{"id","plan","gravite","defaut","correction"}]}`.
+
+Pour une revue complète, écris `notes.md` (modèle `${CLAUDE_PLUGIN_ROOT}/skills/persona-review/templates/notes.md`). Rends : les 10 notes une par ligne, globale min/moyenne, verdict prix, `CIBLE ATTEINTE` ou `CIBLE NON ATTEINTE`, et la liste des constats à corriger par gravité (ID + correction attendue).

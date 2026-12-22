@@ -11,6 +11,7 @@ Pipeline : Script → découpage en plans → choix des modèles → génératio
 2. **Script** : texte parlé + liste de plans dans `3-montage/shotlist.json` :
    `[{"id":"s01","type":"avatar|broll|image|motion","dur":6,"texte":"...","prompt":"...","ratio":"9:16","image_depart":null}]`
    Prompts chiffrés (objectif mm, lumière K, mouvement caméra, hex) comme dans `motion-film`, jamais « cinématique ».
+   Le type de chaque plan vient de `direction-premium` (`3-montage/plans.json`), qui remplace alors `shotlist.json`.
 3. **Choix des modèles** : skill `model-selection` pour chaque type de plan → tableau prix × classement → l'utilisateur choisit. Afficher le coût total avant de lancer.
 4. **Générer** (par type) :
    | Type | Outil |
@@ -18,6 +19,7 @@ Pipeline : Script → découpage en plans → choix des modèles → génératio
    | Présentateur / avatar parlant | MCP `heygen` (avatar_id et voix de la mémoire) ou modèle avatar d'OpenRouter |
    | B-roll vidéo | MCP `openrouter` (`generate-video` puis `get-video`) ou `scripts/higgsfield_gen.py` |
    | Image fixe / première image | OpenRouter images, Higgsfield Soul |
+   | Personnage détouré, décor en calques | voir `direction-premium/references/personnages-calques.md` |
    | Voix off | MCP `elevenlabs` text_to_speech (voice_id mémoire) |
    | Musique / bruitages | MCP `elevenlabs` compose_music / text_to_sound_effects |
    | Motion design / titres | HyperFrames (+ règles `motion-film`) |

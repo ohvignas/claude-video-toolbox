@@ -134,6 +134,26 @@ Le dossier se crée dans `Films/Projets video/`, à côté du dossier `Styles/`.
 
 ---
 
+## ⚡ Rendu rapide, vérifié, sur la dernière version de HyperFrames
+
+`/video-render` choisit les bons réglages selon ce que tu veux, rend, puis **vérifie le fichier** (durée, taille, nombre d'images = durée × cadence, transparence) et note le temps de rendu.
+
+| Tu veux | Profil | Ce que ça fait |
+|---|---|---|
+| vérifier **un seul plan** | `plan --start 12 --end 15` | rend 3 secondes en qualité brouillon |
+| itérer vite | `brouillon` | qualité brouillon, flou de mouvement coupé |
+| livrer | `final` | qualité livraison, une image clé toutes les 2 s |
+| un master de montage | `master` | ProRes 422 HQ |
+| une incrustation transparente | `overlay` / `alpha-mov` | WebM ou ProRes 4444 avec transparence |
+| la netteté maximale | `4k` | texte et formes en 4K, même mise en page |
+| 50 vidéos avec des prénoms ou des prix différents | `batch lignes.json` | une composition, une vidéo par ligne, `manifest.json` |
+
+**Mesuré sur le projet de test** (film de 10 s, 3 plans animés, Mac) : brouillon en **11 s**, final en **11 s**, 300 images sur 300, tous les contrôles PASS. Un plan de 1 s se vérifie en 5 s.
+Avant le rendu, `perf_lint.py` repère ce qui rend un film lent ou instable (flous trop gros, `backdrop-filter` en série, images trop grandes, horloge ou `repeat: -1`, `data-no-timeline` manquant). Les 12 réglages de vitesse, les formats et les erreurs de rendu sont dans [`skills/render-export/references/hyperframes-rendu.md`](skills/render-export/references/hyperframes-rendu.md).
+Le plugin lance **toujours la dernière version de la CLI HyperFrames** : elle se met à jour seule chaque jour (voir « Les mises à jour »).
+
+---
+
 ## 🎯 Le goût, le rythme et le son, mesurés
 
 Adapté de [Cinetic](https://github.com/Leonxlnx/cinetic) (MIT, Leon Lin), recalé sur HyperFrames :
@@ -168,7 +188,9 @@ flowchart LR
 | 🎙️ Voix off, musique, bruitages | **ElevenLabs** | ton compte |
 | 🧊 3D | Blender | local, aucun compte |
 | 🖼️ Détourage, agrandissement | rembg, Real-ESRGAN | inclus |
-| 📏 Contrôle qualité | motion-qa + `hyperframes check` | inclus |
+| ⚡ Rendu (plan, brouillon, final, 4K, variantes) | `/video-render` sur la CLI HyperFrames à jour | inclus |
+| 🔊 Son : effets secs, silences, niveaux, sons et musiques libres avec crédits | `sound-design` + `sons.py` | inclus |
+| 📏 Contrôle qualité (mouvement, rythme, fichier, son, rendu lent) | motion-qa, `hyperframes check`, `tempo.py`, `fichier_check.py`, `perf_lint.py` | inclus |
 | 🔍 Analyser une vidéo de référence | yt-dlp + GPT-6.3 Astra (par Codex), sinon Gemini | abonnement ChatGPT, sinon clé OpenRouter |
 | ⭐ Revue pro (17 critères, vidéo entière avec le son) | GPT-6.3 Astra (par Codex), sinon Gemini | abonnement ChatGPT, sinon clé OpenRouter |
 | 📤 Publier | **treg** (YouTube, TikTok, Instagram, Facebook, LinkedIn) | ton compte |

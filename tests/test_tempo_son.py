@@ -52,6 +52,14 @@ class FichierCheck(unittest.TestCase):
 
 
 class Sons(unittest.TestCase):
+    def test_muet_voulu(self):
+        import subprocess, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d, "m.mp4")
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=blue:s=64x64:d=1:r=10", "-pix_fmt", "yuv420p", str(f)], check=True)
+            self.assertEqual(sons.main(["mesure", str(f)]), 1)           # son perdu : alerte
+            self.assertEqual(sons.main(["mesure", str(f), "--muet"]), 0)  # film muet voulu : PASS
+
     def test_grille(self):
         g = sons.grille(120, 30)
         self.assertEqual(g["images_par_temps"], 15.0); self.assertEqual(g["images_par_mesure"], 60.0)

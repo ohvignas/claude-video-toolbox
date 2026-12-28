@@ -19,10 +19,13 @@ SEUIL_IMAGE_PX = 4000
 EXT_IMG = {".png", ".jpg", ".jpeg", ".webp"}
 
 
+FOURNIS = {"motion-lib.js", "motion.css", "premium.js", "premium.css", "core.js"}   # copiés du plugin : pas le code de l'utilisateur
+
+
 def textes(d):
     out = {}
     for f in d.rglob("*"):
-        if f.suffix.lower() in (".html", ".css", ".js", ".mjs") and f.is_file() \
+        if f.suffix.lower() in (".html", ".css", ".js", ".mjs") and f.is_file() and f.name not in FOURNIS \
                 and not any(p in f.parts for p in ("node_modules", "renders", ".hyperframes", "style")):
             try:
                 out[f] = f.read_text(encoding="utf-8", errors="ignore")

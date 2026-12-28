@@ -90,4 +90,4 @@ Images par temps = `fps × 60 / BPM` (`sons.py grille <bpm> --fps 30`). 120 bpm 
 - Le grand coup tombe d'un souffle ; son tapotement ≤ +12 dB sur le lit.
 - Ni pas, ni souffle d'air nulle part ; aucun whoosh sur le tournant ; le lit d'un film calme n'a pas de coup sur chaque temps.
 - Chaque clic, tic, touche culmine ≥ 6 dB sous le moment le plus fort.
-- `sons.py mesure film.mp4` : loudness, crête, ouverture calme, fin plus basse que la moyenne : tout PASS. L'audio rendu **seul** mesuré, puis réécouté en stéréo, bas et en mono.
+- `sons.py mesure film.mp4` (`--muet` pour un film sans son voulu) : loudness, crête, ouverture calme, fin plus basse que la moyenne : tout PASS. L'audio rendu **seul** mesuré, puis réécouté en stéréo, bas et en mono.

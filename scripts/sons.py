@@ -5,7 +5,7 @@
   sons.py musique [--pour "dev tool"] [--ambiance calm] [--energie 1-5] [--bpm 90-130] [--cc0]
   sons.py prendre <id> [<id>…]          télécharge dans 2-generes/sons/, écrit credits.md et log.jsonl
   sons.py grille <bpm> [--fps 30] [--depart 0.0]   images par temps et par mesure, grille des temps
-  sons.py mesure film.mp4               loudness, crête, ouverture calme, fin muette
+  sons.py mesure film.mp4 [--muet]      loudness, crête, ouverture calme, fin muette (--muet : film sans son voulu)
 
 Catalogue : skills/sound-design/references/sons-libres.json (adapté de Cinetic, MIT : liens seulement,
 jamais l'audio). Règles de placement et de niveau : skill `sound-design`.
@@ -151,7 +151,7 @@ def main(argv):
     m = sp.add_parser("musique"); m.add_argument("--pour"); m.add_argument("--ambiance"); m.add_argument("--energie"); m.add_argument("--bpm"); m.add_argument("--cc0", action="store_true")
     p = sp.add_parser("prendre"); p.add_argument("ids", nargs="+")
     g = sp.add_parser("grille"); g.add_argument("bpm", type=float); g.add_argument("--fps", type=float, default=30); g.add_argument("--depart", type=float, default=0.0)
-    me = sp.add_parser("mesure"); me.add_argument("film")
+    me = sp.add_parser("mesure"); me.add_argument("film"); me.add_argument("--muet", action="store_true")
     args = ap.parse_args(argv)
     cat = catalogue()
     if args.cmd == "liste":
@@ -181,6 +181,8 @@ def main(argv):
         print("Poser le coup principal sur le 1er temps d'une mesure ; kick 2-3 images après une coupe portée.")
     elif args.cmd == "mesure":
         res, vs = mesure(args.film)
+        if args.muet and res["lufs"] is None:
+            vs = [("film muet voulu", True, "aucune piste audio, comme prévu")]
         print(json.dumps(res, ensure_ascii=False))
         for nom, ok, val in vs:
             print(f"  {'PASS' if ok else 'ÉCHEC'}  {nom} : {val}")

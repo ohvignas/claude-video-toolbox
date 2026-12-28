@@ -89,6 +89,7 @@ Tu valides seulement quatre choses : le script, le storyboard, le prix et la pub
 - **Tu donnes un logo, une police, un jingle ?** Claude le range seul dans le style et te propose la palette tirée du logo.
 - **Tout suit le style** : couleurs et polices de HyperFrames, logo, mouvement, sous-titres, voix, musique, prompts de génération, ton des textes.
 - **Vérifié par des mesures** : contraste du texte et part de l'image hors palette (PASS sous 3 %), avec les couleurs fautives nommées.
+- **Une marque sans univers visuel ?** Claude propose l'un des **15 mondes graphiques** (grille de blocs, papier éditorial, affiche suisse, terminal, encre sur blanc…) avec ses règles de palette, de lumière et de typographie, adaptés de [Cinetic](https://github.com/Leonxlnx/cinetic) (MIT).
 
 ---
 
@@ -130,6 +131,16 @@ La vidéo est corrigée jusqu'à **8/10 sur chaque critère** et « oui, je paie
 <p align="center"><img src="assets/dossier.svg" alt="Un dossier par vidéo avec PROJET.md et 6 sous-dossiers" width="100%"></p>
 
 Le dossier se crée dans `Films/Projets video/`, à côté du dossier `Styles/`. Tu peux changer cet emplacement dans ta mémoire, à la ligne `dossier_projets:`. `PROJET.md` garde l'historique : ce qui a été décidé, ce que ça a coûté, ce qui a été livré.
+
+---
+
+## 🎯 Le goût, le rythme et le son, mesurés
+
+Adapté de [Cinetic](https://github.com/Leonxlnx/cinetic) (MIT, Leon Lin), recalé sur HyperFrames :
+- **Goût** : la liste des défauts qui font « généré » (fondu partout, dégradé violet, tremblement d'écran, texte en brouillard…) et une **grille de 20 points** passée sur la planche contact avant le rendu final.
+- **Grammaire du film** : l'histoire en 5 lignes, les actes par durée, les 8 raccords qui portent le sujet et leur test, la courbe de rythme, 9 formats (boucle, signature de logo, teaser vertical, mise à jour, explicatif…).
+- **Son** (`sound-design`, `sons.py`) : effets secs, jamais de cloche ni d'effet sur la fin, niveaux chiffrés, calage sur le tempo, **52 sons et 39 musiques libres** avec leur licence et le fichier de crédits écrit pour toi.
+- **Contrôles** : `tempo.py` (où il ne se passe rien), `fichier_check.py` (images éclair, horodatage, synchro, spécification web), `sons.py mesure` (loudness, fin muette).
 
 ---
 

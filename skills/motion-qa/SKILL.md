@@ -21,4 +21,8 @@ Un modèle qui vérifie des stills validera un film figé. Mesurer :
 10. **Rendu vérifié** : `4-controle/rendus.jsonl` (écrit par `rendu.py`) : nombre d'images = durée × fps ± 1 (une bonne durée ne prouve pas que toutes les images sont là). WebM d'incrustation : `ALPHA_MODE=1` (un `yuv420p` ne prouve rien).
 11. **Déterminisme** (livraison client, rendu sur une autre machine, vidéo avec aléatoire) : rendre deux fois le même plan (`rendu.py plan --start a --end b`, puis `-- --workers 1`) et `ffmpeg -i a.mp4 -i b.mp4 -lavfi ssim -f null -` → SSIM All ≥ 0,999. En dessous : `Math.random`, horloge ou état accumulé ; rendre en `--docker` pour figer Chrome et polices.
 
+12. **Rythme** : `${CLAUDE_PLUGIN_ROOT}/scripts/run tempo.py brouillon.mp4 --queue 1.2` : creux (≥ 0,9 s calmes) et fenêtres à regarder, muettes, à côté du passage le plus actif. Une tenue gardée exprès (lecture, souffle) n'est pas un défaut ; une tenue sans rien à lire l'est (`motion-film/references/gout.md`).
+13. **Fichier livré** : `${CLAUDE_PLUGIN_ROOT}/scripts/run fichier_check.py film.mp4 --fps 30 --taille 1920x1080 --secondes 30 --web` : horodatage régulier, images = durée × fps, audio calé sur la 1ʳᵉ image, spécification web, **image éclair** (une image isolée très différente de ses voisines, dans le cadre ou dans une zone ; à regarder).
+14. **Son** : `${CLAUDE_PLUGIN_ROOT}/scripts/run sons.py mesure film.mp4` : loudness −19 à −14 LUFS, crête ≤ −1 dBTP, ouverture calme, fin plus basse que la moyenne (musique seule). Règles : skill `sound-design`.
+
 Rapporter chaque check **avec son chiffre**, jamais « ça a l'air bon ». Horodatage via commande (`date`), jamais tapé par le modèle. Et rappeler à l'humain : appuie sur play toi-même.

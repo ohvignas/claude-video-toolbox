@@ -4,6 +4,8 @@ description: Style guides vidéo par client ou par marque (couleurs, polices, lo
 ---
 # Style guides
 
+Marque sans univers visuel fort : proposer un des 15 mondes de `references/mondes-graphiques.md` (règles de palette, lumière, fonds, typographie), puis le traduire en `style.json`.
+
 Un style guide = la charte d'un client ou d'une marque, réutilisée sur tous ses projets. Tout ce qui se voit ou s'entend en dépend.
 Dossier : `<Projets video>/Styles/<nom>/` (`style.py path <nom>`).
 

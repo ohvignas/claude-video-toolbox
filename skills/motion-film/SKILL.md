@@ -9,6 +9,10 @@ Le choix des techniques et le plan se font avant, avec `direction-premium`.
 
 Le moteur est HyperFrames (lire le skill `hyperframes`). Ce skill fixe **comment diriger** : HyperFrames rend une timeline en pause image par image, donc chaque image est déterministe — garder cette propriété (pas de `Math.random` non seedé, pas d'état accumulé, pas d'horloge).
 
+## À lire selon le moment (dans `references/`)
+- **Brief et horloge** : `grammaire-film.md` (histoire en 5 lignes, actes par durée, raccords et leur test, courbe de rythme) et `formats-courts.md` (boucle, signature, teaser vertical, mise à jour, explicatif, film de marque, générique). Direction visuelle d'une marque sans système : `style-guide/references/mondes-graphiques.md`.
+- **Avant le rendu final** : `gout.md` (interdits, qualités, grille de planche contact de 20 points, passe de finition). Son : skill `sound-design`.
+
 ## Brief en 10 cailloux (écrire avant de coder)
 ```
 SUJET    une idée par plan

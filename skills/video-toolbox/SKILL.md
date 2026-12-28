@@ -20,6 +20,7 @@ description: Point d'entrée montage / motion design vidéo dans Claude Code et 
 | 3D | Blender | `blender-3d`, `blender-*` |
 | Détourage, upscale | rembg, Real-ESRGAN | `rembg`, `real-esrgan` |
 | Musique → rythme | librosa | `librosa` |
+| Son (effets secs, silences, niveaux, sons et musiques libres avec crédits) | `sons.py` | `sound-design` |
 | Contrôle qualité | motion-qa, hyperframes check, claude-eyes | `motion-qa`, `eyes` |
 | Rendu (profils, vitesse, formats, variantes) | HyperFrames CLI + `rendu.py`, `perf_lint.py` | `render-export` (+ `references/hyperframes-rendu.md`) |
 | Encodage, export | FFmpeg | `ffmpeg`, `render-export` |

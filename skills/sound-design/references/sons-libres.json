@@ -1,0 +1,2951 @@
+{
+ "schema": 1,
+ "source": "Cinetic (Leon Lin, MIT) : catalogue mesuré le 2026-11, liens seulement, jamais l'audio",
+ "regle": "A modern, clean palette: short dry events only. No bells, chimes, glass, coins, notification tones, jingles, bubbles, swells, risers or trailer hits; the ending carries music only.",
+ "licences": {
+  "mixkit-sfx": {
+   "name": "Mixkit",
+   "licence": "Mixkit Sound Effects Free License",
+   "url": "https://mixkit.co/license/#sfxFree",
+   "read": "2026-11-04",
+   "credit": false,
+   "limits": "use inside a larger work (a film); never redistribute the file on its own, as stock, in a tool or template, or with source files; never register it with a rights-management service",
+   "quote": "Items under the Mixkit Sound Effects Free License can be used in your commercial and non-commercial projects for free."
+  },
+  "kenney-cc0": {
+   "name": "Kenney",
+   "licence": "Creative Commons Zero 1.0 (CC0)",
+   "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "read": "2026-11-06",
+   "credit": false,
+   "limits": "none (CC0: the pack's files may be used, changed and redistributed); the zip comes from the pack page's own download button (no account, no key: a link that answers with a signed zip link, asked with the pack page as referer)",
+   "quote": "License: (Creative Commons Zero, CC0) ... This content is free to use in personal, educational and commercial projects. Support us by crediting Kenney or www.kenney.nl (this is not mandatory)"
+  },
+  "mixkit-music-free": {
+   "name": "Mixkit Stock Music Free License",
+   "url": "https://mixkit.co/license/#musicFree",
+   "attribution": "not required",
+   "note": "Mixkit states commercial use in web videos, social media and online ads is allowed with no attribution. Per secondary sources it excludes games, CD/DVD and TV/radio broadcast. The licence text loads in a JS modal on https://mixkit.co/license/ so it could not be fetched by script: read it once by hand before shipping. Content ID behaviour is not stated."
+  },
+  "cc-by-4.0": {
+   "name": "Creative Commons Attribution 4.0",
+   "url": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "required",
+   "note": "Commercial use allowed. Credit line must appear in the video description/credits (field credit per track)."
+  }
+ },
+ "sons": [
+  {
+   "id": "mixkit-2997",
+   "title": "Clear mouse clicks",
+   "role": "click.hard",
+   "page": "https://mixkit.co/free-sound-effects/click/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2997/2997.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 1.045,
+   "lead_ms": 0,
+   "peak_db": -0.97,
+   "l50_db": -22.3,
+   "centroid_hz": 8313,
+   "tags": [
+    "bright",
+    "short",
+    "sharp",
+    "wide",
+    "office",
+    "click"
+   ]
+  },
+  {
+   "id": "mixkit-1111",
+   "title": "Mouse hard clicking",
+   "role": "click.hard",
+   "page": "https://mixkit.co/free-sound-effects/click/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1111/1111.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 1.228,
+   "lead_ms": 0,
+   "peak_db": -0.99,
+   "l50_db": -24.1,
+   "centroid_hz": 9664,
+   "tags": [
+    "bright",
+    "medium",
+    "swell",
+    "narrow",
+    "click"
+   ]
+  },
+  {
+   "id": "mixkit-2857",
+   "title": "Gear fast lock tap",
+   "role": "click.hard",
+   "page": "https://mixkit.co/free-sound-effects/click/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2857/2857.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 1.138,
+   "lead_ms": 10,
+   "peak_db": -1,
+   "l50_db": -17.8,
+   "centroid_hz": 2816,
+   "tags": [
+    "mid",
+    "short",
+    "soft",
+    "narrow",
+    "lock",
+    "metal",
+    "click"
+   ]
+  },
+  {
+   "id": "mixkit-2585",
+   "title": "On or off light switch tap",
+   "role": "click.hard",
+   "page": "https://mixkit.co/free-sound-effects/click/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2585/2585.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 1.106,
+   "lead_ms": 0.7,
+   "peak_db": -1,
+   "l50_db": -18.7,
+   "centroid_hz": 5349,
+   "tags": [
+    "bright",
+    "short",
+    "sharp",
+    "narrow",
+    "light",
+    "tap",
+    "click"
+   ]
+  },
+  {
+   "id": "mixkit-1118",
+   "title": "Hard click",
+   "role": "click.hard",
+   "page": "https://mixkit.co/free-sound-effects/click/?page=2",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1118/1118.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.582,
+   "lead_ms": 0.7,
+   "peak_db": -0.34,
+   "l50_db": -12.7,
+   "centroid_hz": 8416,
+   "tags": [
+    "bright",
+    "medium",
+    "firm",
+    "narrow",
+    "click"
+   ]
+  },
+  {
+   "id": "mixkit-1122",
+   "title": "Metal click",
+   "role": "click.hard",
+   "page": "https://mixkit.co/free-sound-effects/click/?page=2",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1122/1122.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.99,
+   "lead_ms": 0.7,
+   "peak_db": 0,
+   "l50_db": -13.5,
+   "centroid_hz": 8906,
+   "tags": [
+    "bright",
+    "long",
+    "swell",
+    "wide",
+    "click",
+    "metal"
+   ]
+  },
+  {
+   "id": "mixkit-1830",
+   "title": "Metal button push",
+   "role": "click.hard",
+   "page": "https://mixkit.co/free-sound-effects/discover/button/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1830/1830.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.609,
+   "lead_ms": 0.8,
+   "peak_db": -8.26,
+   "l50_db": -19.4,
+   "centroid_hz": 7774,
+   "tags": [
+    "bright",
+    "medium",
+    "sharp",
+    "wide",
+    "appliances"
+   ]
+  },
+  {
+   "id": "mixkit-3124",
+   "title": "Modern technology select",
+   "role": "click.soft",
+   "page": "https://mixkit.co/free-sound-effects/click/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/3124/3124.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.5,
+   "lead_ms": 0,
+   "peak_db": -4.06,
+   "l50_db": -18.4,
+   "centroid_hz": 5413,
+   "tags": [
+    "bright",
+    "tiny",
+    "firm",
+    "narrow",
+    "technology",
+    "click"
+   ]
+  },
+  {
+   "id": "mixkit-2579",
+   "title": "Light switch sound",
+   "role": "click.soft",
+   "page": "https://mixkit.co/free-sound-effects/mouse/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2579/2579.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.167,
+   "lead_ms": 9.1,
+   "peak_db": -10.71,
+   "l50_db": -27,
+   "centroid_hz": 6156,
+   "tags": [
+    "bright",
+    "short",
+    "soft",
+    "narrow",
+    "light",
+    "mouse"
+   ]
+  },
+  {
+   "id": "mixkit-1117",
+   "title": "Classic click",
+   "role": "click.soft",
+   "page": "https://mixkit.co/free-sound-effects/click/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1117/1117.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.288,
+   "lead_ms": 0,
+   "peak_db": -0.06,
+   "l50_db": -15.4,
+   "centroid_hz": 7121,
+   "tags": [
+    "bright",
+    "short",
+    "soft",
+    "narrow",
+    "click"
+   ]
+  },
+  {
+   "id": "mixkit-1115",
+   "title": "Pen click and release",
+   "role": "click.soft",
+   "page": "https://mixkit.co/free-sound-effects/click/?page=2",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1115/1115.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 1.284,
+   "lead_ms": 0.8,
+   "peak_db": -0.6,
+   "l50_db": -22.5,
+   "centroid_hz": 10595,
+   "tags": [
+    "bright",
+    "short",
+    "sharp",
+    "narrow",
+    "click"
+   ]
+  },
+  {
+   "id": "mixkit-1130",
+   "title": "Slide click",
+   "role": "click.soft",
+   "page": "https://mixkit.co/free-sound-effects/click/?page=2",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1130/1130.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.363,
+   "lead_ms": 0.7,
+   "peak_db": -17.98,
+   "l50_db": -29.2,
+   "centroid_hz": 4046,
+   "tags": [
+    "bright",
+    "short",
+    "sharp",
+    "wide",
+    "click"
+   ]
+  },
+  {
+   "id": "mixkit-2182",
+   "title": "Wood hard hit",
+   "role": "impact",
+   "page": "https://mixkit.co/free-sound-effects/hit/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2182/2182.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.417,
+   "lead_ms": 29.6,
+   "peak_db": -1.96,
+   "l50_db": -14.4,
+   "centroid_hz": 2086,
+   "tags": [
+    "mid",
+    "medium",
+    "sharp",
+    "narrow",
+    "hit",
+    "wood",
+    "impact",
+    "thud"
+   ]
+  },
+  {
+   "id": "mixkit-2070",
+   "title": "Light impact on the ground",
+   "role": "impact",
+   "page": "https://mixkit.co/free-sound-effects/impact/?page=2",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2070/2070.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 1.017,
+   "lead_ms": 0.7,
+   "peak_db": -0.3,
+   "l50_db": -15.4,
+   "centroid_hz": 1891,
+   "tags": [
+    "mid",
+    "short",
+    "sharp",
+    "narrow",
+    "hit",
+    "impact",
+    "ball"
+   ]
+  },
+  {
+   "id": "mixkit-1125",
+   "title": "Typewriter soft click",
+   "role": "key",
+   "page": "https://mixkit.co/free-sound-effects/click/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1125/1125.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.219,
+   "lead_ms": 5.8,
+   "peak_db": -5.81,
+   "l50_db": -28.5,
+   "centroid_hz": 6971,
+   "tags": [
+    "bright",
+    "short",
+    "sharp",
+    "narrow",
+    "click",
+    "typewriter"
+   ]
+  },
+  {
+   "id": "mixkit-2533",
+   "title": "Single key type",
+   "role": "key",
+   "page": "https://mixkit.co/free-sound-effects/keyboard/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2533/2533.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 1.213,
+   "lead_ms": 1.6,
+   "peak_db": -0.6,
+   "l50_db": -19.2,
+   "centroid_hz": 3681,
+   "tags": [
+    "bright",
+    "short",
+    "sharp",
+    "narrow",
+    "keyboard",
+    "type",
+    "office"
+   ]
+  },
+  {
+   "id": "mixkit-2534",
+   "title": "Keyboard key presses",
+   "role": "key",
+   "page": "https://mixkit.co/free-sound-effects/keyboard/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2534/2534.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 1.608,
+   "lead_ms": 11,
+   "peak_db": -0.6,
+   "l50_db": -18.3,
+   "centroid_hz": 3566,
+   "tags": [
+    "bright",
+    "medium",
+    "swell",
+    "narrow",
+    "keyboard",
+    "type",
+    "office"
+   ]
+  },
+  {
+   "id": "mixkit-2541",
+   "title": "Single key press in a laptop",
+   "role": "key",
+   "page": "https://mixkit.co/free-sound-effects/keyboard/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2541/2541.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.264,
+   "lead_ms": 6.9,
+   "peak_db": -18.88,
+   "l50_db": -36,
+   "centroid_hz": 8259,
+   "tags": [
+    "bright",
+    "short",
+    "firm",
+    "narrow",
+    "keyboard",
+    "type",
+    "office"
+   ]
+  },
+  {
+   "id": "mixkit-2542",
+   "title": "Hard single key press in a laptop",
+   "role": "key",
+   "page": "https://mixkit.co/free-sound-effects/keyboard/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2542/2542.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.306,
+   "lead_ms": 1,
+   "peak_db": -3.82,
+   "l50_db": -23.5,
+   "centroid_hz": 6489,
+   "tags": [
+    "bright",
+    "short",
+    "sharp",
+    "narrow",
+    "keyboard",
+    "type",
+    "office"
+   ]
+  },
+  {
+   "id": "mixkit-1119",
+   "title": "Hard typewriter click",
+   "role": "key",
+   "page": "https://mixkit.co/free-sound-effects/click/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1119/1119.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.333,
+   "lead_ms": 4.9,
+   "peak_db": -0.12,
+   "l50_db": -18.6,
+   "centroid_hz": 6851,
+   "tags": [
+    "bright",
+    "short",
+    "firm",
+    "narrow",
+    "click",
+    "typewriter"
+   ]
+  },
+  {
+   "id": "mixkit-1530",
+   "title": "Paper slide",
+   "role": "paper",
+   "page": "https://mixkit.co/free-sound-effects/paper/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1530/1530.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 1.094,
+   "lead_ms": 280.3,
+   "peak_db": -0.59,
+   "l50_db": -20.8,
+   "centroid_hz": 4954,
+   "tags": [
+    "bright",
+    "medium",
+    "soft",
+    "narrow",
+    "slide",
+    "paper"
+   ]
+  },
+  {
+   "id": "mixkit-2384",
+   "title": "Paper quick slice",
+   "role": "paper",
+   "page": "https://mixkit.co/free-sound-effects/paper/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2384/2384.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.348,
+   "lead_ms": 7.6,
+   "peak_db": -8.16,
+   "l50_db": -23.1,
+   "centroid_hz": 6853,
+   "tags": [
+    "bright",
+    "short",
+    "soft",
+    "wide",
+    "paper",
+    "school",
+    "office"
+   ]
+  },
+  {
+   "id": "mixkit-1133",
+   "title": "Camera shutter click",
+   "role": "shutter",
+   "page": "https://mixkit.co/free-sound-effects/camera/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1133/1133.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.351,
+   "lead_ms": 40.6,
+   "peak_db": -5.84,
+   "l50_db": -22.6,
+   "centroid_hz": 9129,
+   "tags": [
+    "bright",
+    "short",
+    "soft",
+    "narrow",
+    "click",
+    "camera"
+   ]
+  },
+  {
+   "id": "mixkit-1430",
+   "title": "Camera shutter hard click",
+   "role": "shutter",
+   "page": "https://mixkit.co/free-sound-effects/camera/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1430/1430.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.627,
+   "lead_ms": 18.5,
+   "peak_db": -0.74,
+   "l50_db": -18.8,
+   "centroid_hz": 6916,
+   "tags": [
+    "bright",
+    "medium",
+    "firm",
+    "wide",
+    "camera"
+   ]
+  },
+  {
+   "id": "mixkit-1432",
+   "title": "Camera digital shutter",
+   "role": "shutter",
+   "page": "https://mixkit.co/free-sound-effects/camera/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1432/1432.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 1.512,
+   "lead_ms": 36.9,
+   "peak_db": -0.8,
+   "l50_db": -19.1,
+   "centroid_hz": 6599,
+   "tags": [
+    "bright",
+    "short",
+    "swell",
+    "narrow",
+    "camera"
+   ]
+  },
+  {
+   "id": "mixkit-1433",
+   "title": "Camera lens shutter",
+   "role": "shutter",
+   "page": "https://mixkit.co/free-sound-effects/camera/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1433/1433.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 1.419,
+   "lead_ms": 2.4,
+   "peak_db": -0.8,
+   "l50_db": -17.1,
+   "centroid_hz": 7015,
+   "tags": [
+    "bright",
+    "short",
+    "firm",
+    "narrow",
+    "camera"
+   ]
+  },
+  {
+   "id": "mixkit-1434",
+   "title": "Nikon camera shutter",
+   "role": "shutter",
+   "page": "https://mixkit.co/free-sound-effects/camera/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1434/1434.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 0.397,
+   "lead_ms": 0.2,
+   "peak_db": -0.28,
+   "l50_db": -15.3,
+   "centroid_hz": 3382,
+   "tags": [
+    "bright",
+    "short",
+    "swell",
+    "narrow",
+    "camera"
+   ]
+  },
+  {
+   "id": "mixkit-1063",
+   "title": "Fast wall clock ticking",
+   "role": "tick",
+   "page": "https://mixkit.co/free-sound-effects/discover/clock/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1063/1063.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 2.481,
+   "lead_ms": 9,
+   "peak_db": -1.65,
+   "l50_db": -14.4,
+   "centroid_hz": 2743,
+   "tags": [
+    "mid",
+    "long",
+    "swell",
+    "narrow",
+    "clock"
+   ]
+  },
+  {
+   "id": "mixkit-1049",
+   "title": "Retract clock mechanism",
+   "role": "tick",
+   "page": "https://mixkit.co/free-sound-effects/discover/clock/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1049/1049.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 1.372,
+   "lead_ms": 7.7,
+   "peak_db": -4.53,
+   "l50_db": -20.4,
+   "centroid_hz": 10114,
+   "tags": [
+    "bright",
+    "short",
+    "soft",
+    "wide",
+    "clock"
+   ]
+  },
+  {
+   "id": "mixkit-1386",
+   "title": "Keyboard typing",
+   "role": "typing",
+   "page": "https://mixkit.co/free-sound-effects/keyboard/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1386/1386.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 26.313,
+   "lead_ms": 193.2,
+   "peak_db": -0.09,
+   "l50_db": -21.6,
+   "centroid_hz": 7882,
+   "tags": [
+    "bright",
+    "long",
+    "swell",
+    "narrow",
+    "keyboard",
+    "typewriter",
+    "type",
+    "laptop"
+   ]
+  },
+  {
+   "id": "mixkit-1387",
+   "title": "Fast keyboard typing",
+   "role": "typing",
+   "page": "https://mixkit.co/free-sound-effects/keyboard/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1387/1387.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 25.336,
+   "lead_ms": 1.2,
+   "peak_db": -0.09,
+   "l50_db": -18.5,
+   "centroid_hz": 3364,
+   "tags": [
+    "bright",
+    "long",
+    "swell",
+    "narrow",
+    "type",
+    "keyboard"
+   ]
+  },
+  {
+   "id": "mixkit-2532",
+   "title": "Slow typing on a keyboard",
+   "role": "typing",
+   "page": "https://mixkit.co/free-sound-effects/keyboard/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2532/2532.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 23.806,
+   "lead_ms": 0,
+   "peak_db": -2.04,
+   "l50_db": -25.6,
+   "centroid_hz": 7666,
+   "tags": [
+    "bright",
+    "long",
+    "swell",
+    "narrow",
+    "keyboard",
+    "type",
+    "office"
+   ]
+  },
+  {
+   "id": "mixkit-2537",
+   "title": "Laptop keyboard typing sequence",
+   "role": "typing",
+   "page": "https://mixkit.co/free-sound-effects/keyboard/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/2537/2537.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 13.395,
+   "lead_ms": 16.4,
+   "peak_db": -2.82,
+   "l50_db": -20.9,
+   "centroid_hz": 6710,
+   "tags": [
+    "bright",
+    "long",
+    "swell",
+    "narrow",
+    "keyboard",
+    "type",
+    "office"
+   ]
+  },
+  {
+   "id": "mixkit-1389",
+   "title": "Typing on plastic keyboard",
+   "role": "typing",
+   "page": "https://mixkit.co/free-sound-effects/keyboard/",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1389/1389.wav",
+   "member": null,
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 21.209,
+   "lead_ms": 251.4,
+   "peak_db": -0.32,
+   "l50_db": -25.4,
+   "centroid_hz": 7179,
+   "tags": [
+    "bright",
+    "long",
+    "swell",
+    "narrow",
+    "keyboard",
+    "type",
+    "laptop"
+   ]
+  },
+  {
+   "id": "kenney-interface-switch_001",
+   "title": "Interface Sounds: switch 001",
+   "role": "click.soft",
+   "page": "https://opengameart.org/content/interface-sounds",
+   "file_url": null,
+   "member": "Audio/switch_001.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.6148,
+   "lead_ms": 0.1,
+   "peak_db": -0.95,
+   "l50_db": -17.4,
+   "centroid_hz": 4380,
+   "tags": [
+    "mid",
+    "medium",
+    "sharp",
+    "click",
+    "interface"
+   ]
+  },
+  {
+   "id": "kenney-rpg-cloth4",
+   "title": "RPG Audio: cloth4",
+   "role": "paper",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects",
+   "file_url": null,
+   "member": "OGG/cloth4.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.3843,
+   "lead_ms": 30.5,
+   "peak_db": -14.64,
+   "l50_db": -30.6,
+   "centroid_hz": 3748,
+   "tags": [
+    "mid",
+    "short",
+    "soft",
+    "foley",
+    "paper"
+   ]
+  },
+  {
+   "id": "kenney-rpg-bookflip3",
+   "title": "RPG Audio: bookflip3",
+   "role": "paper",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects",
+   "file_url": null,
+   "member": "OGG/bookFlip3.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.2306,
+   "lead_ms": 2.6,
+   "peak_db": -4.56,
+   "l50_db": -27.2,
+   "centroid_hz": 8429,
+   "tags": [
+    "bright",
+    "short",
+    "sharp",
+    "foley",
+    "paper"
+   ]
+  },
+  {
+   "id": "kenney-rpg-cloth2",
+   "title": "RPG Audio: cloth2",
+   "role": "paper",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects",
+   "file_url": null,
+   "member": "OGG/cloth2.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.4151,
+   "lead_ms": 39.4,
+   "peak_db": -7.94,
+   "l50_db": -22.3,
+   "centroid_hz": 1901,
+   "tags": [
+    "warm",
+    "short",
+    "soft",
+    "foley",
+    "paper"
+   ]
+  },
+  {
+   "id": "kenney-rpg-bookopen",
+   "title": "RPG Audio: bookopen",
+   "role": "paper",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects",
+   "file_url": null,
+   "member": "OGG/bookOpen.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.1511,
+   "lead_ms": 17.9,
+   "peak_db": -11.54,
+   "l50_db": -29.1,
+   "centroid_hz": 4624,
+   "tags": [
+    "mid",
+    "short",
+    "sharp",
+    "foley",
+    "paper"
+   ]
+  },
+  {
+   "id": "kenney-rpg-bookflip2",
+   "title": "RPG Audio: bookflip2",
+   "role": "paper",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects",
+   "file_url": null,
+   "member": "OGG/bookFlip2.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.4304,
+   "lead_ms": 37.3,
+   "peak_db": -8.27,
+   "l50_db": -31.6,
+   "centroid_hz": 6669,
+   "tags": [
+    "bright",
+    "short",
+    "soft",
+    "foley",
+    "paper"
+   ]
+  },
+  {
+   "id": "kenney-interface-tick_001",
+   "title": "Interface Sounds: tick 001",
+   "role": "tick",
+   "page": "https://opengameart.org/content/interface-sounds",
+   "file_url": null,
+   "member": "Audio/tick_001.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.045,
+   "lead_ms": 0,
+   "peak_db": -0.8,
+   "l50_db": -21.5,
+   "centroid_hz": 7760,
+   "tags": [
+    "bright",
+    "tiny",
+    "sharp",
+    "tick",
+    "detent"
+   ]
+  },
+  {
+   "id": "kenney-rpg-cloth1",
+   "title": "RPG Audio: cloth1",
+   "role": "whoosh.short",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects",
+   "file_url": null,
+   "member": "OGG/cloth1.ogg",
+   "licence": "kenney-cc0",
+   "align": "peak",
+   "dur_s": 0.661,
+   "lead_ms": 102.8,
+   "peak_db": -4.01,
+   "l50_db": -19.4,
+   "centroid_hz": 489,
+   "tags": [
+    "dark",
+    "medium",
+    "soft",
+    "dry",
+    "foley",
+    "whoosh"
+   ]
+  },
+  {
+   "id": "kenney-rpg-cloth3",
+   "title": "RPG Audio: cloth3",
+   "role": "paper",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects",
+   "file_url": null,
+   "member": "OGG/cloth3.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.4766,
+   "lead_ms": 50.9,
+   "peak_db": -11.66,
+   "l50_db": -25.1,
+   "centroid_hz": 156,
+   "tags": [
+    "dark",
+    "medium",
+    "soft",
+    "dry",
+    "foley",
+    "paper"
+   ]
+  },
+  {
+   "id": "kenney-rpg-handlesmallleather",
+   "title": "RPG Audio: handlesmallleather",
+   "role": "paper",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects",
+   "file_url": null,
+   "member": "OGG/handleSmallLeather.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.3382,
+   "lead_ms": 71.4,
+   "peak_db": -14.63,
+   "l50_db": -30.3,
+   "centroid_hz": 757,
+   "tags": [
+    "dark",
+    "short",
+    "soft",
+    "dry",
+    "foley",
+    "paper"
+   ]
+  },
+  {
+   "id": "kenney-interface-bong_001",
+   "title": "Interface Sounds: bong 001",
+   "role": "click.soft",
+   "page": "https://opengameart.org/content/interface-sounds",
+   "file_url": null,
+   "member": "Audio/bong_001.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.1228,
+   "lead_ms": 0,
+   "peak_db": -0.89,
+   "l50_db": -12.4,
+   "centroid_hz": 207,
+   "tags": [
+    "dark",
+    "short",
+    "soft",
+    "dry",
+    "interface",
+    "click"
+   ]
+  },
+  {
+   "id": "kenney-interface-click_001",
+   "title": "Interface Sounds: click 001",
+   "role": "click.soft",
+   "page": "https://opengameart.org/content/interface-sounds",
+   "file_url": null,
+   "member": "Audio/click_001.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.1,
+   "lead_ms": 0,
+   "peak_db": -1.35,
+   "l50_db": -23.5,
+   "centroid_hz": 1397,
+   "tags": [
+    "mid",
+    "short",
+    "soft",
+    "dry",
+    "interface",
+    "click"
+   ]
+  },
+  {
+   "id": "kenney-interface-click_003",
+   "title": "Interface Sounds: click 003",
+   "role": "click.soft",
+   "page": "https://opengameart.org/content/interface-sounds",
+   "file_url": null,
+   "member": "Audio/click_003.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.01,
+   "lead_ms": 0,
+   "peak_db": -1.36,
+   "l50_db": -16,
+   "centroid_hz": 2140,
+   "tags": [
+    "mid",
+    "short",
+    "soft",
+    "dry",
+    "interface",
+    "click"
+   ]
+  },
+  {
+   "id": "kenney-interface-click_002",
+   "title": "Interface Sounds: click 002",
+   "role": "click.soft",
+   "page": "https://opengameart.org/content/interface-sounds",
+   "file_url": null,
+   "member": "Audio/click_002.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.0116,
+   "lead_ms": 0,
+   "peak_db": -0.84,
+   "l50_db": -16.2,
+   "centroid_hz": 1271,
+   "tags": [
+    "mid",
+    "tiny",
+    "soft",
+    "dry",
+    "interface",
+    "click"
+   ]
+  },
+  {
+   "id": "kenney-interface-click_005",
+   "title": "Interface Sounds: click 005",
+   "role": "click.soft",
+   "page": "https://opengameart.org/content/interface-sounds",
+   "file_url": null,
+   "member": "Audio/click_005.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.0071,
+   "lead_ms": 0,
+   "peak_db": -0.64,
+   "l50_db": -11.6,
+   "centroid_hz": 3116,
+   "tags": [
+    "bright",
+    "tiny",
+    "sharp",
+    "dry",
+    "interface",
+    "click"
+   ]
+  },
+  {
+   "id": "kenney-interface-tick_002",
+   "title": "Interface Sounds: tick 002",
+   "role": "tick",
+   "page": "https://opengameart.org/content/interface-sounds",
+   "file_url": null,
+   "member": "Audio/tick_002.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.0203,
+   "lead_ms": 0,
+   "peak_db": 1.09,
+   "l50_db": -16.9,
+   "centroid_hz": 5249,
+   "tags": [
+    "bright",
+    "tiny",
+    "sharp",
+    "dry",
+    "tick",
+    "detent"
+   ]
+  },
+  {
+   "id": "kenney-rpg-dropleather",
+   "title": "RPG Audio: dropLeather",
+   "role": "paper",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects",
+   "file_url": null,
+   "member": "OGG/dropLeather.ogg",
+   "licence": "kenney-cc0",
+   "align": "onset",
+   "dur_s": 0.4151,
+   "lead_ms": 43.7,
+   "peak_db": -4.85,
+   "l50_db": -13.9,
+   "centroid_hz": 2806,
+   "tags": [
+    "mid",
+    "short",
+    "soft",
+    "dry",
+    "foley",
+    "paper"
+   ]
+  },
+  {
+   "id": "kenney-rpg-clothbelt",
+   "title": "RPG Audio: clothBelt",
+   "role": "whoosh.short",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects",
+   "file_url": null,
+   "member": "OGG/clothBelt.ogg",
+   "licence": "kenney-cc0",
+   "align": "peak",
+   "dur_s": 0.7225,
+   "lead_ms": 49.3,
+   "peak_db": -1.36,
+   "l50_db": -18.8,
+   "centroid_hz": 8757,
+   "tags": [
+    "bright",
+    "medium",
+    "soft",
+    "dry",
+    "foley",
+    "cloth"
+   ]
+  }
+ ],
+ "rejetes": [
+  {
+   "id": "mixkit-164",
+   "role": "whoosh.short",
+   "pourquoi": "clipped samples"
+  },
+  {
+   "id": "mixkit-677",
+   "role": "glass",
+   "pourquoi": "earshot heard \"a cheap synthesizer laser zap\" over \"a bright glass shimmer chime\" (p 0.388)"
+  },
+  {
+   "id": "mixkit-766",
+   "role": "glass",
+   "pourquoi": "earshot heard \"a cheesy comedy sound\" over \"a bright glass shimmer chime\" (p 0.064)"
+  },
+  {
+   "id": "mixkit-772",
+   "role": "impact",
+   "pourquoi": "earshot heard \"a cheap synthesizer laser zap\" over \"a punchy deep impact hit\" (p 0.006)"
+  },
+  {
+   "id": "mixkit-911",
+   "role": "notification",
+   "pourquoi": "earshot heard \"a video game blip\" over \"a clean modern notification tone\" (p 0.248)"
+  },
+  {
+   "id": "mixkit-1061",
+   "role": "tick",
+   "pourquoi": "earshot heard \"a cartoon sound effect\" over \"a mechanical clock tick\" (p 0.008)"
+  },
+  {
+   "id": "mixkit-1104",
+   "role": "paper",
+   "pourquoi": "earshot heard \"a cheap synthesizer laser zap\" over \"a sheet of paper sliding\" (p 0.117)"
+  },
+  {
+   "id": "mixkit-1106",
+   "role": "glass",
+   "pourquoi": "earshot heard \"a cartoon sound effect\" over \"a bright glass shimmer chime\" (p 0.036)"
+  },
+  {
+   "id": "mixkit-1109",
+   "role": "click.soft",
+   "pourquoi": "earshot heard \"a cheesy comedy sound\" over \"a soft modern user interface click\" (p 0.33)"
+  },
+  {
+   "id": "mixkit-1440",
+   "role": "shutter",
+   "pourquoi": "clipped samples"
+  },
+  {
+   "id": "mixkit-1484",
+   "role": "whoosh.long",
+   "pourquoi": "earshot heard \"a cheap synthesizer laser zap\" over \"a long deep cinematic whoosh\" (p 0.092)"
+  },
+  {
+   "id": "mixkit-2161",
+   "role": "impact",
+   "pourquoi": "earshot heard \"a cartoon sound effect\" over \"a punchy deep impact hit\" (p 0.016)"
+  },
+  {
+   "id": "mixkit-2180",
+   "role": "impact",
+   "pourquoi": "earshot heard \"a cheap synthesizer laser zap\" over \"a punchy deep impact hit\" (p 0)"
+  },
+  {
+   "id": "mixkit-2183",
+   "role": "glass",
+   "pourquoi": "earshot heard \"a video game blip\" over \"a bright glass shimmer chime\" (p 0.259)"
+  },
+  {
+   "id": "mixkit-2303",
+   "role": "impact",
+   "pourquoi": "earshot heard \"a cheap synthesizer laser zap\" over \"a punchy deep impact hit\" (p 0.001)"
+  },
+  {
+   "id": "mixkit-2356",
+   "role": "pop",
+   "pourquoi": "earshot heard \"a cartoon sound effect\" over \"a soft clean pop\" (p 0.006)"
+  },
+  {
+   "id": "mixkit-2358",
+   "role": "pop",
+   "pourquoi": "earshot heard \"a cartoon sound effect\" over \"a soft clean pop\" (p 0.016)"
+  },
+  {
+   "id": "mixkit-2364",
+   "role": "pop",
+   "pourquoi": "earshot heard \"a cheesy comedy sound\" over \"a soft clean pop\" (p 0.112)"
+  },
+  {
+   "id": "mixkit-2365",
+   "role": "pop",
+   "pourquoi": "earshot heard \"a cheap synthesizer laser zap\" over \"a soft clean pop\" (p 0.001)"
+  },
+  {
+   "id": "mixkit-2573",
+   "role": "click.soft",
+   "pourquoi": "earshot heard \"a cheesy comedy sound\" over \"a soft modern user interface click\" (p 0.013)"
+  },
+  {
+   "id": "mixkit-2580",
+   "role": "click.soft",
+   "pourquoi": "earshot heard \"a cartoon sound effect\" over \"a soft modern user interface click\" (p 0.367)"
+  },
+  {
+   "id": "mixkit-2655",
+   "role": "impact",
+   "pourquoi": "earshot heard \"a cheesy comedy sound\" over \"a punchy deep impact hit\" (p 0.167)"
+  },
+  {
+   "id": "mixkit-2836",
+   "role": "glass",
+   "pourquoi": "earshot heard \"a cartoon sound effect\" over \"a bright glass shimmer chime\" (p 0.209)"
+  },
+  {
+   "id": "mixkit-2858",
+   "role": "tick",
+   "pourquoi": "earshot heard \"a cheesy comedy sound\" over \"a mechanical clock tick\" (p 0.08)"
+  },
+  {
+   "id": "mixkit-3005",
+   "role": "pop",
+   "pourquoi": "earshot heard \"a cartoon sound effect\" over \"a soft clean pop\" (p 0)"
+  },
+  {
+   "id": "mixkit-3088",
+   "role": "tick",
+   "pourquoi": "earshot heard \"an 8-bit chiptune sound\" over \"a mechanical clock tick\" (p 0.003)"
+  },
+  {
+   "id": "mixkit-3120",
+   "role": "whoosh.medium",
+   "pourquoi": "earshot heard \"a cheap synthesizer laser zap\" over \"a smooth cinematic whoosh transition\" (p 0.001)"
+  },
+  {
+   "id": "mixkit-490",
+   "role": "sub",
+   "pourquoi": "earshot 0.4.1 realness 0.08: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-549",
+   "role": "impact",
+   "pourquoi": "earshot 0.4.1 did not hear its take as logo-lock (z 1.05, p 0.001), reveal (z 2.76, p 0.417), thud (z 2.2, p 0.042), land (z 1.17, p 0.001),"
+  },
+  {
+   "id": "mixkit-558",
+   "role": "impact",
+   "pourquoi": "earshot 0.4.1 did not hear its take as logo-lock (z 1.33, p 0.937), reveal (z 0.97, p 0.953), thud (z -0.53, p 0.009), land (z -0.38, p 0.00"
+  },
+  {
+   "id": "mixkit-678",
+   "role": "reverse",
+   "pourquoi": "earshot 0.4.1 did not hear its take as build (z 1.7, p 0.981), swell (z 1.43, p 0.991)"
+  },
+  {
+   "id": "mixkit-1112",
+   "role": "click.soft",
+   "pourquoi": "earshot 0.4.1 realness 0.03: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-1113",
+   "role": "click.soft",
+   "pourquoi": "earshot 0.4.1 realness 0.09: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-1126",
+   "role": "click.soft",
+   "pourquoi": "earshot 0.4.1 did not hear its take as press (z 1.33, p 0.092), touch (z 0.33, p 0), toggle (z 0.69, p 0.005), detent (z 3.2, p 0.96), lette"
+  },
+  {
+   "id": "mixkit-1127",
+   "role": "click.soft",
+   "pourquoi": "earshot 0.4.1 did not hear its take as press (z 0.61, p 0.175), touch (z -0.25, p 0.003), toggle (z 0.91, p 0.275), detent (z 3.8, p 0.999),"
+  },
+  {
+   "id": "mixkit-1129",
+   "role": "note",
+   "pourquoi": "earshot 0.4.1 realness 0.01: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-1140",
+   "role": "click.soft",
+   "pourquoi": "earshot 0.4.1 realness 0.09: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-1170",
+   "role": "reverse",
+   "pourquoi": "earshot 0.4.1 realness 0.21: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-1445",
+   "role": "reverse",
+   "pourquoi": "earshot 0.4.1 realness 0.12: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-1694",
+   "role": "impact",
+   "pourquoi": "earshot 0.4.1 realness 0.15: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-1801",
+   "role": "pop",
+   "pourquoi": "earshot 0.4.1 did not hear its take as appear (z 1.91, p 0.99)"
+  },
+  {
+   "id": "mixkit-2148",
+   "role": "impact",
+   "pourquoi": "earshot 0.4.1 realness 0.05: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-2151",
+   "role": "impact",
+   "pourquoi": "earshot 0.4.1 did not hear its take as logo-lock (z 0.72, p 0.251), reveal (z 1.56, p 0.069), thud (z 1.66, p 0.06), land (z 1.21, p 0.011),"
+  },
+  {
+   "id": "mixkit-2279",
+   "role": "note",
+   "pourquoi": "a note ringing 2.2 s after its onset (a tonal effect rings 1.5 s at most)"
+  },
+  {
+   "id": "mixkit-2331",
+   "role": "note",
+   "pourquoi": "a note ringing 5.6 s after its onset (a tonal effect rings 1.5 s at most)"
+  },
+  {
+   "id": "mixkit-2332",
+   "role": "note",
+   "pourquoi": "a note ringing 3.2 s after its onset (a tonal effect rings 1.5 s at most)"
+  },
+  {
+   "id": "mixkit-2498",
+   "role": "impact",
+   "pourquoi": "earshot 0.4.1 did not hear its take as logo-lock (z 0.83, p 0.866), reveal (z 1.02, p 0.99), thud (z 0.7, p 0.726), land (z 1.83, p 0.996), "
+  },
+  {
+   "id": "mixkit-2582",
+   "role": "click.soft",
+   "pourquoi": "earshot 0.4.1 did not hear its take as press (z 0.46, p 0.644), touch (z -0.4, p 0.019), toggle (z 1.89, p 0.993), detent (z 1.89, p 0.968),"
+  },
+  {
+   "id": "mixkit-2659",
+   "role": "pop",
+   "pourquoi": "earshot 0.4.1 realness 0.10: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-2666",
+   "role": "reverse",
+   "pourquoi": "earshot 0.4.1 realness 0.10: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-2669",
+   "role": "reverse",
+   "pourquoi": "earshot 0.4.1 realness 0.11: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-2675",
+   "role": "reverse",
+   "pourquoi": "earshot 0.4.1 did not hear its take as build (z 1.89, p 0.87), swell (z 1.38, p 0.461)"
+  },
+  {
+   "id": "mixkit-2820",
+   "role": "note",
+   "pourquoi": "a note ringing 2.9 s after its onset (a tonal effect rings 1.5 s at most)"
+  },
+  {
+   "id": "mixkit-3018",
+   "role": "pop",
+   "pourquoi": "earshot 0.4.1 did not hear its take as appear (z 1.95, p 0.692)"
+  },
+  {
+   "id": "mixkit-3069",
+   "role": "pop",
+   "pourquoi": "earshot 0.4.1 realness 0.09: likely code-synthesized"
+  },
+  {
+   "id": "mixkit-3070",
+   "role": "pop",
+   "pourquoi": "earshot 0.4.1 did not hear its take as appear (z 1.16, p 0.635)"
+  },
+  {
+   "id": "mixkit-3071",
+   "role": "pop",
+   "pourquoi": "earshot 0.4.1 did not hear its take as appear (z 1.44, p 0.994)"
+  },
+  {
+   "id": "mixkit-3150",
+   "role": "note",
+   "pourquoi": "earshot 0.4.1 did not hear its take as logo-lock (z 0.27, p 0.001), chime (z -0.39, p 0), success (z 0.96, p 0), text (z 1.18, p 0)"
+  },
+  {
+   "id": "mixkit-166",
+   "role": "whoosh.short",
+   "pourquoi": "earshot 0.4.1 did not hear its take as swipe (z 2.77, p 0.001), slide (z 3.57, p 0.017), whip (z 3.93, p 0.035), pass (z 2.39, p 0), shape ("
+  },
+  {
+   "id": "mixkit-757",
+   "role": "impact",
+   "pourquoi": "earshot 0.4.1 did not hear its take as logo-lock (z 0.75, p 0.03), reveal (z 2.31, p 0.062), thud (z 1.25, p 0.001), land (z 0.97, p 0), car"
+  },
+  {
+   "id": "mixkit-787",
+   "role": "whoosh.long",
+   "pourquoi": "earshot 0.4.1 did not hear its take as whoosh.long (z 1.61, p 0.004) (no action lists its kind)"
+  },
+  {
+   "id": "mixkit-1396",
+   "role": "typing",
+   "pourquoi": "earshot 0.4.1 did not hear its take as type (z 0.33, p 0.506)"
+  },
+  {
+   "id": "mixkit-1397",
+   "role": "typing",
+   "pourquoi": "earshot 0.4.1 did not hear its take as type (z 1.17, p 0.895)"
+  },
+  {
+   "id": "mixkit-1464",
+   "role": "whoosh.short",
+   "pourquoi": "earshot 0.4.1 did not hear its take as swipe (z 2, p 0.001), slide (z 2.97, p 0.014), whip (z 4.31, p 0.462), pass (z 3.73, p 0.058), shape "
+  },
+  {
+   "id": "mixkit-1490",
+   "role": "whoosh.short",
+   "pourquoi": "earshot 0.4.1 did not hear its take as swipe (z 2.84, p 0.019), slide (z 3.46, p 0.13), whip (z 3.07, p 0.013), pass (z 2.05, p 0), shape (z"
+  },
+  {
+   "id": "mixkit-1493",
+   "role": "whoosh.medium",
+   "pourquoi": "earshot 0.4.1 did not hear its take as swipe (z 1.8, p 0.001), whip (z 3.56, p 0.117), pass (z 3.01, p 0.009)"
+  },
+  {
+   "id": "mixkit-2408",
+   "role": "whoosh.long",
+   "pourquoi": "earshot 0.4.1 did not hear its take as whoosh.long (z 3.56, p 0.49) (no action lists its kind)"
+  },
+  {
+   "id": "mixkit-2608",
+   "role": "whoosh.medium",
+   "pourquoi": "earshot 0.4.1 did not hear its take as swipe (z 3.36, p 0.04), whip (z 4.4, p 0.413), pass (z 3.13, p 0.003)"
+  },
+  {
+   "id": "mixkit-2639",
+   "role": "whoosh.medium",
+   "pourquoi": "earshot 0.4.1 did not hear its take as swipe (z 0.88, p 0.019), whip (z 1.99, p 0.332), pass (z 2.02, p 0.252)"
+  },
+  {
+   "id": "mixkit-2900",
+   "role": "lockup",
+   "pourquoi": "earshot 0.4.1 did not hear its take as reveal (z 0.96, p 0.088)"
+  },
+  {
+   "id": "mixkit-2901",
+   "role": "lockup",
+   "pourquoi": "earshot 0.4.1 did not hear its take as reveal (z 1.6, p 0)"
+  },
+  {
+   "id": "mixkit-2902",
+   "role": "lockup",
+   "pourquoi": "earshot 0.4.1 did not hear its take as reveal (z 2.14, p 0.002)"
+  },
+  {
+   "id": "mixkit-2919",
+   "role": "lockup",
+   "pourquoi": "earshot 0.4.1 did not hear its take as reveal (z 2.43, p 0.046)"
+  },
+  {
+   "id": "mixkit-3108",
+   "role": "glass",
+   "pourquoi": "earshot 0.4.1 did not hear its take as chime (z 0.98, p 0.689), success (z 1.15, p 0.264)"
+  },
+  {
+   "id": "mixkit-275",
+   "role": "click.hard",
+   "pourquoi": "sound study 2026-11-25: a double click under a single press"
+  },
+  {
+   "id": "mixkit-1120",
+   "role": "click.soft",
+   "pourquoi": "sound study 2026-11-25: heard as a bell, chime or tone (earshot 0.70)"
+  },
+  {
+   "id": "mixkit-2568",
+   "role": "click.soft",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"tone\"; heard as a bell, chime or tone (earshot 0.97)"
+  },
+  {
+   "id": "mixkit-2577",
+   "role": "click.soft",
+   "pourquoi": "sound study 2026-11-25: heard as a bell, chime or tone (earshot 1.00)"
+  },
+  {
+   "id": "mixkit-3109",
+   "role": "glass",
+   "pourquoi": "sound study 2026-11-25: a bell on an ending; named or tagged \"bell\"; pitched and ringing (a stable 2950 Hz partial for 290 ms, 917 ms to -30"
+  },
+  {
+   "id": "mixkit-154",
+   "role": "glass",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"glasses\"; heard as a bell, chime or tone (earshot 1.00)"
+  },
+  {
+   "id": "mixkit-2150",
+   "role": "impact",
+   "pourquoi": "sound study 2026-11-25: heard as a big cinematic boom (earshot 0.93)"
+  },
+  {
+   "id": "mixkit-544",
+   "role": "impact",
+   "pourquoi": "sound study 2026-11-25: a long tail (2067 ms to -30 dB; dry interface events die in 60-180 ms); heard as a big cinematic boom (earshot 1.00)"
+  },
+  {
+   "id": "mixkit-557",
+   "role": "impact",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"horror\"); a long tail (987 ms to -30 dB; dry interface events die in 60-180 ms); hear"
+  },
+  {
+   "id": "mixkit-562",
+   "role": "impact",
+   "pourquoi": "sound study 2026-11-25: pitched (a stable 301 Hz partial for 116 ms, 441 ms to -30 dB); a cinematic or trailer sound (\"tribal\"); heard as a "
+  },
+  {
+   "id": "mixkit-773",
+   "role": "impact",
+   "pourquoi": "sound study 2026-11-25: pitched and ringing (a stable 581 Hz partial for 128 ms, 1614 ms to -30 dB); a cinematic or trailer sound (\"horror\")"
+  },
+  {
+   "id": "mixkit-2187",
+   "role": "impact",
+   "pourquoi": "sound study 2026-11-25: pitched and ringing (a stable 517 Hz partial for 139 ms, 2438 ms to -30 dB); a cinematic or trailer sound (\"explosio"
+  },
+  {
+   "id": "mixkit-2294",
+   "role": "impact",
+   "pourquoi": "sound study 2026-11-25: a long tail (1080 ms to -30 dB; dry interface events die in 60-180 ms); heard as a big cinematic boom (earshot 0.98)"
+  },
+  {
+   "id": "mixkit-2908",
+   "role": "lockup",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"movie\"); a long tail (1916 ms to -30 dB; dry interface events die in 60-180 ms); hear"
+  },
+  {
+   "id": "mixkit-2909",
+   "role": "lockup",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"movie\"); a long tail (2392 ms to -30 dB; dry interface events die in 60-180 ms); hear"
+  },
+  {
+   "id": "mixkit-1107",
+   "role": "note",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"chime\"; pitched and ringing (a stable 883 Hz partial for 290 ms, 441 ms to -30 dB); heard as a bell"
+  },
+  {
+   "id": "mixkit-2323",
+   "role": "note",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"guitar\"; heard as a bell, chime or tone (earshot 1.00)"
+  },
+  {
+   "id": "mixkit-2325",
+   "role": "note",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"guitar\"; pitched and ringing (a stable 861 Hz partial for 232 ms, 406 ms to -30 dB); heard as a bel"
+  },
+  {
+   "id": "mixkit-2326",
+   "role": "note",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"guitar\"; pitched and ringing (a stable 754 Hz partial for 360 ms, 499 ms to -30 dB); heard as a bel"
+  },
+  {
+   "id": "mixkit-2327",
+   "role": "note",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"guitar\"; pitched and ringing (a stable 2003 Hz partial for 255 ms, 569 ms to -30 dB); heard as a be"
+  },
+  {
+   "id": "mixkit-2863",
+   "role": "notification",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"tone\"; pitched (a stable 431 Hz partial for 290 ms, 627 ms to -30 dB); heard as a bell, chime or to"
+  },
+  {
+   "id": "mixkit-2866",
+   "role": "notification",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"tone\"; pitched and ringing (a stable 2089 Hz partial for 197 ms, 232 ms to -30 dB); heard as a bell"
+  },
+  {
+   "id": "mixkit-2867",
+   "role": "notification",
+   "pourquoi": "sound study 2026-11-25: a coin sound; named or tagged \"tone\"; pitched and ringing (a stable 2089 Hz partial for 197 ms, 221 ms to -30 dB); h"
+  },
+  {
+   "id": "mixkit-2574",
+   "role": "notification",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"notification\"; pitched and ringing (a stable 775 Hz partial for 174 ms, 882 ms to -30 dB); a long t"
+  },
+  {
+   "id": "mixkit-2861",
+   "role": "notification",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"tones\"; pitched and ringing (a stable 689 Hz partial for 464 ms, 1115 ms to -30 dB); a long tail (1"
+  },
+  {
+   "id": "mixkit-2575",
+   "role": "notification",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"notification\"; pitched and ringing (a stable 517 Hz partial for 186 ms, 685 ms to -30 dB); heard as"
+  },
+  {
+   "id": "mixkit-2380",
+   "role": "paper",
+   "pourquoi": "sound study 2026-11-25: bright and long (centroid 6451 Hz, 441 ms to -30 dB)"
+  },
+  {
+   "id": "mixkit-2386",
+   "role": "paper",
+   "pourquoi": "sound study 2026-11-25: bright and long (centroid 4886 Hz, 1242 ms to -30 dB); a long tail (1242 ms to -30 dB; dry interface events die in 6"
+  },
+  {
+   "id": "mixkit-3000",
+   "role": "pop",
+   "pourquoi": "sound study 2026-11-25: a pitched liquid bloop (a stable 409 Hz partial, 280 ms), wrong on an ending; named or tagged \"bubble\"; pitched (a s"
+  },
+  {
+   "id": "mixkit-3192",
+   "role": "pop",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"bubble\"; heard as a bell, chime or tone (earshot 0.83)"
+  },
+  {
+   "id": "mixkit-784",
+   "role": "reverse",
+   "pourquoi": "sound study 2026-11-25: too harsh and exaggerated on a hit or an ending; pitched (a stable 388 Hz partial for 337 ms, 2171 ms to -30 dB); a "
+  },
+  {
+   "id": "mixkit-2903",
+   "role": "reverse",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"movie\"); a long tail (1869 ms to -30 dB; dry interface events die in 60-180 ms); hear"
+  },
+  {
+   "id": "mixkit-1088",
+   "role": "reverse",
+   "pourquoi": "sound study 2026-11-25: pitched (a stable 732 Hz partial for 116 ms, 1927 ms to -30 dB); a cinematic or trailer sound (\"rewind\"); a long tai"
+  },
+  {
+   "id": "mixkit-1092",
+   "role": "reverse",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"rewind\"); a long tail (1428 ms to -30 dB; dry interface events die in 60-180 ms)"
+  },
+  {
+   "id": "mixkit-1094",
+   "role": "reverse",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"sci fi\"); a long tail (1939 ms to -30 dB; dry interface events die in 60-180 ms)"
+  },
+  {
+   "id": "mixkit-2668",
+   "role": "reverse",
+   "pourquoi": "sound study 2026-11-25: a long tail (1962 ms to -30 dB; dry interface events die in 60-180 ms); heard as a big cinematic boom (earshot 0.74)"
+  },
+  {
+   "id": "mixkit-790",
+   "role": "riser",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"cinematic\"); heard as a big cinematic boom (earshot 0.74)"
+  },
+  {
+   "id": "mixkit-645",
+   "role": "riser",
+   "pourquoi": "sound study 2026-11-25: pitched and ringing (a stable 517 Hz partial for 186 ms, 2159 ms to -30 dB); a cinematic or trailer sound (\"cinemati"
+  },
+  {
+   "id": "mixkit-498",
+   "role": "sub",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"heartbeat\"); a long tail (1033 ms to -30 dB; dry interface events die in 60-180 ms); "
+  },
+  {
+   "id": "mixkit-2299",
+   "role": "sub",
+   "pourquoi": "sound study 2026-11-25: exaggerated on a main hit, a colour cut and an ending: a boomy sub with a 0.4 s tail; heard as a big cinematic boom "
+  },
+  {
+   "id": "mixkit-2300",
+   "role": "sub",
+   "pourquoi": "sound study 2026-11-25: a long tail (906 ms to -30 dB; dry interface events die in 60-180 ms); heard as a big cinematic boom (earshot 0.96)"
+  },
+  {
+   "id": "mixkit-2301",
+   "role": "sub",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"cinematic\"); heard as a big cinematic boom (earshot 0.76)"
+  },
+  {
+   "id": "mixkit-556",
+   "role": "sub",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"horror\"); heard as a big cinematic boom (earshot 1.00)"
+  },
+  {
+   "id": "mixkit-565",
+   "role": "sub",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"horror\"); a long tail (964 ms to -30 dB; dry interface events die in 60-180 ms); hear"
+  },
+  {
+   "id": "mixkit-1486",
+   "role": "whoosh.long",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"cinematic\"); a long tail (2241 ms to -30 dB; dry interface events die in 60-180 ms); "
+  },
+  {
+   "id": "mixkit-2615",
+   "role": "whoosh.long",
+   "pourquoi": "sound study 2026-11-25: pitched (a stable 431 Hz partial for 116 ms, 1974 ms to -30 dB); a cinematic or trailer sound (\"mighty\"); a long tai"
+  },
+  {
+   "id": "mixkit-1465",
+   "role": "whoosh.medium",
+   "pourquoi": "sound study 2026-11-25: pitched (a stable 388 Hz partial for 197 ms, 882 ms to -30 dB); a cinematic or trailer sound (\"vacuum\"); a long tail"
+  },
+  {
+   "id": "mixkit-1489",
+   "role": "whoosh.medium",
+   "pourquoi": "sound study 2026-11-25: a long swelling whoosh (rise 290 ms, tail 499 ms)"
+  },
+  {
+   "id": "mixkit-1492",
+   "role": "whoosh.medium",
+   "pourquoi": "sound study 2026-11-25: exaggerated on a hit, like mixkit-784: a cinematic swell, 0.56 s rise; a cinematic or trailer sound (\"cinematic\"); a"
+  },
+  {
+   "id": "mixkit-3161",
+   "role": "whoosh.medium",
+   "pourquoi": "sound study 2026-11-25: a long tail (1173 ms to -30 dB; dry interface events die in 60-180 ms); heard as a bell, chime or tone (earshot 0.52"
+  },
+  {
+   "id": "mixkit-1469",
+   "role": "whoosh.short",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"cinematic\"); a long swelling whoosh (rise 209 ms, tail 488 ms)"
+  },
+  {
+   "id": "mixkit-3115",
+   "role": "whoosh.short",
+   "pourquoi": "sound study 2026-11-25: heard as a bell, chime or tone (earshot 0.99)"
+  },
+  {
+   "id": "kenney-interface-glass_004",
+   "role": "glass",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"glass\"; pitched and ringing (a stable 7343 Hz partial for 325 ms, 360 ms to -30 dB); heard as a bel"
+  },
+  {
+   "id": "kenney-interface-drop_002",
+   "role": "pop",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"bubble\"; heard as a bell, chime or tone (earshot 0.87)"
+  },
+  {
+   "id": "mixkit-3109-rev",
+   "role": "swell",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"bell\"; heard as a bell, chime or tone (earshot 1.00)"
+  },
+  {
+   "id": "mixkit-619-rev",
+   "role": "riser",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"bell\"; pitched (a stable 366 Hz partial for 592 ms, 1556 ms to -30 dB); a cinematic or trailer soun"
+  },
+  {
+   "id": "mixkit-1842-rev",
+   "role": "swell",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"bowl\"; heard as a bell, chime or tone (earshot 0.98)"
+  },
+  {
+   "id": "mixkit-2983-rev",
+   "role": "swell",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"factory\"); heard as a big cinematic boom (earshot 0.90)"
+  },
+  {
+   "id": "mixkit-3139-rev",
+   "role": "swell",
+   "pourquoi": "sound study 2026-11-25: a cinematic or trailer sound (\"warehouse\"); heard as a big cinematic boom (earshot 0.89)"
+  },
+  {
+   "id": "mixkit-586-rev",
+   "role": "swell",
+   "pourquoi": "sound study 2026-11-25: named or tagged \"bell\"; heard as a bell, chime or tone (earshot 0.98)"
+  },
+  {
+   "id": "kenney-rpg-footstep05",
+   "role": "impact",
+   "pourquoi": "review 2026-11-25: a footstep recording (Kenney RPG Audio footstep05); used as an interface impact it reads as someone stepping, not as the "
+  },
+  {
+   "id": "kenney-rpg-footstep04",
+   "role": "impact",
+   "pourquoi": "review 2026-11-25: a footstep recording (Kenney RPG Audio footstep04, heard as \"footsteps on wood\"); used as an interface impact it reads as"
+  },
+  {
+   "id": "mixkit-1473",
+   "role": "whoosh.medium",
+   "pourquoi": "review 2026-11-25: an air whoosh (\"Long hit swoosh\"); the whoosh roles are what joins and interface moves draw from, and an air sweep there "
+  },
+  {
+   "id": "mixkit-168",
+   "role": "whoosh.short",
+   "pourquoi": "review 2026-11-25: an air whoosh (\"Fast air sweep transition\"); the whoosh roles are what joins and interface moves draw from, and an air sw"
+  },
+  {
+   "id": "mixkit-175",
+   "role": "whoosh.short",
+   "pourquoi": "review 2026-11-25: an air whoosh (\"Short transition sweep\"); the whoosh roles are what joins and interface moves draw from, and an air sweep"
+  },
+  {
+   "id": "mixkit-1491",
+   "role": "whoosh.short",
+   "pourquoi": "review 2026-11-25: an air whoosh (\"Arrow whoosh\"); the whoosh roles are what joins and interface moves draw from, and an air sweep there rea"
+  },
+  {
+   "id": "mixkit-1487",
+   "role": "whoosh.short",
+   "pourquoi": "review 2026-11-25: an air whoosh (\"Dagger woosh\"); the whoosh roles are what joins and interface moves draw from, and an air sweep there rea"
+  },
+  {
+   "id": "mixkit-174",
+   "role": "whoosh.short",
+   "pourquoi": "review 2026-11-25: an air whoosh (\"Fast sweep transition\"); the whoosh roles are what joins and interface moves draw from, and an air sweep "
+  },
+  {
+   "id": "mixkit-2637",
+   "role": "whoosh.short",
+   "pourquoi": "review 2026-11-25: an air whoosh (\"Fast air transition sweep\"); the whoosh roles are what joins and interface moves draw from, and an air sw"
+  }
+ ],
+ "musique": [
+  {
+   "id": "mixkit-tech-house-vibes-130",
+   "title": "Tech House Vibes",
+   "artist": "Mixkit",
+   "page_url": "https://mixkit.co/free-stock-music/tag/technology/",
+   "file_url": "https://assets.mixkit.co/music/130/130.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "relaxed",
+    "sleek",
+    "driving",
+    "confident"
+   ],
+   "energy": 3,
+   "good_for": [
+    "dev tool launch",
+    "AI product",
+    "update film"
+   ],
+   "vibe": "confident-minimal-electronic",
+   "bpm_measured": 122.0,
+   "duration_s": 102.4,
+   "good_from_s": 1.07,
+   "first_beat_s": 0.04
+  },
+  {
+   "id": "mixkit-deep-urban-623",
+   "title": "Deep Urban",
+   "artist": "Eugenio Mininni",
+   "page_url": "https://mixkit.co/free-stock-music/discover/deep-urban-623/",
+   "file_url": "https://assets.mixkit.co/music/623/623.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "driving",
+    "hypnotic",
+    "minimal",
+    "confident"
+   ],
+   "energy": 3,
+   "good_for": [
+    "dev tool launch",
+    "AI product"
+   ],
+   "vibe": "confident-minimal-electronic",
+   "bpm_measured": 124.0,
+   "duration_s": 288.7,
+   "good_from_s": 15.51,
+   "first_beat_s": 0.48
+  },
+  {
+   "id": "mixkit-sonor-03-561",
+   "title": "Sonor 03",
+   "artist": "Eugenio Mininni",
+   "page_url": "https://mixkit.co/free-stock-music/discover/sonor-03-561/",
+   "file_url": "https://assets.mixkit.co/music/561/561.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "atmospheric",
+    "futuristic",
+    "sparse",
+    "confident"
+   ],
+   "energy": 2,
+   "good_for": [
+    "AI product",
+    "dev tool launch"
+   ],
+   "vibe": "confident-minimal-electronic",
+   "bpm_measured": 157.8,
+   "duration_s": 298.9,
+   "good_from_s": 17.83,
+   "first_beat_s": 0.16
+  },
+  {
+   "id": "mixkit-dub-techno-groove-133",
+   "title": "Dub Techno Groove",
+   "artist": "Alejandro Magaña (A. M.)",
+   "page_url": "https://mixkit.co/free-stock-music/discover/dub-techno-groove-133/",
+   "file_url": "https://assets.mixkit.co/music/133/133.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "dub techno",
+    "propulsive",
+    "minimal",
+    "restless"
+   ],
+   "energy": 3,
+   "good_for": [
+    "dev tool launch",
+    "infra/security product"
+   ],
+   "vibe": "confident-minimal-electronic",
+   "bpm_measured": 123.0,
+   "duration_s": 101.5,
+   "good_from_s": 0.56,
+   "first_beat_s": 0.09
+  },
+  {
+   "id": "mixkit-minimal-techno-02-161",
+   "title": "Minimal Techno 02",
+   "artist": "Alejandro Magaña (A. M.)",
+   "page_url": "https://mixkit.co/free-stock-music/discover/minimal-techno-02-161/",
+   "file_url": "https://assets.mixkit.co/music/161/161.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "minimal",
+    "propulsive",
+    "tight",
+    "confident"
+   ],
+   "energy": 3,
+   "good_for": [
+    "dev tool launch",
+    "update film"
+   ],
+   "vibe": "confident-minimal-electronic",
+   "bpm_measured": 128.0,
+   "duration_s": 94.1,
+   "good_from_s": 0.53,
+   "first_beat_s": 0.03
+  },
+  {
+   "id": "mixkit-minimal-emotion-160",
+   "title": "Minimal Emotion",
+   "artist": "Alejandro Magaña (A. M.)",
+   "page_url": "https://mixkit.co/free-stock-music/discover/minimal-emotion-160/",
+   "file_url": "https://assets.mixkit.co/music/160/160.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "minimal",
+    "techno",
+    "propulsive",
+    "cool"
+   ],
+   "energy": 3,
+   "good_for": [
+    "dev tool launch",
+    "AI product"
+   ],
+   "vibe": "confident-minimal-electronic",
+   "bpm_measured": 128.0,
+   "duration_s": 120.1,
+   "good_from_s": 0.53,
+   "first_beat_s": 0.41
+  },
+  {
+   "id": "mixkit-deep-techno-ambience-134",
+   "title": "Deep Techno Ambience",
+   "artist": "Alejandro Magaña (A. M.)",
+   "page_url": "https://mixkit.co/free-stock-music/discover/deep-techno-ambience-134/",
+   "file_url": "https://assets.mixkit.co/music/134/134.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "hypnotic",
+    "relaxed",
+    "techno",
+    "smooth"
+   ],
+   "energy": 2,
+   "good_for": [
+    "AI product",
+    "update film"
+   ],
+   "vibe": "confident-minimal-electronic",
+   "bpm_measured": 125.0,
+   "duration_s": 122.5,
+   "good_from_s": 0.63,
+   "first_beat_s": 0.12
+  },
+  {
+   "id": "mixkit-slow-dive-121",
+   "title": "Slow Dive",
+   "artist": "Alejandro Magaña (A. M.)",
+   "page_url": "https://mixkit.co/free-stock-music/discover/slow-dive-121/",
+   "file_url": "https://assets.mixkit.co/music/121/121.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "atmospheric",
+    "futuristic",
+    "slow",
+    "smooth"
+   ],
+   "energy": 2,
+   "good_for": [
+    "AI product",
+    "feature spotlight"
+   ],
+   "vibe": "confident-minimal-electronic",
+   "bpm_measured": 126.0,
+   "duration_s": 95.3,
+   "good_from_s": 2.32,
+   "first_beat_s": 0.14
+  },
+  {
+   "id": "mixkit-autofahren-770",
+   "title": "Autofahren",
+   "artist": "Mauro Urbina",
+   "page_url": "https://mixkit.co/free-stock-music/discover/autofahren-770/",
+   "file_url": "https://assets.mixkit.co/music/770/770.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "deep house",
+    "hypnotic",
+    "cinematic",
+    "futuristic"
+   ],
+   "energy": 3,
+   "good_for": [
+    "consumer app",
+    "dev tool launch"
+   ],
+   "vibe": "confident-minimal-electronic",
+   "bpm_measured": 117.0,
+   "duration_s": 284.1,
+   "good_from_s": 49.88,
+   "first_beat_s": 0.08
+  },
+  {
+   "id": "mixkit-coffee-or-tea-1168",
+   "title": "Coffee or Tea",
+   "artist": "Michael Ramir C.",
+   "page_url": "https://mixkit.co/free-stock-music/discover/coffee-or-tea-1168/",
+   "file_url": "https://assets.mixkit.co/music/1168/1168.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "warm",
+    "electronica",
+    "positive",
+    "light"
+   ],
+   "energy": 2,
+   "good_for": [
+    "consumer app",
+    "update film"
+   ],
+   "vibe": "warm-modern",
+   "bpm_measured": 105.0,
+   "duration_s": 124.8,
+   "good_from_s": 9.33,
+   "first_beat_s": 0.16
+  },
+  {
+   "id": "mixkit-tauro-596",
+   "title": "Tauro",
+   "artist": "Eugenio Mininni",
+   "page_url": "https://mixkit.co/free-stock-music/discover/tauro-596/",
+   "file_url": "https://assets.mixkit.co/music/596/596.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "chillout",
+    "lifestyle",
+    "positive",
+    "relaxed"
+   ],
+   "energy": 2,
+   "good_for": [
+    "consumer app",
+    "wellness app"
+   ],
+   "vibe": "warm-modern",
+   "bpm_measured": 97.2,
+   "duration_s": 149.3,
+   "good_from_s": 14.84,
+   "first_beat_s": 0.12
+  },
+  {
+   "id": "mixkit-down-the-river-111",
+   "title": "Down the River",
+   "artist": "Alejandro Magaña (A. M.)",
+   "page_url": "https://mixkit.co/free-stock-music/discover/down-the-river-111/",
+   "file_url": "https://assets.mixkit.co/music/111/111.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "chillout",
+    "relaxed",
+    "atmospheric",
+    "warm"
+   ],
+   "energy": 2,
+   "good_for": [
+    "consumer app",
+    "update film"
+   ],
+   "vibe": "warm-modern",
+   "bpm_measured": 81.0,
+   "duration_s": 133.4,
+   "good_from_s": 0.79,
+   "first_beat_s": 0.02
+  },
+  {
+   "id": "mixkit-silver-lining-1191",
+   "title": "Silver Lining",
+   "artist": "Michael Ramir C.",
+   "page_url": "https://mixkit.co/free-stock-music/discover/silver-lining-1191/",
+   "file_url": "https://assets.mixkit.co/music/1191/1191.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "electronica",
+    "positive",
+    "youthful",
+    "warm"
+   ],
+   "energy": 3,
+   "good_for": [
+    "consumer app",
+    "update film"
+   ],
+   "vibe": "warm-modern",
+   "bpm_measured": 100.0,
+   "duration_s": 95.1,
+   "good_from_s": 10.24,
+   "first_beat_s": 0.0
+  },
+  {
+   "id": "mixkit-your-breath-634",
+   "title": "Your Breath",
+   "artist": "Eugenio Mininni",
+   "page_url": "https://mixkit.co/free-stock-music/discover/your-breath-634/",
+   "file_url": "https://assets.mixkit.co/music/634/634.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "electronica",
+    "positive",
+    "futuristic",
+    "warm"
+   ],
+   "energy": 3,
+   "good_for": [
+    "AI product",
+    "consumer app"
+   ],
+   "vibe": "warm-modern",
+   "bpm_measured": 120.0,
+   "duration_s": 236.1,
+   "good_from_s": 15.79,
+   "first_beat_s": 0.0
+  },
+  {
+   "id": "mixkit-kraft-twerk-115",
+   "title": "Kraft Twerk",
+   "artist": "Alejandro Magaña (A. M.)",
+   "page_url": "https://mixkit.co/free-stock-music/discover/kraft-twerk-115/",
+   "file_url": "https://assets.mixkit.co/music/115/115.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "mechanical",
+    "percussive",
+    "electronica",
+    "tight"
+   ],
+   "energy": 3,
+   "good_for": [
+    "dev tool launch",
+    "hardware reveal"
+   ],
+   "vibe": "crisp-percussive",
+   "bpm_measured": 157.3,
+   "duration_s": 130.2,
+   "good_from_s": 3.62,
+   "first_beat_s": 0.27
+  },
+  {
+   "id": "mixkit-beating-break-174",
+   "title": "Beating Break",
+   "artist": "Alejandro Magaña (A. M.)",
+   "page_url": "https://mixkit.co/free-stock-music/discover/beating-break-174/",
+   "file_url": "https://assets.mixkit.co/music/174/174.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "breakbeat",
+    "propulsive",
+    "crisp",
+    "restless"
+   ],
+   "energy": 4,
+   "good_for": [
+    "dev tool launch",
+    "feature montage"
+   ],
+   "vibe": "crisp-percussive",
+   "bpm_measured": 130.0,
+   "duration_s": 107.2,
+   "good_from_s": 0.7,
+   "first_beat_s": 0.21
+  },
+  {
+   "id": "mixkit-the-greatest-comeback-1079",
+   "title": "The Greatest Comeback",
+   "artist": "Michael Ramir C.",
+   "page_url": "https://mixkit.co/free-stock-music/discover/the-greatest-comeback-1079/",
+   "file_url": "https://assets.mixkit.co/music/1079/1079.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "breakbeat",
+    "driving",
+    "motivating",
+    "punchy"
+   ],
+   "energy": 4,
+   "good_for": [
+    "feature montage",
+    "launch announcement"
+   ],
+   "vibe": "crisp-percussive",
+   "bpm_measured": 130.0,
+   "duration_s": 92.1,
+   "good_from_s": 0.53,
+   "first_beat_s": 0.04
+  },
+  {
+   "id": "mixkit-sophisticated-58",
+   "title": "Sophisticated",
+   "artist": "Ahjay Stelino",
+   "page_url": "https://mixkit.co/free-stock-music/discover/sophisticated-58/",
+   "file_url": "https://assets.mixkit.co/music/58/58.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "propulsive",
+    "EDM",
+    "sleek",
+    "restless"
+   ],
+   "energy": 4,
+   "good_for": [
+    "launch announcement",
+    "dev tool launch"
+   ],
+   "vibe": "crisp-percussive",
+   "bpm_measured": 130.0,
+   "duration_s": 103.7,
+   "good_from_s": 19.13,
+   "first_beat_s": 0.34
+  },
+  {
+   "id": "mixkit-before-the-dawn-619",
+   "title": "Before the Dawn",
+   "artist": "Eugenio Mininni",
+   "page_url": "https://mixkit.co/free-stock-music/discover/before-the-dawn-619/",
+   "file_url": "https://assets.mixkit.co/music/619/619.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "hypnotic",
+    "motivational",
+    "EDM",
+    "building"
+   ],
+   "energy": 4,
+   "good_for": [
+    "launch announcement",
+    "AI product"
+   ],
+   "vibe": "ambient-to-drop",
+   "bpm_measured": 115.0,
+   "duration_s": 298.9,
+   "good_from_s": 1.63,
+   "first_beat_s": 0.02
+  },
+  {
+   "id": "mixkit-b-o-r-n-620",
+   "title": "B.O.R.N",
+   "artist": "Eugenio Mininni",
+   "page_url": "https://mixkit.co/free-stock-music/discover/b-o-r-n-620/",
+   "file_url": "https://assets.mixkit.co/music/620/620.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "trance",
+    "propulsive",
+    "building",
+    "restless"
+   ],
+   "energy": 5,
+   "good_for": [
+    "launch announcement",
+    "big reveal"
+   ],
+   "vibe": "ambient-to-drop",
+   "bpm_measured": 132.0,
+   "duration_s": 217.6,
+   "good_from_s": 20.94,
+   "first_beat_s": 0.23
+  },
+  {
+   "id": "mixkit-anthem-01-567",
+   "title": "Anthem #01",
+   "artist": "Eugenio Mininni",
+   "page_url": "https://mixkit.co/free-stock-music/discover/anthem-01-567/",
+   "file_url": "https://assets.mixkit.co/music/567/567.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "driving",
+    "electro house",
+    "building",
+    "anthem"
+   ],
+   "energy": 5,
+   "good_for": [
+    "launch announcement",
+    "big reveal"
+   ],
+   "vibe": "ambient-to-drop",
+   "bpm_measured": 130.0,
+   "duration_s": 177,
+   "good_from_s": 7.76,
+   "first_beat_s": 0.01
+  },
+  {
+   "id": "mixkit-sonor-01-558",
+   "title": "Sonor 01",
+   "artist": "Eugenio Mininni",
+   "page_url": "https://mixkit.co/free-stock-music/discover/sonor-01-558/",
+   "file_url": "https://assets.mixkit.co/music/558/558.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "cinematic",
+    "mysterious",
+    "electronica",
+    "futuristic"
+   ],
+   "energy": 3,
+   "good_for": [
+    "AI product",
+    "teaser"
+   ],
+   "vibe": "ambient-to-drop",
+   "bpm_measured": 84.0,
+   "duration_s": 298.8,
+   "good_from_s": 23.8,
+   "first_beat_s": 0.2
+  },
+  {
+   "id": "mixkit-pop-track-03-729",
+   "title": "Pop Track 03",
+   "artist": "Lily J",
+   "page_url": "https://mixkit.co/free-stock-music/discover/pop-track-03-729/",
+   "file_url": "https://assets.mixkit.co/music/729/729.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "playful",
+    "melodic",
+    "positive",
+    "bright"
+   ],
+   "energy": 3,
+   "good_for": [
+    "consumer app",
+    "feature montage"
+   ],
+   "vibe": "playful-bright",
+   "bpm_measured": 109.0,
+   "duration_s": 96.9,
+   "good_from_s": 4.48,
+   "first_beat_s": 0.05
+  },
+  {
+   "id": "mixkit-better-times-are-coming-173",
+   "title": "Better Times are Coming",
+   "artist": "Alejandro Magaña (A. M.)",
+   "page_url": "https://mixkit.co/free-stock-music/discover/better-times-are-coming-173/",
+   "file_url": "https://assets.mixkit.co/music/173/173.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "confident",
+    "motivational",
+    "synthpop",
+    "positive"
+   ],
+   "energy": 3,
+   "good_for": [
+    "consumer app",
+    "launch announcement"
+   ],
+   "vibe": "playful-bright",
+   "bpm_measured": 120.0,
+   "duration_s": 100.1,
+   "good_from_s": 0.67,
+   "first_beat_s": 0.13
+  },
+  {
+   "id": "mixkit-be-happy-942",
+   "title": "Be Happy",
+   "artist": "Michael Ramir C.",
+   "page_url": "https://mixkit.co/free-stock-music/discover/be-happy-942/",
+   "file_url": "https://assets.mixkit.co/music/942/942.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "synthpop",
+    "positive",
+    "motivational",
+    "bright"
+   ],
+   "energy": 3,
+   "good_for": [
+    "consumer app",
+    "update film"
+   ],
+   "vibe": "playful-bright",
+   "bpm_measured": 120.0,
+   "duration_s": 96.5,
+   "good_from_s": 0.53,
+   "first_beat_s": 0.0
+  },
+  {
+   "id": "mixkit-fight-till-the-end-81",
+   "title": "Fight Till the End",
+   "artist": "Ahjay Stelino",
+   "page_url": "https://mixkit.co/free-stock-music/discover/fight-till-the-end-81/",
+   "file_url": "https://assets.mixkit.co/music/81/81.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "electropop",
+    "lighthearted",
+    "youthful",
+    "bright"
+   ],
+   "energy": 4,
+   "good_for": [
+    "consumer app",
+    "social teaser"
+   ],
+   "vibe": "playful-bright",
+   "bpm_measured": 87.0,
+   "duration_s": 106.2,
+   "good_from_s": 3.13,
+   "first_beat_s": 0.0
+  },
+  {
+   "id": "mixkit-a-new-life-543",
+   "title": "A New Life",
+   "artist": "Eugenio Mininni",
+   "page_url": "https://mixkit.co/free-stock-music/discover/a-new-life-543/",
+   "file_url": "https://assets.mixkit.co/music/543/543.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "hopeful",
+    "reflective",
+    "cinematic",
+    "strings and synth"
+   ],
+   "energy": 2,
+   "good_for": [
+    "company/mission film",
+    "AI product"
+   ],
+   "vibe": "cinematic-minimal",
+   "bpm_measured": 128.0,
+   "duration_s": 99.4,
+   "good_from_s": 25.15,
+   "first_beat_s": 0.26
+  },
+  {
+   "id": "mixkit-daniel-me-566",
+   "title": "Daniel & Me",
+   "artist": "Eugenio Mininni",
+   "page_url": "https://mixkit.co/free-stock-music/discover/daniel-me-566/",
+   "file_url": "https://assets.mixkit.co/music/566/566.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "atmospheric",
+    "piano",
+    "spacious",
+    "meditative"
+   ],
+   "energy": 1,
+   "good_for": [
+    "teaser",
+    "AI product"
+   ],
+   "vibe": "cinematic-minimal",
+   "bpm_measured": 123.0,
+   "duration_s": 189.9,
+   "good_from_s": 67.36,
+   "first_beat_s": 0.0
+  },
+  {
+   "id": "mixkit-home-551",
+   "title": "Home",
+   "artist": "Eugenio Mininni",
+   "page_url": "https://mixkit.co/free-stock-music/discover/home-551/",
+   "file_url": "https://assets.mixkit.co/music/551/551.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "hopeful",
+    "dream pop",
+    "atmospheric",
+    "piano"
+   ],
+   "energy": 2,
+   "good_for": [
+    "consumer app",
+    "company/mission film"
+   ],
+   "vibe": "cinematic-minimal",
+   "bpm_measured": 141.0,
+   "duration_s": 146,
+   "good_from_s": 32.23,
+   "first_beat_s": 0.27
+  },
+  {
+   "id": "mixkit-wheres-hope-1162",
+   "title": "Where's Hope?",
+   "artist": "Michael Ramir C.",
+   "page_url": "https://mixkit.co/free-stock-music/discover/wheres-hope-1162/",
+   "file_url": "https://assets.mixkit.co/music/1162/1162.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "determined",
+    "cinematic",
+    "electronica",
+    "futuristic"
+   ],
+   "energy": 3,
+   "good_for": [
+    "AI product",
+    "teaser"
+   ],
+   "vibe": "cinematic-minimal",
+   "bpm_measured": 110.0,
+   "duration_s": 107,
+   "good_from_s": 9.31,
+   "first_beat_s": 0.0
+  },
+  {
+   "id": "mixkit-south-waves-555",
+   "title": "South Waves",
+   "artist": "Eugenio Mininni",
+   "page_url": "https://mixkit.co/free-stock-music/discover/south-waves-555/",
+   "file_url": "https://assets.mixkit.co/music/555/555.mp3",
+   "licence": "mixkit-music-free",
+   "credit": null,
+   "mood": [
+    "synthpop",
+    "futuristic",
+    "motivational",
+    "positive"
+   ],
+   "energy": 3,
+   "good_for": [
+    "AI product",
+    "launch announcement"
+   ],
+   "vibe": "cinematic-minimal",
+   "bpm_measured": 115.0,
+   "duration_s": 184.4,
+   "good_from_s": 2.37,
+   "first_beat_s": 0.52
+  },
+  {
+   "id": "incompetech-brain-dance",
+   "title": "Brain Dance",
+   "artist": "Kevin MacLeod",
+   "page_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2300006",
+   "file_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Brain%20Dance.mp3",
+   "licence": "cc-by-4.0",
+   "credit": "\"Brain Dance\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/",
+   "mood": [
+    "driving",
+    "grooving",
+    "electronic",
+    "confident"
+   ],
+   "energy": 4,
+   "good_for": [
+    "dev tool launch",
+    "launch announcement"
+   ],
+   "vibe": "confident-minimal-electronic",
+   "bpm_measured": 124.0,
+   "duration_s": 214.9,
+   "good_from_s": 2.46,
+   "first_beat_s": 0.02
+  },
+  {
+   "id": "incompetech-limit-70",
+   "title": "Limit 70",
+   "artist": "Kevin MacLeod",
+   "page_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900042",
+   "file_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Limit%2070.mp3",
+   "licence": "cc-by-4.0",
+   "credit": "\"Limit 70\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/",
+   "mood": [
+    "calming",
+    "grooving",
+    "electric piano",
+    "warm"
+   ],
+   "energy": 2,
+   "good_for": [
+    "consumer app",
+    "update film"
+   ],
+   "vibe": "warm-modern",
+   "bpm_measured": 103.0,
+   "duration_s": 301.7,
+   "good_from_s": 1.81,
+   "first_beat_s": 0.03
+  },
+  {
+   "id": "incompetech-newer-wave",
+   "title": "Newer Wave",
+   "artist": "Kevin MacLeod",
+   "page_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2000024",
+   "file_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Newer%20Wave.mp3",
+   "licence": "cc-by-4.0",
+   "credit": "\"Newer Wave\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/",
+   "mood": [
+    "bright",
+    "uplifting",
+    "grooving",
+    "synth"
+   ],
+   "energy": 3,
+   "good_for": [
+    "consumer app",
+    "feature montage"
+   ],
+   "vibe": "playful-bright",
+   "bpm_measured": 110.0,
+   "duration_s": 174.6,
+   "good_from_s": 2.79,
+   "first_beat_s": 0.3
+  },
+  {
+   "id": "incompetech-digital-lemonade",
+   "title": "Digital Lemonade",
+   "artist": "Kevin MacLeod",
+   "page_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700010",
+   "file_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Digital%20Lemonade.mp3",
+   "licence": "cc-by-4.0",
+   "credit": "\"Digital Lemonade\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/",
+   "mood": [
+    "bouncy",
+    "bright",
+    "relaxed",
+    "playful"
+   ],
+   "energy": 3,
+   "good_for": [
+    "consumer app",
+    "social teaser"
+   ],
+   "vibe": "playful-bright",
+   "bpm_measured": 120.0,
+   "duration_s": 180.1,
+   "good_from_s": 0.56,
+   "first_beat_s": 0.03
+  },
+  {
+   "id": "incompetech-inspired",
+   "title": "Inspired",
+   "artist": "Kevin MacLeod",
+   "page_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600022",
+   "file_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Inspired.mp3",
+   "licence": "cc-by-4.0",
+   "credit": "\"Inspired\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/",
+   "mood": [
+    "bright",
+    "calming",
+    "uplifting",
+    "relaxed"
+   ],
+   "energy": 2,
+   "good_for": [
+    "company/mission film",
+    "consumer app"
+   ],
+   "vibe": "warm-modern",
+   "bpm_measured": 120.0,
+   "duration_s": 286.1,
+   "good_from_s": 0.58,
+   "first_beat_s": 0.03
+  },
+  {
+   "id": "incompetech-hypnothis",
+   "title": "Hypnothis",
+   "artist": "Kevin MacLeod",
+   "page_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100634",
+   "file_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hypnothis.mp3",
+   "licence": "cc-by-4.0",
+   "credit": "\"Hypnothis\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/",
+   "mood": [
+    "calming",
+    "grooving",
+    "relaxed",
+    "hypnotic"
+   ],
+   "energy": 2,
+   "good_for": [
+    "AI product",
+    "update film"
+   ],
+   "vibe": "confident-minimal-electronic",
+   "bpm_measured": 104.0,
+   "duration_s": 283.5,
+   "good_from_s": 18.34,
+   "first_beat_s": 0.27
+  },
+  {
+   "id": "incompetech-rising-tide",
+   "title": "Rising Tide",
+   "artist": "Kevin MacLeod",
+   "page_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900010",
+   "file_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Rising%20Tide.mp3",
+   "licence": "cc-by-4.0",
+   "credit": "\"Rising Tide\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/",
+   "mood": [
+    "mysterious",
+    "grooving",
+    "driving",
+    "building"
+   ],
+   "energy": 3,
+   "good_for": [
+    "AI product",
+    "teaser"
+   ],
+   "vibe": "ambient-to-drop",
+   "bpm_measured": 106.0,
+   "duration_s": 277.4,
+   "good_from_s": 0.63,
+   "first_beat_s": 0.01
+  },
+  {
+   "id": "incompetech-presenterator",
+   "title": "Presenterator",
+   "artist": "Kevin MacLeod",
+   "page_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100842",
+   "file_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Presenterator.mp3",
+   "licence": "cc-by-4.0",
+   "credit": "\"Presenterator\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/",
+   "mood": [
+    "bouncy",
+    "bright",
+    "driving",
+    "presentational"
+   ],
+   "energy": 4,
+   "good_for": [
+    "launch announcement",
+    "feature montage"
+   ],
+   "vibe": "crisp-percussive",
+   "bpm_measured": 130.0,
+   "duration_s": 255.7,
+   "good_from_s": 0.53,
+   "first_beat_s": 0.03
+  }
+ ],
+ "roles": {
+  "clic": [
+   "click.soft",
+   "click.hard"
+  ],
+  "tic": [
+   "tick"
+  ],
+  "touche": [
+   "key",
+   "typing"
+  ],
+  "papier": [
+   "paper"
+  ],
+  "impact": [
+   "impact"
+  ],
+  "whoosh court": [
+   "whoosh.short"
+  ],
+  "declencheur": [
+   "shutter"
+  ]
+ }
+}

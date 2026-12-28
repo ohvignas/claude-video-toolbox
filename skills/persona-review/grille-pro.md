@@ -15,6 +15,8 @@ Quatre experts notent la vidéo **entière avec le son**, puis **chaque planche*
 
 Note d'un expert = la plus basse de ses lignes. Note globale = la plus basse des quatre. Cible par défaut : 8 sur **chaque** ligne.
 
+Preuves utiles : planche de 36 images et grille de 20 points de `motion-film/references/gout.md` (un bug bloquant plafonne à 6/10 la ligne concernée) ; creux de rythme de `tempo.py` ; image éclair et horodatage de `fichier_check.py`.
+
 ## Client qui paie (C)
 | Id | Critère | Ce qui fait 8 |
 |---|---|---|

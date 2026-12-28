@@ -74,5 +74,19 @@ class PerfLint(unittest.TestCase):
         self.assertIn("backdrop_multiples", self.codes("data-no-timeline " + ".x{backdrop-filter:blur(1px)}" * 4))
 
 
+class Lanceur(unittest.TestCase):
+    """scripts/hf doit trouver plugin-cli.mjs dans les deux dispositions du plugin HyperFrames et prendre la plus récente."""
+    def test_deux_dispositions(self):
+        import os, subprocess, tempfile
+        with tempfile.TemporaryDirectory() as home:
+            base = pathlib.Path(home, ".claude/plugins/cache/hyperframes/hyperframes")
+            for v, chemin in [("0.10.44", "skills/hyperframes/scripts"), ("0.10.9", "hyperframes/scripts"), ("0.10.80", "hyperframes/scripts")]:
+                d = base / v / chemin; d.mkdir(parents=True)
+                (d / "plugin-cli.mjs").write_text(f'console.log("{v}")')
+            env = dict(os.environ, HOME=home, CODEX_HOME=str(pathlib.Path(home, ".codex")))
+            out = subprocess.run(["bash", str(R / "scripts" / "hf")], env=env, capture_output=True, text=True).stdout.strip()
+            self.assertEqual(out, "0.10.80")   # tri par version (0.10.80 > 0.10.9), pas par ordre alphabétique
+
+
 if __name__ == "__main__":
     unittest.main()

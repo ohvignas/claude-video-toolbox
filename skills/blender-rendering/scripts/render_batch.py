@@ -7,6 +7,7 @@ Usage:
       [--preset preview|final|product] [--res 1920 1080] [--percent 100] [--samples N]
       [--out //render/shot_####] [--format PNG] [--frames 1-120 | 1,12,24] [--cameras CamA CamB]
       [--view AgX|"Khronos PBR Neutral"|Standard] [--look "AgX - Punchy"] [--transparent] [--device GPU|CPU]
+      [--region LEFT BOTTOM RIGHT TOP]
   MCP: import render_batch as r; print(r.run(preset="preview", frames="1"))
 Returns written files and seconds per image.
 """
@@ -67,9 +68,21 @@ def _render(path, animation):
     return actual
 
 
+def _read_size(path):
+    """Measure the first cropped file. Blender rounds the border to pixel boundaries."""
+    image = bpy.data.images.load(path, check_existing=False)
+    try:
+        width, height = image.size
+        if not width or not height:
+            raise RuntimeError(f"could not read render dimensions for {path}")
+        return [width, height]
+    finally:
+        bpy.data.images.remove(image)
+
+
 def run(engine=None, preset="preview", res=None, percent=None, samples=None, out="//render/####",
         format="PNG", frames=None, cameras=None, view=None, look=None, transparent=None,  # noqa: A002
-        device="GPU", **_):
+        device="GPU", region=None, **_):
     sc = bpy.context.scene
     r, color = sc.render, sc.view_settings
     media, fmt, ext = FORMATS[format]
@@ -86,6 +99,11 @@ def run(engine=None, preset="preview", res=None, percent=None, samples=None, out
         raise ValueError("percent must be 1–100")
     if samples is not None and samples < 1:
         raise ValueError("samples must be positive")
+    if region is not None:
+        if movie or format == "EXR_MULTI":
+            raise ValueError("region requires a PNG, JPEG or single-layer EXR still")
+        if len(region) != 4 or not (0 <= region[0] < region[2] <= 1 and 0 <= region[1] < region[3] <= 1):
+            raise ValueError("region needs left bottom right top in [0, 1] with positive area")
     base = os.path.abspath(bpy.path.abspath(out))
     if out.endswith(("/", os.sep)):
         base += os.sep
@@ -132,6 +150,18 @@ def run(engine=None, preset="preview", res=None, percent=None, samples=None, out
         if res:
             r.resolution_x, r.resolution_y = res
         r.resolution_percentage = percent or pr["percent"]
+        if region is not None:
+            stack.enter_context(bx.keep_settings(
+                (r, "use_border use_crop_to_border border_min_x border_min_y border_max_x border_max_y")))
+            left, bottom, right, top = region
+            scale = r.resolution_percentage / 100
+            if ((right - left) * int(r.resolution_x * scale) < 1 - 1e-6 or
+                    (top - bottom) * int(r.resolution_y * scale) < 1 - 1e-6):
+                raise ValueError("region needs at least one pixel per axis at the selected resolution")
+            r.use_border = r.use_crop_to_border = True
+            r.border_min_x, r.border_min_y = left, bottom
+            r.border_max_x, r.border_max_y = right, top
+            info["region"] = list(region)
         r.film_transparent = pr.get("transparent", False) if transparent is None else transparent
         r.use_file_extension = True
         if view:
@@ -142,8 +172,8 @@ def run(engine=None, preset="preview", res=None, percent=None, samples=None, out
         images.file_format = fmt
         if fmt in ("OPEN_EXR", "OPEN_EXR_MULTILAYER"):
             images.color_depth, images.exr_codec = "16", "ZIP"
-        elif fmt == "PNG":
-            images.color_mode = "RGBA" if r.film_transparent else "RGB"
+        if not movie:  # the scene may still be set to BW or RGB
+            images.color_mode = "RGBA" if r.film_transparent and fmt != "JPEG" else "RGB"
         if movie:
             r.ffmpeg.format = "MPEG4" if format == "MP4" else "WEBM"
             r.ffmpeg.codec = "H264" if format == "MP4" else "AV1"
@@ -157,7 +187,11 @@ def run(engine=None, preset="preview", res=None, percent=None, samples=None, out
         if movie and any(size % 2 for size in info["res"]):
             raise ValueError("movie output needs even dimensions after applying --percent")
         original = sc.frame_current, sc.frame_subframe, sc.camera
+        # markers bound to a camera would override the requested ones
+        bound = [(m, m.camera) for m in sc.timeline_markers if m.camera] if cameras else []
         try:
+            for marker, _ in bound:
+                marker.camera = None
             for cam, f, path in jobs:
                 if not movie:
                     sc.frame_set(f)
@@ -165,9 +199,14 @@ def run(engine=None, preset="preview", res=None, percent=None, samples=None, out
                 start = time.monotonic()
                 files.append(_render(path, movie))
                 elapsed += time.monotonic() - start
+                if region is not None and len(files) == 1:
+                    info["full_res"] = info["res"]
+                    info["res"] = _read_size(files[0])
         finally:
             sc.frame_set(original[0], subframe=original[1])
             sc.camera = original[2]
+            for marker, cam in bound:
+                marker.camera = cam
     info.update({"ok": True, "files": files, "sec_per_image": round(elapsed / (len(fr) * len(cams)), 3)})
     return info
 
@@ -178,6 +217,7 @@ if __name__ == "__main__":
     p.add_argument("--preset", default="preview", choices=list(PRESETS))
     p.add_argument("--res", nargs=2, type=int, default=None)
     p.add_argument("--percent", type=int, default=None)
+    p.add_argument("--region", nargs=4, type=float, help="crop a still to normalized left bottom right top")
     p.add_argument("--samples", type=int, default=None)
     p.add_argument("--out", default="//render/####")
     p.add_argument("--format", default="PNG", choices=list(FORMATS))

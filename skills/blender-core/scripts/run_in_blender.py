@@ -19,6 +19,7 @@ Exit codes: 0 ran, 1 execution failed, 2 invalid request or Blender unavailable,
 """
 import argparse
 from collections import deque
+import difflib
 import glob
 import json
 import os
@@ -32,14 +33,48 @@ import sys
 MARK = "@@JSON@@"
 
 
+def skill_aliases():
+    """Names used before related skills were combined. Also read by the installers."""
+    path = Path(__file__).with_name("skill_aliases.txt")
+    if not path.is_file():
+        return {}
+    aliases = {}
+    for line in path.read_text("utf-8").splitlines():
+        if not line.strip():
+            continue
+        parts = line.split()
+        if len(parts) != 2:
+            raise ValueError(f"invalid skill alias line: {line!r}")
+        aliases[parts[0]] = parts[1]
+    return aliases
+
+
+def migrated_script(value):
+    """Redirect an old positional script path only within its original installation."""
+    path = Path(value)
+    if path.parent.name == "scripts":
+        replacement = skill_aliases().get(path.parent.parent.name)
+        if replacement:
+            target = path.parents[2] / replacement / "scripts" / path.name
+            if target.is_file() and (target.parents[1] / "SKILL.md").is_file():
+                return str(target)
+    return value
+
+
 def catalog():
     """Only discover installed siblings. Keep symlinked partial installs scoped to their root."""
     root = Path(__file__).absolute().parents[2]
+    aliases = skill_aliases()
     tools = {}
     for path in sorted(root.glob("blender-*/scripts/*.py")):
         if path.name.startswith("_") or path.stem in {"run_in_blender", "track_camera"}:
             continue
         if (path.parents[1] / "SKILL.md").is_file():
+            # A copied 2.0 installation may still contain the former skill.
+            replacement = aliases.get(path.parents[1].name)
+            if (replacement and (root / replacement / "SKILL.md").is_file()
+                    and (root / replacement / "scripts" / path.name).is_file()):
+                continue
             if path.stem in tools:
                 raise ValueError(f"ambiguous tool {path.stem}: use a script path")
             tools[path.stem] = path
@@ -47,8 +82,9 @@ def catalog():
 
 
 def _ver(path):
-    m = re.search(r"(\d+)\.(\d+)", path)
-    return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+    m = (re.search(r"blender[- ]?(\d+)\.(\d+)(?:\.(\d+))?", path, re.I)
+         or re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", path))
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)) if m else (0, 0, 0)
 
 
 def _wslpath(style, value):
@@ -99,8 +135,10 @@ def _wsl_windows_roots(mount_root="/mnt"):
 def _native_windows_patterns():
     return [
         r"C:\Program Files\Blender Foundation\Blender *\blender.exe",
+        r"C:\Program Files (x86)\Blender Foundation\Blender *\blender.exe",
         os.path.expandvars(r"%LOCALAPPDATA%\Programs\Blender Foundation\Blender *\blender.exe"),
         r"C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe",
+        r"C:\Program Files\Steam\steamapps\common\Blender\blender.exe",
     ]
 
 
@@ -118,7 +156,8 @@ def _wsl_windows_patterns(mount_root="/mnt"):
 
 
 def find_blender():
-    env = os.environ.get("BLENDER_EXE")
+    """Locate Blender. An explicit BLENDER_EXE that does not resolve is an error, never another version."""
+    env = os.path.expanduser(os.environ.get("BLENDER_EXE", "").strip().strip("\"'"))
     if env:
         if os.path.isfile(env):
             return env
@@ -126,6 +165,7 @@ def find_blender():
             converted = _windows_to_wsl(env)
             if os.path.isfile(converted):
                 return converted
+        raise FileNotFoundError(f"BLENDER_EXE is not a file: {env}. Fix or unset it")
     hit = shutil.which("blender") or shutil.which("blender.exe")
     if hit:
         return hit
@@ -242,6 +282,10 @@ def main():
     args = parser.parse_args(argv[:end])
     if args.empty and args.user_prefs:
         parser.error("--empty uses factory settings and cannot be combined with --user-prefs")
+    if args.blend == "":
+        parser.error("--blend requires a FILE")
+    if args.expr == "":
+        parser.error("--expr requires an expression")
     rest = [unmangle(arg) for arg in argv[end + 1:]]
     if args.list or args.tool is not None:
         try:
@@ -253,10 +297,16 @@ def main():
             print(json.dumps({"ok": True, "tools": {name: p.parents[1].name for name, p in tools.items()}}))
             return 0
         if args.tool not in tools:
-            print(json.dumps({"ok": False, "error": f"Unknown headless tool {args.tool!r}. Check --list."}))
+            close = difflib.get_close_matches(args.tool, tools, n=3)
+            hint = f"Did you mean {' or '.join(close)}?" if close else "Check --list."
+            print(json.dumps({"ok": False, "error": f"Unknown headless tool {args.tool!r}. {hint}"}))
             return 2
         args.script = str(tools[args.tool])
-    exe = find_blender()
+    try:
+        exe = find_blender()
+    except FileNotFoundError as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}))
+        return 2
     if not exe:
         print(json.dumps({"ok": False, "error": "Blender not found; set BLENDER_EXE"}))
         return 2
@@ -274,7 +324,12 @@ def main():
     if args.expr is not None:
         cmd += ["--python-expr", args.expr]
     else:
-        cmd += ["-P", to_windows_path(unmangle(args.script), exe)]
+        try:
+            script = migrated_script(unmangle(args.script))
+        except ValueError as exc:
+            print(json.dumps({"ok": False, "error": str(exc)}))
+            return 2
+        cmd += ["-P", to_windows_path(script, exe)]
     cmd += ["--"] + convert_rest_paths(rest, exe)
     try:
         # Keep a bounded diagnostic tail and forward each completed record immediately.
